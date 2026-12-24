@@ -1,0 +1,100 @@
+#motionToggle {
+  position:fixed;z-index:275;bottom:24px;left:24px;
+  display:grid;place-items:center;width:44px;height:44px;
+  border-radius:50%;border:1px solid #ffffff91;
+  background:#3a4537bd;color:#fff9df;cursor:pointer;
+  box-shadow:0 3px 16px #19211529;backdrop-filter:blur(8px);
+  transition:background .3s,transform .3s;
+}
+.envelope-locked #motionToggle {top:36px;left:36px;bottom:auto}
+#motionToggle:hover {background:#405038;transform:scale(1.08)}
+#motionToggle[aria-pressed=true] .motion-slash {display:none}
+body.envelope-locked #petalsCanvas {z-index:270}
+.cover-photo {overflow:hidden}
+#coverPhoto {animation:coverZoom 7.4s ease-in-out infinite alternate}
+@keyframes coverZoom {from{transform:scale(1)}to{transform:scale(1.085)}}
+@keyframes liftIn {
+  from {opacity:0;transform:translateY(20px);filter:blur(4px)}
+  to {opacity:1;transform:none;filter:blur(0)}
+}
+@keyframes writeIn {
+  from {clip-path:inset(-25% 100% -25% -10%)}
+  to {clip-path:inset(-25% -10% -25% -10%)}
+}
+.cover-caption p {animation:writeIn 1.65s .15s ease-in-out backwards}
+.cover-caption [data-field] {animation:liftIn 1s .65s backwards}
+.cover-paper::before,.cover-paper::after {animation:sway 6s ease-in-out infinite alternate}
+.cover-paper::before {transform-origin:top right}
+@keyframes sway {from{rotate:-2deg}to{rotate:3deg}}
+.cover-paper::after {transform-origin:center}
+.rings {animation:liftIn .75s backwards}
+.rings circle,.rings path {stroke-dasharray:140;animation:drawRing 1.6s ease-out backwards}
+.rings circle:nth-child(2){animation-delay:.25s}
+.rings path {animation-delay:.52s}
+@keyframes drawRing {from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+.cover-kicker {animation:liftIn .75s .08s backwards}
+#coverNames {animation:liftIn .95s .2s backwards}
+#coverNames i {display:inline-block;animation:goldPulse 3.2s infinite ease-in-out}
+@keyframes goldPulse {50%{color:#caa257;text-shadow:0 0 15px #ebbe6875;transform:scale(1.09)}}
+.cover-divider {animation:heartbeat 2.6s infinite;transform-origin:center}
+@keyframes heartbeat {0%,26%,100%{scale:1}8%,18%{scale:1.1}13%{scale:1.02}}
+.cover-welcome {animation:liftIn .8s .34s backwards}
+#guestGateForm {animation:liftIn .8s .45s backwards}
+.cover-options input:checked + span svg {animation:pop .52s ease-out}
+@keyframes pop {0%{scale:.6}55%{scale:1.32}100%{scale:1}}
+.cover-submit {position:relative;overflow:hidden;isolation:isolate}
+.cover-submit::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 33%,#fdf5c752 49%,transparent 65%);
+  animation:sweep 4.5s ease-in-out infinite;
+}
+@keyframes sweep {0%,15%{transform:translateX(-100%)}52%,100%{transform:translateX(100%)}}
+.cover-submit:hover svg {animation:fly .75s ease-in-out infinite alternate}
+@keyframes fly {to{transform:translate(2px,-4px) rotate(-10deg)}}
+.envelope-screen:not(.is-hidden) .envelope-stage {animation:arrive .56s var(--ease-editorial)}
+@keyframes arrive {from{transform:translateY(28px) scale(.88);opacity:.3}}
+.envelope-wrapper.is-opening .envelope-card {
+  box-shadow:0 0 60px 15px #ffe8b980;
+}
+.envelope-wrapper.is-opening .envelope-card-inner {animation:liftIn .45s .38s backwards}
+body.hero-ready .hero-names {animation:writeIn 1.5s .25s ease-in-out backwards}
+.cd-num {display:block;font-variant-numeric:tabular-nums}
+.hero-ornament {animation:heartbeat 3s infinite}
+.section-header.is-visible h2 {animation:liftIn .85s .1s backwards}
+.timeline-item.is-visible .timeline-media {animation:unveil 1.35s var(--ease-editorial) backwards}
+.timeline-item.is-reverse .timeline-media {transform-origin:right}
+.timeline-item.is-visible .timeline-content {animation:liftIn .85s .28s backwards}
+@keyframes unveil {from{clip-path:inset(0 100% 0 0 round 16px)}to{clip-path:inset(0 round 16px)}}
+.gallery-item.is-visible,.event-card.is-visible,.family-card.is-visible {
+  animation:albumRise .95s var(--ease-editorial) backwards;
+}
+.gallery-item:nth-child(3n+2),.event-card:nth-child(2){animation-delay:.13s}
+.gallery-item:nth-child(3n),.event-card:nth-child(3),.family-card:last-child{animation-delay:.26s}
+@keyframes albumRise {
+  from {opacity:0;translate:0 35px;rotate:1.7deg;scale:.93}
+  to {opacity:1;translate:0 0;rotate:0deg;scale:1}
+}
+@media(max-width:760px){
+  #motionToggle,.envelope-locked #motionToggle {left:19px;width:38px;height:38px}
+  .envelope-locked #motionToggle {top:19px}
+}
+.motion-off *, .motion-off *::before, .motion-off *::after {
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
+html.motion-off {scroll-behavior:auto}
+.motion-off #petalsCanvas {display:none}
+.guest-gate-screen.is-hidden *,.envelope-screen.is-hidden * {animation-play-state:paused}
+
+.envelope-screen:has(.is-opening) :is(.envelope-top-note,.envelope-guest-sub,.envelope-hint,.change-guest-link,.envelope-theme-strip) {
+  opacity:0;animation:none;transition:opacity .24s;pointer-events:none;
+}
+.env-card-kicker {max-width:100%;overflow-wrap:anywhere;letter-spacing:.12em}
+.envelope-card-inner {min-width:0}
+@media(max-width:560px){
+  .envelope-card-inner {padding:6px}
+  .env-card-kicker {font-size:2.55vw;line-height:1.35}
+  .env-card-names {font-size:7vw}
+  .env-card-divider {margin:3px 0}
+  .env-card-date {font-size:3.5vw}
+  .env-card-mini {font-size:2.4vw}
+}
