@@ -719,12 +719,12 @@ html[data-font="calligraphy"] :is(.hero-names, #coverNames, .env-front-names) {
   font-weight: 400;
 }
 html[data-font="editorial"] :is(.hero-names, #coverNames, .env-front-names, .section-title) {
-  font-family: "Cormorant Garamond", Wedding, Georgia, serif;
+  font-family: "Cormorant Garamond", Wedding, PaperRoman,Georgia, serif;
   font-weight: 500;
   letter-spacing: 0.08em;
 }
 html[data-font="magazine"] :is(.hero-names, #coverNames, .env-front-names, .section-title) {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Playfair Display", PaperRoman,Georgia, serif;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -734,7 +734,7 @@ html[data-font="clean-modern"] :is(.hero-names, #coverNames, .env-front-names) {
   letter-spacing: -0.03em;
 }
 html[data-font="classic-serif"] :is(.hero-names, #coverNames, .env-front-names, .section-title) {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Playfair Display", PaperRoman,Georgia, serif;
   font-style: italic;
   font-weight: 500;
 }

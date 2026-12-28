@@ -11,11 +11,11 @@
 .atelierFront:has(.honouredGuest)>*,#paperGate .paperCard:has(.honouredGuest)>*{width:100%;flex-shrink:0}
 .privateGreeting{max-width:34em;margin:0 auto 16px;padding:12px 18px;border-radius:7px;background:color-mix(in srgb,var(--vellum) 95%,transparent);text-align:center;color:var(--pen);text-shadow:none;overflow-wrap:anywhere}
 .privateGreeting strong{font:600 clamp(21px,3vw,32px)/1.1 PaperRoman,Georgia,serif}
-.privateGreeting span{display:block;margin-top:6px;font:15px/1.45 Georgia,serif}
-#hero .sendHeart,.eventPage .sendHeart{position:relative;width:43px;height:43px;display:inline-grid;place-content:center;margin:12px 0;border-radius:50%;border:1px solid var(--plate);color:var(--pen);background:var(--vellum);font:28px/1 Georgia;cursor:pointer;z-index:4}
+.privateGreeting span{display:block;margin-top:6px;font:15px/1.45 PaperRoman,Georgia,serif}
+#hero .sendHeart,.eventPage .sendHeart{position:relative;width:43px;height:43px;display:inline-grid;place-content:center;margin:12px 0;border-radius:50%;border:1px solid var(--plate);color:var(--pen);background:var(--vellum);font:28px/1 PaperRoman,Georgia;cursor:pointer;z-index:4}
 .touchBloom{position:fixed;pointer-events:none;z-index:100000}
 .touchBloom i{position:absolute;display:block}
-.heartFlight{color:#eb5276;text-shadow:0 1px 6px #fff1d1;font:25px Georgia}
+.heartFlight{color:#eb5276;text-shadow:0 1px 6px #fff1d1;font:25px PaperRoman,Georgia}
 .petalFlight{width:16px;height:41px;border-radius:80% 10% 65% 25%;background:linear-gradient(135deg,#ffbc7880,#ffa9bb,#fff9da);transform-origin:bottom center;bottom:0}
 .eventHero{position:relative;isolation:isolate}
 .sceneDepth,.landscapeArt{overflow:hidden;pointer-events:none;position:absolute;inset:0}
@@ -75,7 +75,7 @@
 .insert{inset:4% 6%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--vellum);color:var(--pen);border:5px double var(--plate);animation:liftLetter .85s .79s ease both;text-align:center}
 .insert strong{font:600 5vmin/1.1 PaperRoman,Georgia,serif;overflow-wrap:anywhere;max-width:95%}
 @keyframes liftLetter{to{translate:0 -79%}}
-.sealGold{margin:auto;z-index:6;width:13vmin;height:13vmin;display:grid;place-items:center;background:radial-gradient(#c43b36,#8c1d29);border-radius:50%;border:5px double #f2be65;color:#ffe590;font:700 4vmin Georgia;animation:melt .5s .12s both}
+.sealGold{margin:auto;z-index:6;width:13vmin;height:13vmin;display:grid;place-items:center;background:radial-gradient(#c43b36,#8c1d29);border-radius:50%;border:5px double #f2be65;color:#ffe590;font:700 4vmin PaperRoman,Georgia;animation:melt .5s .12s both}
 @keyframes melt{to{background:#ffcd63;box-shadow:0 0 55px #ffd052;scale:.5;opacity:0}}
 .sealGold b{position:absolute;background:#ffce4b;width:5px;height:9px;rotate:calc(var(--n)*12deg);animation:goldDust .54s both}
 @keyframes goldDust{to{transform:translateY(-24vmin) rotate(100deg)}}
@@ -139,7 +139,7 @@ html[data-design] #envelopeScreen[data-playing]:not(.is-hidden){transition:none}
 .openingPrint[data-type=compact] .openingCaption strong{font-size:clamp(12px,calc(var(--card)*.056),26px)}
 .openingPrint[data-type=long] .openingCaption strong{font-size:clamp(10px,calc(var(--card)*.043),21px)}
 .openingPrint[data-type=long] .openingCaption span{display:none}
-.openingCaption span{font:500 clamp(10px,calc(var(--card)*.034),15px)/1.25 Georgia,serif;letter-spacing:.13em}
+.openingCaption span{font:500 clamp(10px,calc(var(--card)*.034),15px)/1.25 PaperRoman,Georgia,serif;letter-spacing:.13em}
 .stampMark{display:grid;place-items:center;width:100%;height:100%;color:var(--plate)}
 .stampMark .insignia{width:70%;height:70%;display:block}
 .paperOpening[data-mode=slip] .openingPrint{animation:drawPostcard 1.65s cubic-bezier(.3,.1,.16,1) both}
@@ -302,7 +302,7 @@ html[data-interior] #hero .hero-content .hero-ornament{justify-content:center;ma
 html[data-interior] #hero .hero-ornament span{background:var(--fineLine)}
 html[data-interior] :is(.hero-ornament,.section-divider) .insignia{width:32px;height:32px;flex:none}
 html[data-interior] #hero .hero-content .hero-summary{font:600 clamp(18px,1.65vw,26px)/1.4 PaperRoman,Georgia,serif;letter-spacing:.015em;margin:0;max-width:460px}
-html[data-interior] #hero .hero-summary span{display:block;margin-top:5px;font:italic 400 .87em/1.4 Georgia,serif}
+html[data-interior] #hero .hero-summary span{display:block;margin-top:5px;font:italic 400 .87em/1.4 PaperRoman,Georgia,serif}
 html[data-interior] #hero .hero-content .privateGreeting{background:none;color:var(--heroInk);border:none;box-shadow:none;margin:12px 0 0;padding:0}
 html[data-interior] #hero #countdownBox{
   width:min(100%,385px);max-width:100%;margin:clamp(18px,3.5vh,42px) auto 23px;
@@ -316,7 +316,7 @@ html[data-interior] #hero #countdownBox .countdown-item{
 html[data-interior] #hero #countdownBox :is(.cd-num,.cd-label){color:var(--heroInk)!important;text-shadow:none}
 html[data-interior] #hero #countdownBox .cd-num{font:600 clamp(27px,2.7vw,42px)/1 PaperRoman,serif;font-variant-numeric:tabular-nums}
 html[data-interior] #hero #countdownBox .cd-label{font:500 10px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;margin:6px 0 0}
-html[data-interior] #hero #countdownBox .countdown-sep{font:400 18px Georgia;display:block;color:var(--heroDetail)}
+html[data-interior] #hero #countdownBox .countdown-sep{font:400 18px PaperRoman,Georgia;display:block;color:var(--heroDetail)}
 html[data-interior] #hero .hero-actions{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:10px 16px;width:100%}
 html[data-interior] #hero .hero-actions .btn-primary{
   min-height:46px;padding:13px 24px;background:var(--heroInk);color:var(--heroPaper);border:1px solid var(--heroInk);box-shadow:none
@@ -392,7 +392,7 @@ html[data-interior] #mainContent .section-title{
   letter-spacing:.036em;text-wrap:balance;margin:0;overflow-wrap:anywhere
 }
 html[data-interior] #mainContent :is(.section-eyebrow,.section-desc){
-  color:var(--detailInk);font:400 clamp(15px,1.3vw,18px)/1.65 Georgia,serif;letter-spacing:0;text-wrap:balance
+  color:var(--detailInk);font:400 clamp(15px,1.3vw,18px)/1.65 PaperRoman,Georgia,serif;letter-spacing:0;text-wrap:balance
 }
 html[data-interior] #mainContent .section-eyebrow{font-style:italic;margin:0 auto 12px}
 html[data-interior] #mainContent .section-divider{margin:18px auto 0;width:166px;color:var(--plate)}
@@ -596,7 +596,7 @@ html[data-interior] #lightboxModal{background:color-mix(in srgb,var(--pen) 90%,t
 #lightboxModal .lightbox-figure{touch-action:pan-y pinch-zoom;min-width:0;max-width:100%;margin:0}
 #lightboxModal .lightbox-figure img{object-fit:contain;max-height:calc(100dvh - 196px);max-width:100%;border-radius:4px}
 #lightboxModal .lightbox-figure figcaption{overflow:auto;max-height:44px;line-height:1.4}
-#lightboxModal .photoCount{position:absolute;top:26px;left:24px;font:500 16px/2 Georgia,serif;color:white;letter-spacing:.14em}
+#lightboxModal .photoCount{position:absolute;top:26px;left:24px;font:500 16px/2 PaperRoman,Georgia,serif;color:white;letter-spacing:.14em}
 #lightboxModal .lightbox-close{top:16px;right:16px}
 @media(max-width:700px) and (orientation:portrait){
   dialog#lightboxModal{padding:68px 14px 92px}
@@ -646,7 +646,7 @@ html[data-tier="6"] #mainContent #gallery{background:radial-gradient(ellipse at 
 #signatureSpread button{position:relative;width:34%;flex:none;aspect-ratio:3/4;cursor:zoom-in;background:var(--paperLight);box-shadow:0 12px 25px #61310c28;border:1px solid var(--plate);padding:clamp(4px,1vw,12px)}
 #signatureSpread img{width:100%;height:100%;object-fit:cover;object-position:center 38%}
 #signatureSpread button:nth-child(2){z-index:2;width:40%;margin-inline:-5%}
-#signatureSpread p{color:var(--pen);margin:clamp(22px,4vw,48px) 0 0;font:500 clamp(18px,2vw,28px) Georgia,serif;letter-spacing:.15em}
+#signatureSpread p{color:var(--pen);margin:clamp(22px,4vw,48px) 0 0;font:500 clamp(18px,2vw,28px) PaperRoman,Georgia,serif;letter-spacing:.15em}
 html[data-surface=garden] #signatureSpread :is(button,img){border-radius:50% 50% 2px 2px / 40% 40% 2px 2px}
 html[data-surface=garden] #signatureSpread button:first-child{rotate:-9deg}
 html[data-surface=garden] #signatureSpread button:last-child{rotate:9deg}

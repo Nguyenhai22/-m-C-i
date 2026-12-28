@@ -3,9 +3,9 @@
    ========================================================================== */
 
 :root {
-  --font-display: "Playfair Display", Georgia, serif;
+  --font-display: "Playfair Display", PaperRoman,Georgia, serif;
   --font-script: "Great Vibes", cursive;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", PaperRoman,Georgia, serif;
   --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Default: crimson (Đỏ Son & Vàng Kim) */

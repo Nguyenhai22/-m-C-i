@@ -119,6 +119,14 @@ for(const t of templates){
 for(const [id,mode] of [[1,"envelope"],[256,"fan"],[259,"trellis"],[268,"lantern"],[280,"contact"]]){
   assert.equal(templates[id-1].openingMode,mode);
 }
+const home=context.location.href;
+context.location.href="https://example.github.io/-m-C-i/shop/";
+for (const t of templates) {
+  const preview=new URL(weddingFrame(t).match(/src="([^"]+)"/)[1].replaceAll("&amp;","&"));
+  const file=t.kind==="wedding"?"index.html":"shop/event.html";
+  assert.equal(preview.pathname,"/-m-C-i/"+file,"Project path for NG-"+t.id);
+}
+context.location.href=home;
 const savedOpening = weddingFrame(templates[258],{extra:{opening:"book"}},"review");
 assert.equal(new URLSearchParams(new URL(savedOpening.match(/src="([^"]+)"/)[1].replaceAll("&amp;","&")).hash.slice(1)).get("opening"),"book");
 const personalized = weddingFrame(templates[250],{guest:"Mỹ & Anh",side:"bride",note:"Hẹn gặp"},"invite-test");

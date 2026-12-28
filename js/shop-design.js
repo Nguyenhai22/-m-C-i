@@ -99,8 +99,8 @@
   root.style.setProperty("--design-ground", ground);
 
   const edition = (fields.get("edition") || "preview").slice(0, 100);
-  const inviteKey = /^invite-[A-Za-z0-9_-]+$/.test(edition) ? edition.slice(7) : "";
-  const personal = fields.get("personal") || "";
+  const inviteKey = !Folio.pages && /^invite-[A-Za-z0-9_-]+$/.test(edition) ? edition.slice(7) : "";
+  const personal = Folio.pages?"":fields.get("personal") || "";
   const prefix = inviteKey ? "/shop/api/media/"+inviteKey+"/" :
       /^[A-Za-z0-9_-]+$/.test(personal) ? "/shop/api/personal/"+personal+"/" : "";
   const slots = prefix ? (fields.get("slots")||"").split(",") : [];

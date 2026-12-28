@@ -519,6 +519,14 @@ async function cropPhoto(host,file,upload){
   host.scrollIntoView({block:"center"});
 }
 document.addEventListener("DOMContentLoaded",()=>{
+  if(Folio.pages){
+    const demo=byId("accountBtn");
+    demo.textContent="Bản thử";
+    demo.onclick=()=>show(document.documentElement.lang==="en"
+      ? "<h2>Preview gallery</h2><p>Try designs, photos and opening effects in this browser. Shared links open the original sample. Accounts, live RSVPs and payments are unavailable here.</p>"
+      : "<h2>Bản xem thử</h2><p>Bạn có thể thử tên, ảnh và hiệu ứng ngay trong trình duyệt. Link chia sẻ mở mẫu gốc. Trang này không nhận đơn, thanh toán hoặc phản hồi thật của khách.</p>");
+    return;
+  }
   byId("accountBtn").onclick=myOrders;
   request("auth/session").then(u=>accountLabel(u.email)).catch(()=>{});
 });

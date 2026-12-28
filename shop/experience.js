@@ -37,7 +37,7 @@ function sampleCode(id) { return "NG–" + String(id).padStart(2, "0"); }
 // Load the original wedding page in its own viewport, including its guest gate,
 // opening animation, custom section flow, typography, gallery/story layouts & effects.
 function weddingFrame(template, personal = {}, edition = "preview") {
-  const url = new URL(template.kind==="wedding"?"/index.html":"/shop/event.html", location.href);
+  const url = new URL(template.kind==="wedding"?"../index.html":"../shop/event.html", location.href);
   url.searchParams.set("design", template.id);
   url.searchParams.set("v","10");
   const selectedOpening=personal.openingOverride || personal.extra?.opening;

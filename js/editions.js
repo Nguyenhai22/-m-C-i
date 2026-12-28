@@ -226,7 +226,7 @@ window.InviteEditions=(()=>{
       image.hidden=false;
       picture.append(image);
       const chapter=Math.floor(index*notes.length/sources.length);
-      heading.textContent=notes[chapter];
+      heading.textContent=notes[chapter].normalize("NFC");
       counter.textContent=lang("CHƯƠNG ","CHAPTER ")+String(chapter+1).padStart(2,"0")+"    /    "+(i+1)+" · "+sources.length;
       if(motion()&&old){
         const poses={press:"translateX(100%)",orbit:"scale(1.4)",instant:"translateY(105%) rotate(12deg)",silk:"rotateY(78deg)",garden:"scale(.76) rotate(-8deg)",cinema:"translateX(-28%) scale(1.25)"};

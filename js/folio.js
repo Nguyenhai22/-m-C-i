@@ -253,5 +253,6 @@ window.Folio=(()=>{
     html.dataset.trim=p.trim;
     for(const [key,value] of Object.entries({pen:p.ink,plate:p.metal,vellum:p.paper,silk:p.silk}))html.style.setProperty("--"+key,value);
   }
-  return {plan,design,finish,interior,packages,packageFor,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
+  const pages=Boolean(globalThis.location?.hostname?.endsWith(".github.io"));
+  return {pages,plan,design,finish,interior,packages,packageFor,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
 })();

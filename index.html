@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // The project site opens the gallery. Design links still load this invitation.
+    if (location.hostname.endsWith(".github.io") && !new URLSearchParams(location.search).has("design")) {
+      location.replace("./shop/" + location.search + location.hash);
+    }
+  </script>
+  <link rel="preload" as="font" type="font/ttf" href="fonts/cormorant.ttf" crossorigin>
   <title>Hoàng Nam & Thu Hà • Thiệp Cưới 18.04.2027</title>
   <meta name="description" content="Trân trọng kính mời đến chung vui trong lễ thành hôn của Hoàng Nam & Thu Hà — 18 • 04 • 2027" />
 

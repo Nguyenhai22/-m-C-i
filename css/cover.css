@@ -129,7 +129,7 @@
   --envelope-pocket:#3a4935;
   --envelope-flap:#53664b;
 }
-:root { --font-serif: "Cormorant Garamond", Wedding, Georgia, serif; }
+:root { --font-serif: "Cormorant Garamond", Wedding, PaperRoman,Georgia, serif; }
 .hero-names {text-wrap:balance}
 .site-header:not(.scrolled) .mobile-menu-btn {color:white}
 #rsvpForm .pill-option input:focus-visible + span {outline:2px solid var(--primary)}

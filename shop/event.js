@@ -11,8 +11,8 @@
   const title=lang(meta.label,meta.en);
   document.title=title+" · "+name;
   const extra=JSON.parse(fields.get("extra")||"{}")||{};
-  const invite=(fields.get("edition")||"").match(/^invite-([a-zA-Z0-9_-]+)$/)?.[1];
-  const owner=fields.get("personal");
+  const invite=!Folio.pages && (fields.get("edition")||"").match(/^invite-([a-zA-Z0-9_-]+)$/)?.[1];
+  const owner=Folio.pages?null:fields.get("personal");
   const offer=fields.get("offer");
   template.paper.offer=offer==="legacy"?null:Number(offer)||template.price;
   const tier=Folio.packageFor(template.paper.offer);

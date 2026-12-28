@@ -592,7 +592,7 @@ function preview(id) {
         <button type="button" id="viewMob" aria-pressed="${previewMobile}" aria-label="${say("Điện thoại","Phone")}">${ico("mobile")}<span>Điện thoại</span></button>
       </div>
       <button type="button" id="shareSample" class="studioShare" aria-label="${say("Sao chép link mẫu","Copy preview link")}" title="${say("Sao chép link mẫu","Copy preview link")}">${ico("share")}<span>Sao chép link</span></button>
-      <button type="button" class="studioPick" id="customize"><span>Chọn mẫu này</span>${ico("arrow")}</button>
+      <button type="button" class="studioPick" id="customize"><span>${Folio.pages?say("Thử nội dung","Try details"):"Chọn mẫu này"}</span>${ico("arrow")}</button>
       <div class="studioTools">
         <div class="designMeta"><span>${escapeText(groups[chosen.group])} · ${escapeText(chosen.effect)}</span></div>
         <label class="coverTrigger" title="${say("Ảnh thử chỉ được xử lý trên thiết bị của bạn","This preview stays on your device")}">
@@ -836,6 +836,12 @@ function customize(rental = null) {
       </div>
     </form>`);
   const form = byId("orderForm");
+  if(Folio.pages){
+    form.querySelector(".photo-choice")?.remove();
+    form.querySelector(".extra-details")?.remove();
+    form.querySelector(".actions .primary").textContent=planText("Xem thiệp thử","Preview invitation");
+    form.insertAdjacentHTML("afterbegin",`<p class="previewHelp">${planText("Dùng thông tin mẫu để thử bố cục. Link chia sẻ chỉ mở mẫu gốc.","Try the layout with sample details. Shared links open the original design.")}</p>`);
+  }
   form.elements.language.value=extra.language||document.documentElement.lang;
   if(!wedding) {
     for(const label of form.querySelectorAll(".extra-grid label")){
@@ -881,6 +887,7 @@ function customize(rental = null) {
       venue: raw.venue.trim(),
       extra: extraFields
     };
+    if(Folio.pages)return preview(chosen.id);
     confirmOrder();
   };
 }
@@ -964,7 +971,7 @@ async function route() {
     return;
   }
   const match = location.hash.match(/^#(order|invite)=([A-Za-z0-9_-]+)(&.*)?$/);
-  if (!match) return;
+  if (!match || Folio.pages) return;
   try {
     const data = await request(match[1] + "/" + match[2]);
     if (location.hash !== match[0]) return;
@@ -1030,6 +1037,7 @@ async function route() {
 }
 
 async function loadPrices() {
+  if(Folio.pages)return;
   try {
     const data = await request("catalog");
     best=(data.best||[]).filter(id=>templates[id-1]);
@@ -1308,6 +1316,16 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("hashchange", route);
 render();
+if(Folio.pages){
+  const step=byId("process").querySelector(".step-card:last-child");
+  step.querySelector("h3").textContent="Chia sẻ mẫu";
+  step.querySelector("p").textContent="Chọn Sao chép link để gửi mẫu gốc cho người thân. Nội dung thử và ảnh riêng chỉ hiển thị trên thiết bị của bạn.";
+  const faq=byId("faq").querySelectorAll("details");
+  faq[0].querySelector("p").textContent="Bạn có thể thử tên, ngày, địa điểm, nhạc nền, ảnh bìa và hiệu ứng mở thiệp.";
+  faq[1].querySelector("summary").textContent="Đây có phải bản xem thử không?";
+  faq[1].querySelector("p").textContent="Đây là bộ sưu tập mẫu. Trang này không nhận đơn, thanh toán hay phản hồi thật của khách mời.";
+  faq[2].remove();
+}
 // Shared previews must reflect the price set by the shop.
 if(/^#(sample|list)=/.test(location.hash))loadPrices().then(route);
 else {loadPrices();route();}

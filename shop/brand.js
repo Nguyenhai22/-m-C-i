@@ -1,5 +1,5 @@
 // Only publish approved reviews tied to paid orders. External links use server configuration.
-request("public").then(({reviews,zalo,domain})=>{
+if(!Folio.pages)request("public").then(({reviews,zalo,domain})=>{
   if(zalo){
     byId("zalo").href="https://zalo.me/"+zalo;
     byId("zalo").hidden=false;

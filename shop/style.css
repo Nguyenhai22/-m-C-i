@@ -52,14 +52,14 @@ header {
   gap: 16px;
 }
 .brand {
-  font: 700 31px Wedding, Georgia, serif;
+  font: 700 31px Wedding, PaperRoman,Georgia, serif;
   letter-spacing: -0.03em;
   display: flex;
   align-items: center;
   gap: 9px;
   color: #564a42;
 }
-.brand i { font: 32px Georgia, serif; color: var(--terracotta); font-style: normal; }
+.brand i { font: 32px PaperRoman,Georgia, serif; color: var(--terracotta); font-style: normal; }
 .bar nav { display: flex; gap: 32px; align-items: center; font-size: 14px; }
 .bar nav a:hover, .bar nav button:hover { color: var(--terracotta); }
 .bar nav button { padding: 0; }
@@ -117,7 +117,7 @@ header {
 }
 .label i { background: #c4846b; height: 1px; width: 28px; display: inline-block; }
 h1 {
-  font: 500 clamp(54px, 6vw, 90px)/0.96 Wedding, Georgia, serif;
+  font: 500 clamp(54px, 6vw, 90px)/0.96 Wedding, PaperRoman,Georgia, serif;
   letter-spacing: -0.04em;
   margin: 22px 0 18px;
   color: #4f443c;
@@ -160,7 +160,7 @@ h1 em { color: var(--terracotta); font-weight: 400; font-style: italic; }
   border-top: 1px solid rgba(170, 145, 122, 0.24);
 }
 .hero-stats div { display: grid; gap: 2px; }
-.hero-stats strong { font: 600 26px/1 Wedding, Georgia, serif; color: var(--terracotta); }
+.hero-stats strong { font: 600 26px/1 Wedding, PaperRoman,Georgia, serif; color: var(--terracotta); }
 .hero-stats span { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
 
 /* Hero visual stage */
@@ -203,7 +203,7 @@ h1 em { color: var(--terracotta); font-weight: 400; font-style: italic; }
 .heroPaper small { font-size: 8px; font-weight: 700; letter-spacing: 0.2em; }
 .heroPaper hr { width: 34px; border: 0; border-top: 1px solid #d4bfa6; margin: 12px auto; }
 .heroPaper strong { font: clamp(28px, 3vw, 46px)/1 Script, cursive; }
-.heroPaper span { font: 15px Wedding, Georgia, serif; margin: 10px auto 0; letter-spacing: 0.16em; }
+.heroPaper span { font: 15px Wedding, PaperRoman,Georgia, serif; margin: 10px auto 0; letter-spacing: 0.16em; }
 .seal {
   position: absolute;
   bottom: 16%;
@@ -261,7 +261,7 @@ h1 em { color: var(--terracotta); font-weight: 400; font-style: italic; }
   justify-content: space-between;
   gap: 14px;
 }
-h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6px 0; color: #4f443c; }
+h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, PaperRoman,Georgia, serif; margin: 6px 0; color: #4f443c; }
 .search {
   display: flex;
   align-items: center;
@@ -372,7 +372,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   display: inline-block; border: 1px solid rgba(120, 96, 76, 0.18);
 }
 .row { margin-top: 3px; }
-.row strong { font: 600 23px/1.15 Wedding, Georgia, serif; color: #4f443c; }
+.row strong { font: 600 23px/1.15 Wedding, PaperRoman,Georgia, serif; color: #4f443c; }
 .row b { font-size: 13.5px; color: var(--sage); white-space: nowrap; }
 .meta { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
 .sample-cta {
@@ -425,7 +425,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
 
 .tpl { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
 .tpl small { font-size: 2.05cqw; letter-spacing: 0.2em; font-weight: 700; text-transform: uppercase; opacity: 0.86; }
-.tpl time { font: 2.65cqw Wedding, Georgia, serif; letter-spacing: 0.12em; opacity: 0.9; }
+.tpl time { font: 2.65cqw Wedding, PaperRoman,Georgia, serif; letter-spacing: 0.12em; opacity: 0.9; }
 .tpl-rule { display: block; width: 16cqw; height: 1px; background: currentColor; opacity: 0.45; margin: 2cqw auto; }
 
 /* 1. POSTER — Sunlit full-bleed photo with soft warm translucent band (NO BLACK) */
@@ -446,7 +446,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   display: grid; gap: 1.2cqw;
   text-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.tpl-poster-copy strong { font: 600 7.4cqw/1.02 Wedding, Georgia, serif; }
+.tpl-poster-copy strong { font: 600 7.4cqw/1.02 Wedding, PaperRoman,Georgia, serif; }
 .tpl-poster-copy em { font: 0.9em Script, cursive; color: #fff4df; }
 
 /* 2. SPLIT — Bright diptych (photo / pastel-ink panel) */
@@ -473,7 +473,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   gap: 1.4cqw;
 }
 .tpl-split-panel small { font-size: 1.9cqw; line-height: 1.25; }
-.tpl-split-panel strong { font: 500 5.4cqw/1.08 Wedding, Georgia, serif; margin: 0.8cqw 0; overflow-wrap: anywhere; }
+.tpl-split-panel strong { font: 500 5.4cqw/1.08 Wedding, PaperRoman,Georgia, serif; margin: 0.8cqw 0; overflow-wrap: anywhere; }
 .tpl-split-panel em { font: 1em Script, cursive; color: #fff4df; }
 .art4 .tpl-split { grid-template-columns: 52% 48%; }
 .art4 .tpl-split-panel { order: -1; }
@@ -519,7 +519,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
 }
 .tpl-min-top { font-size: 2cqw; letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.76; }
 .tpl-min-mono {
-  font: 500 18cqw/0.85 Wedding, Georgia, serif;
+  font: 500 18cqw/0.85 Wedding, PaperRoman,Georgia, serif;
   color: color-mix(in srgb, var(--ink) 78%, var(--accent));
   letter-spacing: -0.04em;
 }
@@ -529,7 +529,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   border-top: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
   padding-top: 2cqw;
 }
-.tpl-min-bottom strong { font: 600 3.5cqw Wedding, Georgia, serif; }
+.tpl-min-bottom strong { font: 600 3.5cqw Wedding, PaperRoman,Georgia, serif; }
 
 /* 5. CHAMPAGNE — Luminous pearl card with double gold hairline frame (REPLACED dark velvet) */
 .tpl-champagne {
@@ -551,7 +551,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   border: 1px solid var(--ink);
   background: var(--ground);
   display: grid; place-items: center;
-  font: 600 3.8cqw Wedding, Georgia, serif;
+  font: 600 3.8cqw Wedding, PaperRoman,Georgia, serif;
   color: var(--ink);
   margin-bottom: 2cqw;
 }
@@ -576,10 +576,10 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   border-top: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
 }
 .tpl-mag-date { display: flex; align-items: baseline; gap: 1.2cqw; color: var(--ink); }
-.tpl-mag-date b { font: 600 10.5cqw/0.85 Wedding, Georgia, serif; }
+.tpl-mag-date b { font: 600 10.5cqw/0.85 Wedding, PaperRoman,Georgia, serif; }
 .tpl-mag-date span { font: 600 2.2cqw/1.1 Arial, sans-serif; opacity: 0.76; }
 .tpl-mag-names { text-align: right; }
-.tpl-mag-names strong { font: 600 4.3cqw/1.02 Wedding, Georgia, serif; display: block; margin-top: 0.8cqw; }
+.tpl-mag-names strong { font: 600 4.3cqw/1.02 Wedding, PaperRoman,Georgia, serif; display: block; margin-top: 0.8cqw; }
 
 /* 7. MEDALLION — Botanical oval frame with delicate sprig */
 .tpl-medallion { position: relative; }
@@ -624,7 +624,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   transform: rotate(3deg);
   display: grid; gap: 1.2cqw;
 }
-.tpl-pol-ticket strong { font: 600 4.3cqw/1.08 Wedding, Georgia, serif; }
+.tpl-pol-ticket strong { font: 600 4.3cqw/1.08 Wedding, PaperRoman,Georgia, serif; }
 
 /* 9. DUOTONE — Bright pastel geometric color-block card */
 .tpl-duotone { position: relative; background: #fffdf9; overflow: hidden; }
@@ -648,7 +648,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   color: #fffdf9;
   display: grid; gap: 1.4cqw;
 }
-.tpl-duo-copy strong { font: 600 5.4cqw/1.02 Wedding, Georgia, serif; }
+.tpl-duo-copy strong { font: 600 5.4cqw/1.02 Wedding, PaperRoman,Georgia, serif; }
 .tpl-duo-copy em { display: block; font: 0.9em Script, cursive; color: #fff4e0; }
 
 /* 10. HEIRLOOM — Centered letterpress card with pastel wax seal */
@@ -673,7 +673,7 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, Georgia, serif; margin: 6p
   color: #fff9ef;
   border: 0.8cqw double var(--accent);
   display: grid; place-items: center;
-  font: 700 2.6cqw Wedding, Georgia, serif;
+  font: 700 2.6cqw Wedding, PaperRoman,Georgia, serif;
   font-style: normal;
   box-shadow: 0 4px 10px rgba(128, 92, 72, 0.22);
 }
@@ -728,7 +728,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
 .particles i {
   position: absolute; left: var(--x); top: var(--y);
-  font: var(--size) Georgia, serif; color: var(--ink);
+  font: var(--size) PaperRoman,Georgia, serif; color: var(--ink);
   animation: var(--move) 4s var(--d) infinite ease-in-out;
 }
 
@@ -866,12 +866,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 .step-card span {
   display: inline-block;
-  font: 600 28px/1 Wedding, Georgia, serif;
+  font: 600 28px/1 Wedding, PaperRoman,Georgia, serif;
   color: var(--terracotta);
   margin-bottom: 10px;
 }
 .step-card h3 {
-  font: 600 20px/1.2 Wedding, Georgia, serif;
+  font: 600 20px/1.2 Wedding, PaperRoman,Georgia, serif;
   color: #4f443c;
   margin-bottom: 8px;
 }
@@ -941,7 +941,7 @@ dialog:has(.compare-grid) { width: min(980px, 95vw); }
   gap: 8px;
 }
 .compare-col .art { margin: 0 0 6px; border-radius: 8px; }
-.compare-col h3 { font: 600 22px/1.15 Wedding, Georgia, serif; color: #4f443c; }
+.compare-col h3 { font: 600 22px/1.15 Wedding, PaperRoman,Georgia, serif; color: #4f443c; }
 .compare-meta { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
 .compare-meta div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed #ebe3d6; padding-bottom: 4px; }
 .compare-meta strong { color: #5c4f46; font-weight: 600; }
@@ -1017,7 +1017,7 @@ dialog:has(.quiz-box) { width: min(720px, 95vw); }
   background: #f3f7f2;
   transform: translateY(-2px);
 }
-.quiz-opt strong { font: 600 18px/1.2 Wedding, Georgia, serif; color: #4f443c; }
+.quiz-opt strong { font: 600 18px/1.2 Wedding, PaperRoman,Georgia, serif; color: #4f443c; }
 .quiz-opt span { font-size: 12.5px; color: var(--muted); }
 .quiz-results {
   display: grid;
@@ -1034,7 +1034,7 @@ dialog:has(.quiz-box) { width: min(720px, 95vw); }
   gap: 7px;
 }
 .quiz-card .art { margin: 0 0 4px; border-radius: 8px; }
-.quiz-card h3 { font: 600 20px/1.15 Wedding, Georgia, serif; color: #4f443c; }
+.quiz-card h3 { font: 600 20px/1.15 Wedding, PaperRoman,Georgia, serif; color: #4f443c; }
 .quiz-card small { font-size: 12px; color: var(--muted); }
 .quiz-card .primary { padding: 9px 14px; font-size: 13px; margin-top: auto; }
 

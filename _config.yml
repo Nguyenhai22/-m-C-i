@@ -1,0 +1,11 @@
+# Publish the static invitation gallery only.
+exclude:
+  - shop/*.py
+  - shop/*.cjs
+  - shop/.vendor
+  - shop/admin.html
+  - shop/admin.js
+  - shop/office.js
+  - shop/requirements.txt
+  - shop/*.md
+  - README.md

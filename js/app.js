@@ -56,6 +56,7 @@
 
   // Kiểm tra file có tồn tại trong thư mục media/ hay không
   async function fileExists(url) {
+    if(Folio.pages)return false;
     try {
       const res = await fetch(url, { method: "HEAD", cache: "no-store" });
       return res.ok;
@@ -863,7 +864,7 @@
 
       ctx.fillStyle = primary;
       ctx.textAlign = "center";
-      ctx.font = '500 54px "Cormorant Garamond", Georgia, serif';
+      ctx.font = '500 54px "Cormorant Garamond", PaperRoman,Georgia, serif';
       ctx.fillText(state.shop?.initials || "N & H", 540, 238);
 
       ctx.fillStyle = accent;
@@ -871,7 +872,7 @@
       ctx.fillText("SAVE THE DATE", 540, 390);
 
       ctx.fillStyle = muted;
-      ctx.font = 'italic 34px "Cormorant Garamond", Georgia, serif';
+      ctx.font = 'italic 34px "Cormorant Garamond", PaperRoman,Georgia, serif';
       ctx.fillText(guestInfo.name ? `Trân trọng kính mời: ${guestInfo.name}` : state.envelope.label, 540, 468);
 
       ctx.fillStyle = primary;
@@ -886,7 +887,7 @@
       ctx.stroke();
 
       ctx.fillStyle = primary;
-      ctx.font = '600 44px "Playfair Display", Georgia, serif';
+      ctx.font = '600 44px "Playfair Display", PaperRoman,Georgia, serif';
       ctx.fillText(state.envelope.dateText, 540, 825);
 
       ctx.fillStyle = muted;
@@ -899,13 +900,13 @@
       ctx.fillText(state.shop?.occasion?.toLocaleUpperCase("vi") || "TIỆC CƯỚI CHUNG VUI", 540, 1055);
 
       ctx.fillStyle = primary;
-      ctx.font = '600 32px "Playfair Display", Georgia, serif';
+      ctx.font = '600 32px "Playfair Display", PaperRoman,Georgia, serif';
       ctx.fillText(state.shop?.venue || "Trung tâm Tiệc cưới Diamond Palace", 540, 1110, 900);
       ctx.font = '400 26px "Be Vietnam Pro", sans-serif';
       ctx.fillStyle = muted;
       if (!state.shop?.venue) ctx.fillText("Sảnh Ruby • 11:30", 540, 1156);
 
-      ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
+      ctx.font = 'italic 30px "Cormorant Garamond", PaperRoman,Georgia, serif';
       ctx.fillStyle = primary;
       ctx.fillText("“Tình yêu không phải là nhìn nhau,", 540, 1275);
       ctx.fillText("mà là cùng nhau nhìn về một hướng.”", 540, 1318);

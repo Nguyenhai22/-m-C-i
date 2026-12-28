@@ -185,7 +185,7 @@ body:not(.adminBody) footer {height:auto;min-height:74px;padding-block:14px;flex
 .stepDesign button+button {border-radius:0 10px 10px 0;position:relative}
 .stepDesign button+button:before {position:absolute;left:0;content:"";width:1px;height:16px;background:var(--barEdge)}
 .studioTitle {min-width:0}
-.studioTitle>strong {display:block;color:#472a27;font:700 24px/1.15 Wedding,Georgia,serif;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.studioTitle>strong {display:block;color:#472a27;font:700 24px/1.15 Wedding,PaperRoman,Georgia,serif;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .studioTitle div {display:flex;align-items:center;gap:8px;margin-top:5px;color:#806b60;font-size:12px;white-space:nowrap}
 .studioTitle i {width:3px;height:3px;background:#b69980;border-radius:50%}
 .studioTitle b {color:var(--barWine);font-weight:600}
@@ -320,7 +320,7 @@ body:has(#paperFilter[open]) #toTop{visibility:hidden}
 #galleryRail button{scroll-snap-align:start;text-align:center;padding:0;color:var(--wine);border:0;background:none}
 #galleryRail button>span{display:block;aspect-ratio:1;position:relative;overflow:hidden;border-radius:50% 50% 6px 6px;outline-offset:3px}
 #galleryRail .atelierPrint{display:block;position:absolute;inset:-2%;transition:transform .75s}
-#galleryRail b{display:block;font:600 17px/1.1 Wedding,Georgia,serif;white-space:nowrap;margin-top:13px}
+#galleryRail b{display:block;font:600 17px/1.1 Wedding,PaperRoman,Georgia,serif;white-space:nowrap;margin-top:13px}
 #galleryRail button:is(:hover,[aria-pressed=true]) .atelierPrint{transform:scale(1.09)}
 #galleryRail button[aria-pressed=true]>span{outline:2px solid var(--wine)}
 #catalog .atelierTitle{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#935e3e;margin:20px 0 8px}
@@ -374,7 +374,7 @@ body.boutique .magazine.hero{min-height:clamp(690px,96svh,1100px);margin-bottom:
 .boutique .featurePhotos img.current{animation:slowZoom 13s ease-out both}
 @keyframes slowZoom{from{scale:1.055}to{scale:1}}
 .boutique .hero.magazine .intro{width:55%;max-width:810px;padding:100px 0 100px clamp(38px,8vw,170px)}
-.boutique .hero.magazine .intro h1{font:400 clamp(74px,7.5vw,132px)/1.06 Wedding,Georgia,serif;letter-spacing:-.04em;margin:26px 0 22px;color:#fffaf1}
+.boutique .hero.magazine .intro h1{font:400 clamp(74px,7.5vw,132px)/1.06 Wedding,PaperRoman,Georgia,serif;letter-spacing:-.04em;margin:26px 0 22px;color:#fffaf1}
 .boutique .hero.magazine .intro em{display:inline-block;font:400 1.1em/1.12 Script,cursive;color:#ffe6be;padding:0 0 .04em .12em}
 .boutique .intro .label{display:flex;font:500 11px/1.6 Arial;letter-spacing:.26em;color:#fff3d7}
 .boutique .intro .label i{width:36px;height:1px}
@@ -383,21 +383,21 @@ body.boutique .magazine.hero{min-height:clamp(690px,96svh,1100px);margin-bottom:
 .boutique .heroActions a.dark span{display:inline-block;margin-left:12px}
 .boutique .pictureIndex{inset:auto 5.8% 34px 8%;justify-content:flex-end}
 .boutique #lookName{margin-right:auto}
-.boutique #lookName b{font:500 19px Wedding,Georgia,serif}
+.boutique #lookName b{font:500 19px Wedding,PaperRoman,Georgia,serif}
 .boutique #heroPaper{display:block;top:auto;right:6%;bottom:16%;translate:none;rotate:5deg;width:min(16vw,26svh,260px);transform:perspective(850px) rotateY(var(--ry,-12deg)) rotateX(var(--rx,6deg));transition:transform .45s ease-out,rotate .5s;box-shadow:0 18px 70px #1c100d70}
 .boutique #heroPaper:before{rotate:-12deg;background:linear-gradient(145deg,#ffedd4,#ccac86);border:1px solid #fff4d2}
 .boutique #heroPaper:hover{rotate:1deg}
 .boutique #catalog h2{font-size:clamp(36px,4.4vw,68px);letter-spacing:-.04em;color:#55262b}
 .boutique #catalog .atelierTitle{display:flex;align-items:center;gap:12px;margin:14px 0 18px}
 .boutique .railButtons{margin-left:auto;display:flex;gap:6px}
-.boutique .railButtons button{font:18px/1 Georgia;width:38px;height:38px;border:1px solid #cfb598;border-radius:50%;color:var(--wine)}
+.boutique .railButtons button{font:18px/1 PaperRoman,Georgia;width:38px;height:38px;border:1px solid #cfb598;border-radius:50%;color:var(--wine)}
 .boutique .railButtons button:hover{color:#fff6e7;background:var(--wine)}
 .boutique #galleryRail{grid-auto-columns:calc((100% - 72px)/5);gap:18px;overflow:auto;scrollbar-width:none;padding:4px 2px 20px}
 .boutique #galleryRail button{position:relative;text-align:left}
 .boutique #galleryRail button>span{border-radius:2px;aspect-ratio:4/5}
 .boutique #galleryRail button>span img{width:100%;height:100%;display:block;object-fit:cover;transition:scale 1s}
 .boutique #galleryRail button:hover img{scale:1.06}
-.boutique #galleryRail button b{font:600 clamp(20px,1.85vw,29px)/1.12 Wedding,Georgia,serif;letter-spacing:-.02em}
+.boutique #galleryRail button b{font:600 clamp(20px,1.85vw,29px)/1.12 Wedding,PaperRoman,Georgia,serif;letter-spacing:-.02em}
 .boutique #galleryRail button small{display:block;margin-top:5px;color:#735b4a;font-size:12px}
 .boutique #galleryRail button[data-house="3"] img{object-position:75% center}
 .boutique #galleryRail button[data-house="4"] img{object-position:23% center}
@@ -540,10 +540,10 @@ body.boutique .magazine.hero[data-photo="2"]{--shade:#243833;--accent:#e4daa2}
 /* The sample filters, order summary and comparison share the same price scale. */
 .priceGuide{margin:18px 0 26px;padding:16px 0 12px;border-block:1px solid #bb905c60;scroll-margin-top:90px}
 .priceHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.priceHeading h3{font:600 24px/1.15 Georgia,serif;color:#72263a;margin:0}
+.priceHeading h3{font:600 24px/1.15 PaperRoman,Georgia,serif;color:#72263a;margin:0}
 #planTabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 #planTabs button{display:grid;place-content:center;gap:3px;padding:10px 3px;border-radius:9px;border:1px solid #d9c6ac;background:#fffaf1;color:#694936;font:500 14px/1.2 Arial,sans-serif;min-height:62px}
-#planTabs b{font:600 21px/1.06 Georgia,serif}
+#planTabs b{font:600 21px/1.06 PaperRoman,Georgia,serif}
 #planTabs span{font-size:12px}
 #planTabs [data-level="4"],#planTabs [data-level="5"]{background:#f4e9d5;border-color:#bc945b;color:#724422}
 #planTabs [data-level="6"]{background:linear-gradient(125deg,#673043,#892746);border:3px double #ddba79;color:#ffedc5}
@@ -557,7 +557,7 @@ body.boutique .magazine.hero[data-photo="2"]{--shade:#243833;--accent:#e4daa2}
 .planCompare p{line-height:1.5}
 .planCompare button{display:grid;grid-template-columns:95px 1fr 20px;width:100%;border:0;border-bottom:1px solid #e0cdb4;gap:12px;background:transparent;color:#742039;text-align:left;align-items:center;padding:11px 6px}
 .planCompare button:hover{background:#fcf1de}
-.planCompare button strong{font:600 18px Georgia,serif}
+.planCompare button strong{font:600 18px PaperRoman,Georgia,serif}
 .planCompare button .planNote{background:none;border:0;padding:0;margin:0}
 #grid .planLine{font:500 13px/1.6 Arial,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;color:#604839;margin:7px 0}
 #grid .planLine b{padding:2px 7px;border-radius:4px;background:#efe8db;color:#644730;font-size:12px}

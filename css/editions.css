@@ -11,7 +11,7 @@ body:not(.adminBody) .hero.magazine{background:var(--shade,#392724);isolation:is
 @keyframes photoGlide{from{scale:1.12;translate:2%}to{scale:1.015}}
 .hero.magazine .intro{max-width:650px;width:58%;padding:48px 0 94px clamp(36px,8vw,190px);text-align:left}
 .magazine .intro :is(h1,h1 em,.lead,.label,.textBtn){color:#fffbf3;text-shadow:0 1px 22px #31171742}
-.magazine .intro h1{font:500 clamp(62px,7vw,116px)/1 Wedding,Georgia,serif;letter-spacing:-.035em}
+.magazine .intro h1{font:500 clamp(62px,7vw,116px)/1 Wedding,PaperRoman,Georgia,serif;letter-spacing:-.035em}
 .magazine .intro h1 em{font:400 1.03em/1.3 Script,cursive;color:#ffdeba}
 .magazine .intro .label i{background:#ffe2bf}
 .magazine .intro .lead{font-size:16px;line-height:1.6;max-width:365px;margin:0}
@@ -95,7 +95,7 @@ html[data-series] #guestGateScreen:not(.withForm)>:is(.cover-photo,.cover-paper)
 .editionPicture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
 .editionType{position:relative;padding:36px;min-width:0}
 .editionMark,.editionType time{font:600 13px/1.5 Arial;letter-spacing:.25em;text-transform:uppercase;display:block}
-.editionType h1{font:normal clamp(50px,6vw,100px)/1.15 Wedding,Georgia,serif;margin:34px auto;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;color:inherit}
+.editionType h1{font:normal clamp(50px,6vw,100px)/1.15 Wedding,PaperRoman,Georgia,serif;margin:34px auto;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere;color:inherit}
 .editionActions{margin-top:36px;display:flex;align-items:center;flex-direction:column;gap:16px}
 .editionActions button,.returnCover,button.playWedding{border:0;background:transparent;color:inherit;font:500 14px/1.35 Arial;cursor:pointer;letter-spacing:.02em}
 .editionActions .openEdition{padding:15px 32px;background:var(--design-ink);color:white;font-weight:bold;border-radius:40px;box-shadow:0 6px 15px #22150c24}
@@ -109,7 +109,7 @@ html:not(.motion-off) .playWedding{display:none}
 [data-series=press] .editionPicture{order:2;border:1px solid;padding:1vw;filter:saturate(1.06)}
 [data-series=press] .editionType{border-block:6px double #2d211a;padding-inline:0;text-align:left}
 [data-series=press] .editionActions{align-items:flex-start}
-[data-series=press] .editionMark{font:italic 500 clamp(25px,3vw,52px) Georgia,serif;letter-spacing:0;text-transform:none}
+[data-series=press] .editionMark{font:italic 500 clamp(25px,3vw,52px) PaperRoman,Georgia,serif;letter-spacing:0;text-transform:none}
 [data-series=press] .openEdition{background:#713d29;border-radius:0}
 [data-series=orbit] .editionFront{background:radial-gradient(ellipse at 26% 46%,#323d6c,#37699e 72%);color:#ffe1a2}
 [data-series=orbit] .editionFront:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff8cb 1px,transparent 1.25px) 8px 10px/97px 133px,radial-gradient(#ffe1a287 .6px,transparent 1px) 0 0/37px 33px}
@@ -137,14 +137,14 @@ html:not(.motion-off) .playWedding{display:none}
 [data-series=cinema] .editionType h1{font-style:italic;font-size:clamp(42px,8vw,105px)}
 [data-series=cinema] .openEdition{background:#fff6e7;color:#261e1c}
 html[data-series=press] #hero .hero-bg{filter:saturate(1.06)}
-html[data-series=press] #hero .hero-names{font-family:Georgia,serif!important;text-transform:uppercase;letter-spacing:-.04em}
+html[data-series=press] #hero .hero-names{font-family:PaperRoman,Georgia,serif!important;text-transform:uppercase;letter-spacing:-.04em}
 html[data-series=orbit] #hero .hero-overlay{background:linear-gradient(#0d184890,#121633c9)}
 html[data-series=silk] #hero .hero-overlay{background:linear-gradient(75deg,#5d071ee6,#80131d40)}
 html[data-series=cinema] #hero{border-block:4vh solid #874037}
 html[data-series=instant] .gallery-item:nth-child(odd){rotate:-4deg}
 html[data-series=instant] .gallery-item:nth-child(even){rotate:4deg}
 html[data-series=garden] .gallery-item{border-radius:50% 50% 4px 4px}
-html[data-series] #mainContent .section:before{content:var(--chapter);display:block;position:relative;text-align:center;inset:auto;font:italic 44px/1 Georgia;color:var(--design-ink);opacity:.68;width:auto;height:auto;margin:auto auto 16px;background:none}
+html[data-series] #mainContent .section:before{content:var(--chapter);display:block;position:relative;text-align:center;inset:auto;font:italic 44px/1 PaperRoman,Georgia;color:var(--design-ink);opacity:.68;width:auto;height:auto;margin:auto auto 16px;background:none}
 html[data-series] .rings,html[data-design] .goldRings{filter:drop-shadow(0 0 14px #ffb04ca6)}
 html:not(.motion-off)[data-design] .rings{animation:floatRings 3.4s ease-in-out infinite}
 @keyframes floatRings{50%{transform:translateY(-7px) rotateY(45deg)}}
@@ -186,7 +186,7 @@ html:not(.motion-off)[data-design] .rings{animation:floatRings 3.4s ease-in-out 
 .reelStage.isPlaying .reelPhoto>*{animation:memoryZoom 8s linear both}
 @keyframes memoryZoom{to{scale:1.15}}
 .reelLegend{position:absolute;bottom:18%;width:90%;text-align:center;z-index:1;color:inherit;text-shadow:0 3px 16px #2611109c}
-.reelStage .reelLegend h2{font:normal clamp(34px,6vw,86px)/1.16 Georgia,serif;margin:14px auto;color:inherit;text-wrap:balance}
+.reelStage .reelLegend h2{font:500 clamp(34px,6vw,86px)/1.24 PaperRoman,serif;margin:14px auto;color:inherit;text-wrap:balance;overflow-wrap:anywhere;letter-spacing:normal}
 .reelLegend small{letter-spacing:.28em;white-space:pre;font:600 12px Arial}
 .reelTools{position:absolute;bottom:8%;display:flex;gap:7px;align-items:center;z-index:2;justify-content:center}
 .reelStage .reelTools button{border:1px solid #fff8;background:#1a100c55;color:#fff;padding:0;height:42px;width:42px;border-radius:40px;font:20px Arial;cursor:pointer}
@@ -214,7 +214,7 @@ html:has(.reelStage.expanded){overflow:hidden}
 .birthday.celebrated .lit{display:none}
 .celebrated.birthday .momentStage i{animation:flyAway 2s both}
 @keyframes flyAway{to{translate:0 -190px;opacity:0}}
-.baby .momentGlyph:before{content:"☾";position:absolute;font:120px/1 Georgia;top:-64px;left:80%;color:var(--edge)}
+.baby .momentGlyph:before{content:"☾";position:absolute;font:120px/1 PaperRoman,Georgia;top:-64px;left:80%;color:var(--edge)}
 .baby .momentStage i{background:white;width:65px;height:20px;box-shadow:15px -10px 0 4px white,-12px 0 white}
 .celebrated.baby .momentGlyph{animation:floatBauble 3s ease-in-out infinite}
 .opening .momentStage:before,.opening .momentStage:after{content:"";position:absolute;top:50%;left:0;background:linear-gradient(#a41b23,#df3038,#930416);width:50%;height:27px;box-shadow:0 7px 8px #41161925;transform-origin:left;transition:transform 1s}
@@ -241,7 +241,7 @@ html:has(.reelStage.expanded){overflow:hidden}
 .lensScene{display:grid;place-items:center;background:#241819ea;perspective:1200px;animation:exitLens .5s 1.42s both}
 .snapshot{width:min(64vw,54vh);aspect-ratio:4/5;position:absolute;padding:4%;background:#fffcef;color:#4f2e23;box-shadow:0 9px 22px #1a090860}
 .snapshot img,.snapshot .eventPainting{position:absolute;inset:5% 5% auto;width:90%;height:72%;object-fit:cover}
-.snapshot>span:last-child{position:absolute;inset:auto 6% 7%;font:italic clamp(16px,3vh,30px) Georgia;text-align:center}
+.snapshot>span:last-child{position:absolute;inset:auto 6% 7%;font:italic clamp(16px,3vh,30px) PaperRoman,Georgia;text-align:center}
 .camera .snapshot{animation:eject 1.65s both}
 @keyframes eject{0%,19%{translate:0 -40vh;opacity:0;scale:.7}65%{translate:0 3vh;rotate:-6deg}100%{rotate:-5deg}}
 .cameraBody{position:absolute;width:min(70vw,65vh);top:2%;height:25%;border-radius:15px;background:#1e1919;border:10px solid #eee1ca;box-shadow:0 10px 40px #170c0a;animation:exitLens .6s .6s forwards}
@@ -294,7 +294,7 @@ html[data-series=garden] #invitation,html[data-series=garden] #gallery{backgroun
 html[data-series=silk] :is(.event-card,.family-card){outline:1px solid #a87a42;outline-offset:-8px;border-radius:2px}
 html[data-series=cinema] #story .timeline-media{border-block:14px dashed #342a23;border-radius:0}
 html[data-series=press] :is(.portrait-frame,.timeline-media){filter:saturate(1.06);border-radius:0}
-html[data-series=press] .section-title{letter-spacing:-.04em;font-family:Georgia,serif!important}
+html[data-series=press] .section-title{letter-spacing:-.04em;font-family:PaperRoman,Georgia,serif!important}
 html[data-series=orbit] .portrait-frame{border-radius:50%;box-shadow:0 0 0 6px #d3ac6c44}
 
 html[data-design][data-tone=warm]{--album-tone:sepia(.22) saturate(1.16) brightness(1.035)}
