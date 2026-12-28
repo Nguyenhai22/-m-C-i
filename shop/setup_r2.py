@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing
 from getpass import getpass
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -53,6 +54,18 @@ def migrate(db, bucket):
     return count
 
 
+def account_id(folder):
+    # A local account hint does not enable R2 or override the server's credentials.
+    hint = folder / "r2-account-id"
+    if hint.is_file():
+        account = hint.read_text(encoding="utf-8-sig").strip()
+        if not re.fullmatch("[a-fA-F0-9]{32}", account):
+            raise ValueError("Kiểm tra Account ID trong tệp r2-account-id.")
+        print(f"Account ID đã điền · {account[:4]}…{account[-4:]}")
+        return account
+    return input("Account ID: ").strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Kết nối kho tệp Cloudflare R2 cho Hải Nguyễn")
     choices = parser.add_mutually_exclusive_group()
@@ -97,7 +110,7 @@ def main():
         raise ValueError("Hãy chạy trong cửa sổ Terminal để nhập khóa an toàn.")
     print("Nhập khóa S3 của Cloudflare R2. Hai dòng nhập khóa sẽ không hiện ký tự.")
     config = dict(zip(r2_store.FIELDS, [
-        input("Account ID: ").strip(),
+        account_id(folder),
         input("Bucket [hai-nguyen-media]: ").strip() or "hai-nguyen-media",
         getpass("Access Key ID: ").strip(),
         getpass("Secret Access Key: ").strip()
