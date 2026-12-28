@@ -1,0 +1,189 @@
+/* Store management & full-screen preview studio (bright, zero black) */
+.adminBody { background: #f8f5ef; }
+.adminBody main { max-width: 1320px; padding-bottom: 55px; }
+.adminBody header { background: #5c7662; color: #fffdf8; border-bottom-color: #4f6755; }
+.adminBody .brand { color: #fffdf8; }
+.adminBody .brand i { color: #f4d3b0; }
+.adminBody h1 { font: clamp(42px, 5vw, 67px)/1.1 Wedding, Georgia, serif; margin: 32px 0 20px; }
+.adminBody h2 { font-size: 32px; }
+.adminBody h3 { font: 600 26px Wedding, Georgia, serif; }
+.adminBody #login { margin: 32px auto; background: white; padding: 25px; border-radius: 12px; max-width: 450px; }
+.adminNav { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; }
+.adminNav button { border-radius: 20px; background: white; border: 1px solid #ded6c9; padding: 8px 16px; }
+.adminNav button[aria-selected=true] { background: #5c7662; color: white; }
+#workspace .board, #workspace .adminPanel {
+  background: #fffefb; padding: 22px; border: 1px solid #e5ddd0; border-radius: 12px; margin: 0;
+}
+.adminLayout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; }
+.adminPanel .art { max-height: 220px; margin-bottom: 12px; }
+.templateList { max-height: 530px; overflow: auto; scrollbar-width: thin; display: grid; gap: 4px; padding-right: 4px; }
+.templateRow {
+  background: #faf6ef; padding: 8px; width: 100%;
+  display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 12px;
+  text-align: left; border: 1px solid transparent; border-radius: 6px;
+}
+.templateRow[aria-current=true] { border-color: #93ad97; background: #eff5ef; }
+.templateRow b, .templateRow small { display: block; }
+.templateRow small, .muted { color: #7e7366; font-size: 12px; }
+.templateRow em { font: 600 13px Arial, sans-serif; }
+.templateRow .art { border-radius: 4px; }
+.adminPanel .field { margin: 10px 0; }
+.audit { margin: 16px 0 0; padding: 0; list-style: none; }
+.audit li { padding: 10px 0; border-top: 1px solid #e4dbcd; }
+.audit time { display: block; font-size: 12px; color: #7d7366; }
+.audit del { color: #9c8f82; }
+.summaryPrice { font-weight: bold; color: #56735a; }
+.adminBody #message { z-index: 6; }
+.adminBody #workspace section { margin: 0; }
+.changedFilter { display: flex; align-items: center; gap: 7px; margin: 8px 0 14px; color: #6b6357; font-size: 13px; }
+.templateRow .updated { color: #507558; font-weight: 600; }
+#picked .art { width: 100%; aspect-ratio: 1.5; max-height: 240px; }
+
+/* Hero look switcher */
+.hero-scene { position: absolute; inset: 0 0 26px; }
+.hero-samples {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  display: flex; border-radius: 999px; align-items: center;
+  background: rgba(255, 252, 246, 0.95); backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(120, 92, 72, 0.14);
+}
+.hero-samples button { padding: 8px 11px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.hero-samples button:hover { color: var(--terracotta); }
+.still[data-look] {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--featured, #d4a498) 32%, #fdf5ec), #f3e9dd);
+}
+.still[data-look="1"] .heroPaper { border-radius: 2px; background: #fbfaf7; outline-color: #c8bfb2; }
+.still[data-look="2"] .heroPaper {
+  border-radius: 46% 46% 4px 4px;
+  background: #f5f7f0 url(../images/sprig.svg) top right / 52% no-repeat;
+}
+.still[data-look="3"] .heroPaper { background: #b35a52; color: #fff8ed; outline-color: #ebd08c; }
+.still[data-look="4"] .heroPaper { transform: rotate(4deg); border-radius: 6px 48px 6px 6px; }
+
+/* Full-screen invitation preview modal */
+body:has(#modal[open]) { overflow: hidden; }
+#modal:has(.wedding-view) {
+  position: fixed; inset: 0; width: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; border-radius: 0; overflow: hidden;
+  background: #f4efe6;
+}
+#modal:has(.wedding-view) #close {
+  position: absolute; right: 12px; top: 9px; z-index: 4;
+  width: 36px; height: 36px; background: #f2ece0; color: #6e5f52;
+}
+.wedding-view { height: 100dvh; display: flex; flex-direction: column; }
+.frame-wrap {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex; justify-content: center;
+  background: #f2ece2;
+  overflow: hidden;
+}
+.spec-drawer {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  width: min(300px, calc(100% - 24px));
+  background: rgba(255, 253, 248, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid #e2d8c8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 40px rgba(112, 86, 68, 0.16);
+  font-size: 12.5px;
+  color: #5c4f46;
+}
+.spec-drawer h4 {
+  margin: 0 0 10px;
+  font: 600 18px/1.15 Wedding, Georgia, serif;
+  color: #4f443c;
+}
+.spec-list { display: grid; gap: 6px; }
+.spec-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px dashed #ebe2d5;
+  padding-bottom: 4px;
+}
+.spec-list span { color: #827568; }
+.spec-list strong { color: #4f443c; font-weight: 600; text-align: right; }
+.wedding-frame {
+  display: block; border: 0; flex: 1;
+  width: 100%; height: 100%; min-height: 0;
+  background: #fcf9f4;
+  transition: max-width 0.3s ease, box-shadow 0.3s ease, border-radius 0.3s ease;
+}
+.frame-wrap.is-mobile { padding: 16px 0; }
+.frame-wrap.is-mobile .wedding-frame {
+  max-width: 390px;
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(128, 98, 76, 0.2);
+  border: 8px solid #d7cbbe;
+}
+
+.sample-toolbar {
+  display: flex; align-items: center; gap: 10px; min-height: 54px;
+  padding: 6px 58px 6px 18px;
+  background: #fffdf8; box-shadow: 0 1px 0 #e6ded0; z-index: 2;
+}
+.sample-toolbar strong { font: 600 22px Wedding, Georgia, serif; color: #564a42; white-space: nowrap; flex-shrink: 0; }
+.sample-toolbar span { margin-right: auto; color: #7e7366; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sample-toolbar button {
+  padding: 6px 11px; border: 1px solid #dfd7c8; border-radius: 7px;
+  background: #fffdf9; font-size: 12.5px; color: #5f5349;
+  white-space: nowrap; flex-shrink: 0;
+}
+.sample-toolbar button:hover { border-color: #bfa995; }
+.sample-toolbar select,
+.sample-toolbar .photo-try-btn {
+  padding: 6px 9px;
+  border: 1px solid #dfd7c8;
+  border-radius: 7px;
+  background: #fffdf9;
+  font-size: 12px;
+  color: #5f5349;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.sample-toolbar .photo-try-btn:hover { border-color: #bfa995; background: #faf4eb; }
+.sample-toolbar .photo-try-btn input { display: none; }
+.sample-toolbar .view-toggle { display: inline-flex; border: 1px solid #dfd7c8; border-radius: 7px; overflow: hidden; flex-shrink: 0; }
+.sample-toolbar .view-toggle button { border: 0; border-radius: 0; padding: 6px 10px; font-size: 12px; }
+.sample-toolbar .view-toggle button[aria-pressed=true] { background: #628067; color: white; }
+.sample-toolbar .primary { background: #628067; color: white; border-color: #628067; font-weight: 600; border-radius: 999px; }
+#notice:not(:empty) { padding: 8px 16px; background: #fff2dc; font-size: 13.5px; }
+#modal:has(.delivered) #close { display: none; }
+
+@media (max-width: 740px) {
+  .adminLayout { grid-template-columns: 1fr; }
+  .templateList { max-height: 235px; }
+  .adminBody #workspace .board, .adminBody #workspace .adminPanel { padding: 14px; }
+  .adminNav { gap: 5px; }
+  .adminNav button { padding: 7px 11px; }
+}
+@media (max-width: 680px) {
+  .sample-toolbar { gap: 5px; padding-left: 10px; }
+  .sample-toolbar strong { font-size: 17px; line-height: 1; flex: 1; }
+  .sample-toolbar span, .sample-toolbar .view-toggle { display: none; }
+  .sample-toolbar button { padding: 7px 9px; font-size: 12px; }
+}
+
+.sample-toolbar {flex-wrap:wrap;row-gap:6px}
+.sample-toolbar button.primary{background:#762638;border-color:#762638}
+.sample-toolbar button {white-space:nowrap}
+@media(max-width:760px) {
+  .sample-toolbar {padding:7px 48px 7px 8px;gap:5px}
+  .sample-toolbar strong{flex:1;min-width:85px;font-size:16px}
+  .sample-toolbar .primary{order:1}
+  .sample-toolbar #prevSample,.sample-toolbar #nextSample{order:0}
+  .sample-toolbar #openingSwitch,.sample-toolbar #shareSample,.sample-toolbar .photo-try-btn,.sample-toolbar #specToggle{order:2;font-size:11px;padding:5px 6px}
+  .sample-toolbar #specToggle{display:none}
+  .sample-toolbar #openingSwitch {width:112px}
+  .sample-toolbar .photo-try-btn{white-space:nowrap}
+  .sample-toolbar .view-toggle,.sample-toolbar>span{display:none}
+}

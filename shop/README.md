@@ -1,0 +1,100 @@
+# Hải Nguyễn
+
+Chạy từ thư mục dự án với Python 3.10 trở lên.
+
+```powershell
+python -m pip install -r shop/requirements.txt
+python shop/server.py
+```
+
+- Cửa hàng tại http://localhost:8765/shop/
+- Trang quản trị tại http://localhost:8765/shop/admin.html
+- Lần đầu chạy, máy chủ tạo mã quản trị trong tệp `.nep-giay/admin-key` thuộc thư mục người dùng. Trên Windows, đọc mã bằng `Get-Content "$env:USERPROFILE/.nep-giay/admin-key"`. Tệp này dành riêng cho chủ tiệm.
+
+## Bộ sưu tập và khách mời
+
+30 mẫu cưới từ NG-251 đến NG-280 thuộc 10 bộ sưu tập. Thứ tự bán chạy lấy tối đa 12 mã có đơn đã thanh toán. Danh sách vừa xem chỉ lưu 12 mã mẫu gần nhất trên trình duyệt.
+
+Chủ thiệp mở Thiệp của tôi, chọn đơn đang hoạt động rồi mở mục Tạo lời mời riêng cho từng khách. Tên, nhóm và nội dung được ghi trong phần sau dấu # của liên kết. Bất kỳ ai có liên kết đều xem và thay đổi được nội dung này. Đây là cách cá nhân hóa lời chào, không xác thực danh tính người phản hồi.
+
+Lời chúc là công khai trên thiệp. Ảnh gửi kèm được thu nhỏ trên thiết bị, mã hóa lại bằng Pillow trên máy chủ và lưu riêng trong cột rsvps.attachment của SQLite. Chủ tài khoản đăng nhập được xem khi đơn còn hạn và không bị tạm dừng. Ảnh tính vào hạn mức tài khoản, tối đa 300 ảnh mỗi đơn. Khi hết chỗ, khách có thể bỏ ảnh để gửi phản hồi. Ảnh vẫn có trong dữ liệu và bản sao lưu khi hết hạn thuê.
+
+## Kiểm tra bộ thiệp
+
+Chạy `node shop/check_catalog.cjs` ở thư mục gốc để kiểm tra mã mẫu, ảnh, màu giấy, độ tương phản giữa mực và giấy, hiệu ứng hiện bìa và dữ liệu chuyển sang bản xem trước. Bài kiểm tra chạy cục bộ, không cần máy chủ hoặc tài khoản. Chạy `python -B -m unittest discover -s shop` để kiểm tra phần máy chủ.
+
+Khi thêm mẫu, giữ mã cũ để các đường dẫn đã gửi vẫn mở đúng thiệp. Cập nhật phạm vi mã và số mẫu dự kiến trong bài kiểm tra. Thiết kế bìa nằm trong `js/folio.js` và `css/folio.css`. Danh mục và thông tin từng dịp nằm trong `shop/catalog.js` và `shop/collections.js`.
+
+## Tài khoản khách
+
+Máy chủ gọi Supabase Auth bằng địa chỉ dự án và khóa publishable trong `accounts.py`. Có thể thay giá trị mặc định bằng `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY`. Dùng email và mật khẩu từ 10 ký tự để đăng ký, xác nhận qua email rồi đăng nhập lại ở cửa hàng. Khi có tên miền, đặt Site URL trong Supabase Auth trỏ tới cửa hàng để khách quay lại đúng nơi sau khi xác nhận. Phiên đăng nhập có hiệu lực tối đa một giờ và kết thúc khi máy chủ khởi động lại.
+
+## Nhận tiền và cấp quyền
+
+1. Vào **Thanh toán** trong trang quản trị. Để bật VietQR, nhập đủ mã ngân hàng, số tài khoản và tên chủ tài khoản không dấu. Có thể dùng hướng dẫn chuyển khoản riêng. Để trống toàn bộ các trường thông tin nhận tiền để tạm ngừng nhận đơn.
+2. Nhập mã xác nhận riêng từ `%USERPROFILE%\.nep-giay\payment-key` trên máy chủ khi lưu. Giữ kín cả hai tệp mã. Đơn đã tạo giữ nguyên giá, tài khoản và hướng dẫn ban đầu. Nếu có thay đổi bất thường, kiểm tra nhật ký, dừng nhận đơn và đối soát lại các đơn chưa thanh toán.
+3. Trong **Đơn & thời hạn**, tra cứu theo email, tên, mã đơn hoặc tên mẫu. Kiểm tra tiền thực nhận trong ngân hàng trước khi bấm **Xác nhận tiền**. VietQR giúp điền thông tin chuyển khoản. Tiệm xác nhận thủ công.
+4. Thời hạn mặc định là 30 ngày từ lúc xác nhận. Có thể chọn 1 đến 3650 ngày. Tạm dừng giữ nguyên mốc hết hạn. Gia hạn tính từ mốc hết hạn hoặc từ hiện tại nếu đã hết hạn, đồng thời gỡ tạm dừng. Bản nháp vẫn cần chủ thiệp bật chia sẻ. Các đơn cũ đã trả tiền chưa có hạn được cấp 30 ngày từ lần nâng cấp đầu tiên.
+
+## Chỉnh thiệp
+
+Mỗi đơn mới gắn với một tài khoản Supabase. Vào **Thiệp của tôi**, chọn đơn đã được kích hoạt, chọn **Chỉnh sửa thiệp**. Để sửa riêng tư, bỏ chọn chia sẻ và lưu trước. Thêm hoặc xóa tệp có hiệu lực ngay. Bấm **Lưu thiệp** để lưu thứ tự album, bản nhạc đã chọn và thông tin lễ. Dùng **Xem trước** để kiểm tra. Chỉ gửi link mời cho khách dự lễ. Ai có link đều xem được nội dung đã chia sẻ, bao gồm thông tin mừng cưới và ảnh.
+
+Ảnh được xử lý trên trình duyệt thành JPEG. Mỗi đơn có tối đa 24 ảnh album, một MP3 tối đa 12 MB và một MP4 tối đa 40 MB. Khi thiệp hết hạn, máy chủ chặn link, ảnh, nhạc, phim, gửi phản hồi và chỉnh sửa. Các tệp đã tải về trước đó vẫn ở thiết bị khách.
+
+## Lưu trữ và triển khai
+
+Supabase hiện đảm nhận xác thực. Đơn, nội dung, tệp và phản hồi nằm trong `store.sqlite` ở thư mục dữ liệu trên máy chủ. Có thể đặt thư mục riêng bằng `NEP_DATA`. Sao lưu bằng SQLite backup và bảo vệ các bản sao như dữ liệu khách hàng. Hết hạn không tự xóa dữ liệu. Cần thống nhất chính sách xóa và lưu trữ trước khi kinh doanh.
+
+Bản chạy cục bộ dùng Python, một tiến trình và phiên lưu trong bộ nhớ. Trước khi mở công khai, dùng máy chủ có lưu trữ bền vững, HTTPS, giới hạn truy cập trang quản trị, giới hạn tần suất ở proxy và sao lưu định kỳ. Đặt `NEP_HTTPS=1` khi dùng HTTPS qua proxy và đặt `NEP_ADMIN_KEY` dài, ngẫu nhiên, riêng biệt với mã thanh toán. Cấu hình proxy chuyển tiếp đúng Host và cho phép tải lên tối đa 40 MB. GitHub Pages chỉ phục vụ tệp tĩnh.
+
+Kiểm thử với cơ sở dữ liệu tạm và xác thực mô phỏng bằng `python -B -m unittest discover -s shop -v`.
+
+## Vận hành cửa hàng Hải Nguyễn
+
+Giữ nguyên 50 mã cũ. Các mã 51–100 là các biến thể thiệp cưới, 101–130 sinh nhật, 131–150 thôi nôi, 151–170 khai trương, 171–185 tốt nghiệp, 186–200 tất niên, 201–220 kỷ niệm. Các biến thể dùng chung thành phần thiết kế. Trong **Mẫu & giá**, lọc theo dòng thiệp rồi chọn mã để xem trước. Đổi ngôn ngữ cửa hàng bằng EN hoặc VI. Ngôn ngữ thiệp là lựa chọn riêng của chủ đơn.
+
+Trong **Tổng quan**, doanh thu tính từ giá đã trừ ưu đãi của đơn đã xác nhận, theo giờ Việt Nam. Các đơn cũ thiếu thời điểm thanh toán chỉ tính trong tổng và xếp hạng. Mã giảm giá áp dụng cho đơn mới, hết hiệu lực cuối ngày đã chọn. Mỗi khách có 256 MB ban đầu. Thay số MB trong **Khách hàng**. Khóa tài khoản không dừng các link đã phát, hãy dùng **Đơn & thời hạn** để dừng link.
+
+Chỉ khách có đơn đã kích hoạt mới được gửi đánh giá. Trong **Thiệp của tôi**, mở đơn rồi chọn **Đánh giá mẫu thiệp**. Cửa hàng hiển thị tối đa 12 đánh giá được duyệt. Khách sửa bài phải duyệt lại.
+
+### Bảo mật
+
+Đăng nhập **Bảo mật & vận hành** với mã quản trị mạnh, xác nhận bằng mã riêng trong tệp payment-key. Nhập khóa thiết lập vào ứng dụng hỗ trợ TOTP, lưu bản dự phòng ngoại tuyến rồi nhập mã xác thực. Tất cả phiên quản trị sẽ kết thúc. Chờ mã 6 số kế tiếp để đăng nhập lại. Đồng bộ đồng hồ trên điện thoại và máy chủ. Không gửi khóa thiết lập, OTP hoặc mã quản trị cho người khác.
+
+Nhật ký ghi lần đăng nhập, lần thất bại và cảnh báo khi quản trị viên đăng nhập từ IP mới. Nếu đặt sau proxy, địa chỉ quan sát được có thể là IP của proxy. Phân quyền thư mục dữ liệu cho tài khoản chạy dịch vụ. SQLite và bản sao chứa thông tin khách, tệp và khóa TOTP khi đã bật. Bảo vệ bằng mã hóa ổ đĩa và sao lưu ngoài máy chủ.
+
+### Kết nối tùy chọn
+
+Đặt các biến môi trường trên tiến trình máy chủ rồi khởi động lại. Không ghi bí mật vào Git hay JavaScript.
+
+- NEP_DOMAIN nhận tên miền thuần, ví dụ thiep.example.com. Trỏ DNS và cấu hình HTTPS qua reverse proxy cho cả trang gốc và /shop/. Đặt NEP_HTTPS=1, kiểm tra NEP_ADMIN_KEY, cập nhật Site URL trong Supabase Auth. Tên miền được dùng cho URL chuẩn của cửa hàng.
+- NEP_ZALO nhận số liên hệ Zalo chỉ gồm chữ số. Nút hỗ trợ xuất hiện khi có giá trị hợp lệ.
+- NEP_SMTP_HOST, NEP_SMTP_PORT (mặc định 587), NEP_SMTP_USER, NEP_SMTP_PASSWORD, NEP_MAIL_FROM dùng cho SMTP STARTTLS. Chỉ cấu hình khi sẵn sàng gửi thư thật. Máy chủ kiểm tra mỗi giờ khi đang chạy, gửi nhắc khi còn tối đa 7 ngày và lưu trạng thái cho từng thời hạn. Thông báo trong tài khoản hoạt động độc lập với email.
+- SEPAY_API_KEY là khóa hoàn toàn riêng cho webhook, tối thiểu 24 ký tự. SEPAY_GATEWAY phải khớp giá trị gateway từ SePay. SEPAY_BANK_CODE khớp mã ngân hàng VietQR của cửa hàng. Trong SePay, chọn nhận tiền vào, phương thức API Key và định dạng JSON. URL nhận là https://ten-mien-cua-ban/shop/api/webhooks/sepay. Bật thử trên hệ thống tách biệt, đối soát trước khi dùng thật. Xem [tài liệu SePay](https://docs.sepay.vn/tich-hop-webhooks.html).
+- Đơn tự kích hoạt khi giao dịch vào có mã NG-<số đơn> duy nhất, đúng ngân hàng, tài khoản và số tiền. Đơn chưa khớp cần đối soát thủ công trong phần cảnh báo. URL webhook không được dùng lại khóa quản trị. Hệ thống không tự xác nhận gia hạn. Cần khởi động lại nếu đổi thông tin kết nối.
+
+### Sao lưu và phục hồi
+
+Máy chủ tạo bản sao SQLite trong thư mục backups thuộc NEP_DATA lúc chạy và mỗi ngày, giữ 7 bản tự động gần nhất. Nút **Tạo bản sao ngay** tạo bản riêng theo ngày. Mỗi bản được kiểm tra bằng PRAGMA quick_check. Dành đủ dung lượng cho cả tệp tải lên và bản sao. Để khôi phục, dừng ứng dụng, giữ một bản riêng của dữ liệu hiện có, thử mở bản sao trong một thư mục NEP_DATA biệt lập rồi mới thay store.sqlite trên máy chủ. Sao lưu riêng admin-key, payment-key và biến môi trường. Khôi phục dữ liệu cũ có thể làm mất giao dịch mới, cần đối soát lại ngân hàng trước khi mở bán.
+
+## Link riêng và ảnh chia sẻ
+
+Trong **Thiệp của tôi → Chỉnh sửa thiệp → Đường dẫn riêng**, nhập 4 đến 54 ký tự gồm chữ thường không dấu, số và gạch nối. Lưu và bật chia sẻ. Ví dụ ở máy cục bộ là `http://localhost:8765/minh-anh`. Liên kết gốc theo mã thiệp vẫn chạy. Đường dẫn cũ bị giữ riêng cho đơn khi đổi tên. Tên đường dẫn ngắn dễ đoán, chỉ dùng khi chấp nhận thiệp công khai. Thông tin khách được đặt sau dấu #. Máy chủ xuất thẻ Open Graph cho đường dẫn riêng. Mặc định dùng ảnh hoa. Chỉ dùng ảnh bìa thật trong thẻ og:image nếu chủ thiệp chọn. Nền tảng chia sẻ có thể lưu bản xem trước.
+
+Khi triển khai đặt NEP_DOMAIN, dùng HTTPS và chuyển tiếp cả /ten-thiep và /ten-thiep/cover.jpg cho máy chủ cửa hàng. Không dùng chuyển hướng tĩnh thay thế hai đường dẫn này. Kiểm tra trên tên miền thật sau khi DNS hoạt động.
+
+## Vận hành
+
+Khi đã bật xác thực hai lớp, cập nhật ngân hàng cần mã xác nhận của chủ cửa hàng và mã OTP chưa được sử dụng trong chu kỳ hiện tại. Lịch sử chỉ giữ phần cuối tài khoản và các mục thay đổi. Không đưa tệp dữ liệu và bản sao vào thư mục web.
+
+Phục hồi thử vào một thư mục chưa tồn tại bằng PowerShell. Công cụ không ghi đè cơ sở dữ liệu hiện hành.
+
+```powershell
+$source = Get-ChildItem -LiteralPath "$HOME/.nep-giay/backups" -Filter '*.sqlite' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+python shop/recover.py $source.FullName "$HOME/.nep-giay-recovery"
+```
+
+Nếu đã đặt NEP_DATA thì chọn thư mục backups dưới NEP_DATA. Kiểm tra kết quả, đối soát đơn mới và cấu hình tài khoản, MFA trước khi chuyển dịch vụ sang thư mục khôi phục. Giữ các mã quản trị và thanh toán an toàn riêng khỏi bản sao.
+
+Nguồn ảnh chụp của trang chủ được liệt kê trong [photography.md](photography.md). Hiệu ứng tự bật mỗi lần vào cửa hàng hoặc mở thiệp. Nút ở chân trang điều khiển cửa hàng, nút ở góc thiệp điều khiển riêng lần xem hiện tại. Thiết bị yếu và máy đặt chế độ giảm chuyển động sẽ hiển thị ít hạt sáng hơn.

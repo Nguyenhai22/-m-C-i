@@ -1,0 +1,233 @@
+#accountBtn {white-space:nowrap;color:#754331;font-weight:600}
+.authBox {max-width:400px;margin:20px auto}
+.authBox small,.mineRow small,.leaseRow small {display:block;color:#896150;font-size:12px;letter-spacing:.04em}
+.authBox p,.rentalForm p,.leaseRow p {font-size:14px;line-height:1.6;color:var(--muted)}
+#loginError,#fileStatus {color:#a04634}
+.authBox input,.rentalForm textarea,.rentalForm input {max-width:100%;min-width:0}
+.accountHead,.mineRow,.rentalStatus,#songs,.leaseFilters,.leaseRow,.leaseActions,.editActions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.mineRow,.rentalStatus {border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;margin:14px 0;overflow-wrap:anywhere}
+.mineRow strong {display:block;font:700 25px Wedding,serif}
+.mineRow span:first-child {flex:1;min-width:140px}
+.mineRow:hover {border-color:var(--terracotta)}
+#songs .field,.leaseFilters input {flex:1}
+dialog:has(.rentalForm) {width:min(800px,96vw)}
+.rentalForm fieldset {min-width:0;border:1px solid var(--line);border-radius:14px;margin:24px 0 12px;padding:16px}
+.rentalForm legend {padding:0 10px;font:bold 23px Wedding,serif}
+.assetGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:10px;margin:20px 0}
+.asset {background:var(--surface);border:1px solid var(--line);padding:10px;border-radius:12px;text-align:center;align-content:center;font-size:14px}
+.asset img {width:100%;height:106px;object-fit:contain;margin-bottom:6px}
+.asset label {cursor:pointer;position:relative;display:block}
+.asset input {opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.asset label:focus-within {outline:2px solid var(--sage)}
+.asset label span {display:block;color:#47664e;font-weight:600;margin:6px 0}
+.asset button {color:#964c38;min-width:30px;padding:5px}
+#crop canvas {display:block;max-width:100%;max-height:38vh;margin:0 auto}
+#crop label {display:flex;gap:12px;margin:12px 0}
+#crop input {flex:1;accent-color:var(--sage)}
+.publish {display:block;padding:14px 0}
+.publish input {accent-color:var(--sage);width:18px;height:18px;vertical-align:middle}
+.editActions {position:sticky;bottom:-20px;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;z-index:1}
+#counts {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+#counts button {text-align:left;padding:16px;background:#f7f2e9;border-radius:14px}
+#counts button[aria-pressed=true] {background:#4f6755;color:white}
+#counts strong {display:block;font:700 34px Wedding,serif}
+.leaseFilters input,.leaseFilters select,.leaseActions input {color:inherit;font:inherit;min-width:0;border:1px solid #dcd2c3;background:white;border-radius:10px;padding:11px}
+.leaseActions input {width:84px}
+.leaseActions .primary {padding:10px 14px}
+.leaseRow {padding:22px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.leaseRow h3 {font-size:26px;margin:4px 0}
+.leaseState {color:#49694d}
+.leaseState:is([data-status="expired"],[data-status="paused"]) {color:#a14637}
+.leaseFilters,#orders {margin-bottom:20px}
+#audit li {padding:8px 0}
+#message:not(:empty) {position:sticky;bottom:12px;background:#fff6e6;border-radius:12px;padding:12px;z-index:2}
+@media(max-width:960px){.bar nav a {display:none}}
+@media(max-width:680px){
+  header .bar nav {display:none}
+  header .bar {gap:6px;width:94%}
+  header .brand {font-size:22px;white-space:nowrap}
+  header .brand i {display:none}
+  #accountBtn,.bar #saved {font-size:12px;padding:8px 6px;gap:4px}
+  #counts {grid-template-columns:1fr 1fr}
+  .leaseFilters>* {width:100%;flex-basis:100%}
+  .assetGrid {grid-template-columns:1fr 1fr}
+  .editActions {gap:4px}
+  .editActions button {font-size:13px;padding:10px 6px}
+  .rentalForm fieldset {padding:8px}
+  .rentalForm input,.rentalForm select,.authBox input {font-size:16px}
+}
+
+/* Letterhead & compact music picker */
+.letterMark {width:1.18em;height:1.18em;flex:none}
+.brand {white-space:nowrap}
+.barActions {display:flex;gap:15px;align-items:center}
+.saveLink .saveLabel {font-size:13px}
+#musicWidget {position:relative;flex:none}
+#musicToggle {
+  width:39px;height:39px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid #e4d5cb;background:#fffcf7;color:#782a38;transition:background .2s,color .2s;
+}
+#musicToggle:is(.playing,:hover,[aria-expanded=true]) {background:#752538;color:white;border-color:#752538}
+#musicToggle.playing svg {animation:noteSway 1.8s ease-in-out infinite}
+@keyframes noteSway {25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+#musicMenu {
+  position:absolute;top:calc(100% + 10px);right:0;width:208px;padding:10px;
+  border-radius:16px;border:1px solid var(--line);background:#fffdf9;
+  box-shadow:0 12px 40px #5c2c2321;max-height:calc(100dvh - 88px);overflow:auto;
+}
+#musicMenu strong {display:block;padding:4px 10px 9px;font:700 21px Wedding,serif;color:#6d2532}
+#musicMenu button {display:flex;align-items:center;justify-content:space-between;width:100%;min-height:41px;border-radius:9px;padding:8px 11px;font-size:14px}
+#musicMenu button:hover {background:#f7f2ed}
+#musicMenu button[aria-pressed=true] {background:#f6e9e6;color:#792635;font-weight:600}
+#musicMenu button[aria-pressed=true]::after {content:"✓"}
+footer .letterMark {width:1.05em;height:1.05em}
+body:not(.adminBody) footer .brand {font-size:28px}
+@media (max-width:1100px) {
+  body:not(.adminBody) .bar nav {gap:12px;font-size:13px}
+  .barActions {gap:9px}
+}
+@media(max-width:750px){
+  header .bar {width:100%;padding-inline:3%}
+  .barActions {gap:7px}
+  .bar .saveLabel {display:none}
+  .bar #saved {min-height:36px}
+  #musicToggle {height:36px;width:36px}
+  body:not(.adminBody) .bar .brand {font-size:clamp(21px,5.8vw,27px)}
+  body:not(.adminBody) footer .brand {font-size:24px}
+  footer {padding-inline:4%;gap:8px}
+}
+@media(max-width:390px){
+  .barActions {gap:4px}
+  .bar #accountBtn,.bar #saved {padding-inline:3px}
+  .bar #saved {border-color:transparent;background:none}
+  .bar #saved[aria-pressed=true] {color:var(--sage)}
+  .bar #saved b {min-width:16px;width:auto;height:17px;font-size:11px}
+  .bar #accountBtn {font-size:11.5px}
+  body:not(.adminBody) .bar .brand {font-size:20px}
+  .adminBody .brand {font-size:23px}
+  .adminBody header a:not(.brand) {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#musicToggle.playing svg {animation:none}}
+
+/* Personal invitation book */
+.mineGuests {font-size:13px;font-weight:600;color:#416556}
+.mineRow {transition:box-shadow .2s}
+.mineRow:hover {box-shadow:0 6px 16px #6628380b}
+dialog:has(.guestBook) {width:min(880px,96vw);background:#fffcf8;padding:22px 30px 30px;scrollbar-gutter:stable}
+.guestBook {--rose:#7b2939;--olive:#547967;--gold:#b48949;--paper:#fffefa;--rule:#ebdfd5;font-size:14px}
+.guestBook button,.guestBook a {font-size:13px}
+.guestBook #mine {margin:4px 0 16px}
+.guestBook .bookCover {
+  position:relative;z-index:0;top:auto;border-radius:16px;border:1px solid #efdcd0;
+  background:linear-gradient(98deg,#f8eee4 10%,#f8eee4f2 44%,#f8eee440 76%),url(../images/stationery.webp) center 48% / cover;
+  padding:23px 26px;color:#6c483a;font-size:13px;overflow-wrap:anywhere;
+}
+.bookMeta {font-size:12px;letter-spacing:.05em;color:#80534a}
+#panel .bookCover h2 {font:700 clamp(31px,4.3vw,46px)/1.15 Wedding,serif;max-width:73%;margin:5px 0 6px;color:var(--rose);padding:0}
+.bookActions,.bookTitle,.bookTitle>div,.guestTabs,.guestTools {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.bookActions {margin-top:15px}
+.bookActions .primary,.outlineBtn {font-weight:600;border-radius:24px;line-height:1.4;padding:10px 16px}
+.bookActions .primary {background:var(--rose);color:white}
+.outlineBtn {border:1px solid #dfcbbd;background:var(--paper);color:var(--rose)}
+.outlineBtn:hover {border-color:var(--rose)}
+.guestBook button:disabled {opacity:.5;cursor:default}
+.bookTitle {justify-content:space-between;margin:22px 0 12px}
+.bookTitle h3 {font:700 34px/1.2 Wedding,serif}
+#guestStats,.guestMetrics,.guestTotal {display:grid;gap:12px}
+#guestStats {grid-template-columns:1fr 1.2fr;margin:0 0 23px}
+.guestTotal,.guestMetrics {border:1px solid var(--rule);border-radius:16px;background:var(--paper)}
+.guestTotal {grid-template-columns:auto 1fr;align-items:center;padding:14px 18px}
+.seatChart {
+  width:118px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
+  background:conic-gradient(var(--rose) var(--a),var(--olive) var(--a) var(--b),var(--gold) var(--b) var(--c),#f0e9e0 var(--c));
+}
+.seatChart div {background:var(--paper);border-radius:50%;width:84%;aspect-ratio:1;display:grid;align-content:center;text-align:center;font-size:12px;color:#75635a}
+.seatChart b {font:700 38px/1 Wedding,serif;color:#482a25}
+.sideList {display:grid;gap:2px}
+.sideList button {display:flex;align-items:center;gap:7px;border-radius:9px;padding:8px 9px;white-space:nowrap}
+.sideList button::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--rose)}
+.sideList button:nth-child(2)::before {background:var(--olive)}
+.sideList button:nth-child(3)::before {background:var(--gold)}
+.sideList button:is(:hover,[aria-pressed=true]) {background:#f8eee6}
+.sideList b {font-variant-numeric:tabular-nums;margin-left:auto}
+.guestMetrics {grid-template-columns:1fr 1fr;gap:0;padding:8px 12px}
+.guestMetrics div {display:grid;align-content:center;padding:7px 17px;font-size:13px;color:#70605a}
+.guestMetrics div:nth-child(odd) {border-right:1px solid var(--rule)}
+.guestMetrics div:nth-child(-n+2) {border-bottom:1px solid var(--rule)}
+.guestMetrics b {color:#462d29;font:700 30px/1.1 Wedding,serif}
+.guestTools input,.guestTools select {background:var(--paper);border:1px solid #e5d8cd;border-radius:10px;height:43px;padding:0 12px;color:#493631;min-width:0}
+.guestTools input {flex:1}
+.guestTabs {gap:18px;border-bottom:1px solid var(--rule);margin-top:10px}
+.guestTabs button {border-bottom:2px solid transparent;padding:10px 1px;color:#705e56}
+.guestTabs button[aria-pressed=true] {color:var(--rose);border-color:var(--rose);font-weight:600}
+.guestTabs span {margin-left:2px;font-size:11px;background:#f4eee8;padding:2px 6px;border-radius:12px}
+#resultCount {color:#7a6156;font-size:12.5px;margin:13px 0 3px}
+.guestRow {border-bottom:1px solid var(--rule)}
+.guestRow summary {display:grid;grid-template-columns:auto 1fr 22% 142px auto;gap:12px;align-items:center;cursor:pointer;list-style:none;padding:13px 5px;overflow-wrap:anywhere}
+.guestRow summary::-webkit-details-marker {display:none}
+.guestRow[open],.guestRow:hover {background:#fbf6ef}
+.guestInitial {display:grid;place-items:center;width:39px;height:39px;background:#f4e3e3;color:var(--rose);border-radius:50%;font-size:13px;font-weight:600}
+.guestInitial[data-side="1"] {background:#e4eee6;color:#436356}
+.guestInitial[data-side="2"] {background:#f4ebd9;color:#835b28}
+.guestName small {display:block;color:#786860}
+.guestPhone {font-variant-numeric:tabular-nums;color:#685950;font-size:13px}
+.replyBadge {justify-self:end;white-space:nowrap;background:#f6e7e5;color:#903947;border-radius:20px;font-size:12px;padding:5px 11px;font-weight:600}
+.replyBadge.yes {background:#e5efe7;color:#33624a}
+.guestChevron {font-size:18px;color:#836659}
+.guestRow[open] .guestChevron {transform:rotate(180deg)}
+.guestDetail {display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 14px 15px 56px;color:#74625a;font-size:13px;overflow-wrap:anywhere}
+.guestDetail a {color:var(--rose);text-decoration:underline}
+.guestDetail p {width:100%;white-space:pre-wrap;font:italic 600 21px/1.35 Wedding,serif;color:#523737}
+.noGuests {padding:27px 14px;text-align:center;background:#f9f3eb;border-radius:12px;margin-top:10px;color:#745749}
+#moreGuests {display:block;margin:20px auto 0}
+@media(max-width:730px){
+  dialog:has(.guestBook) {padding:14px;scrollbar-gutter:auto}
+  .guestBook .bookCover {padding:16px;background-position:60% 50%;background-size:cover}
+  .guestBook .bookCover::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fff5eade,#fff5eaba);border-radius:inherit}
+  #panel .bookCover h2 {max-width:100%}
+  #guestStats {grid-template-columns:1fr;gap:8px;margin-bottom:15px}
+  .seatChart {width:99px}
+  .guestTotal {padding:10px 16px;gap:20px}
+  .guestMetrics {grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 0}
+  .guestMetrics div {text-align:center;font-size:11px;padding:0 3px;align-content:start}
+  .guestMetrics div:nth-child(-n+2) {border-bottom:none}
+  .guestMetrics div+div {border-left:1px solid var(--rule)}
+  .guestMetrics div:nth-child(odd) {border-right:none}
+  .guestMetrics b {font-size:25px}
+  .guestTools,.bookTitle,.bookActions,.bookTitle>div {gap:8px}
+  .guestTools input {flex-basis:100%;font-size:16px}
+  .guestTools select {flex:1;font-size:13px;padding:0 6px}
+  .bookTitle h3 {font-size:27px}
+  .bookTitle {margin-top:16px}
+  .guestBook .outlineBtn,.bookActions .primary {padding:8px 10px}
+  .bookActions :is(button,a) {font-size:12px}
+  .bookCover .bookActions {gap:6px}
+  .guestTabs {display:grid;grid-template-columns:repeat(2,1fr);gap:4px;border:none}
+  .guestTabs button {border:1px solid var(--rule);border-radius:8px;padding:7px 2px}
+  .guestTabs button[aria-pressed=true] {background:#f8eae8;border:1px solid #e5b4b4}
+  .guestPhone {display:none}
+  .guestRow summary {grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;padding:12px 0}
+  .guestInitial {width:33px;height:33px;font-size:11px}
+  .replyBadge {font-size:11px;padding:5px 7px}
+  .guestDetail {padding-left:12px}
+}
+
+.eventFields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.eventFields .field {margin:0}
+.eventFields :is(input,select) {min-width:0;width:100%;height:46px}
+@media(max-width:480px) {.eventFields {grid-template-columns:1fr}}
+
+.addressBook{border:1px solid #e7d2bf;margin:18px 0;padding:17px;border-radius:15px;background:#fff8ee}
+.addressBook summary{cursor:pointer;color:#802d40;font-weight:600}
+#addressGuest{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+#addressGuest :is(.field:has(textarea),div,small){grid-column:1/-1}
+#addressGuest .field{min-width:0}
+#addressGuest :is(input,select,textarea){width:100%;min-width:0}
+.guestDetail img{height:auto;border-radius:10px}
+@media(max-width:620px){#addressGuest{grid-template-columns:1fr}}
+
+.shortAddress{margin-block:20px;padding:16px 20px;border:1px solid #dbc8b1;border-radius:14px;min-width:0}
+.slugRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:15px}
+.slugRow input{flex:1;min-width:135px}
+.shortAddress small{display:block;margin:6px 0 14px;color:#746051}
+#shareSampleTitle,.publicAddress{color:#76283e;font-weight:600;overflow-wrap:anywhere}

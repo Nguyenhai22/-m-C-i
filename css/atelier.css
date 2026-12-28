@@ -1,0 +1,98 @@
+/* Invitation details */
+.wishPicture{margin:12px 0 18px;display:grid;gap:8px;min-width:0;text-align:left;font-size:14px}
+.wishPicture label{display:grid;gap:6px;min-width:0}
+.wishPicture input{width:100%;max-width:100%;box-sizing:border-box;min-width:0;font-size:13px}
+.wishPicture img{max-height:150px;max-width:100%;border-radius:9px}
+.wishPicture button{justify-self:start}
+.wishPicture [hidden],.landscapeArt[hidden]{display:none!important}
+.pictureNote{color:var(--pen)}
+.honouredGuest{display:block;order:-1;padding:9px 12px;color:var(--pen);text-align:center;font:600 18px/1.15 PaperRoman,Georgia,serif;overflow-wrap:anywhere;max-width:100%;background:var(--vellum)}
+.atelierFront:has(.honouredGuest),#paperGate .paperCard:has(.honouredGuest){display:flex!important;flex-direction:column}
+.atelierFront:has(.honouredGuest)>*,#paperGate .paperCard:has(.honouredGuest)>*{width:100%;flex-shrink:0}
+.privateGreeting{max-width:34em;margin:0 auto 16px;padding:12px 18px;border-radius:7px;background:color-mix(in srgb,var(--vellum) 95%,transparent);text-align:center;color:var(--pen);text-shadow:none;overflow-wrap:anywhere}
+.privateGreeting strong{font:600 clamp(21px,3vw,32px)/1.1 PaperRoman,Georgia,serif}
+.privateGreeting span{display:block;margin-top:6px;font:15px/1.45 Georgia,serif}
+#hero .sendHeart,.eventPage .sendHeart{position:relative;width:43px;height:43px;display:inline-grid;place-content:center;margin:12px 0;border-radius:50%;border:1px solid var(--plate);color:var(--pen);background:var(--vellum);font:28px/1 Georgia;cursor:pointer;z-index:4}
+.touchBloom{position:fixed;pointer-events:none;z-index:100000}
+.touchBloom i{position:absolute;display:block}
+.heartFlight{color:#eb5276;text-shadow:0 1px 6px #fff1d1;font:25px Georgia}
+.petalFlight{width:16px;height:41px;border-radius:80% 10% 65% 25%;background:linear-gradient(135deg,#ffbc7880,#ffa9bb,#fff9da);transform-origin:bottom center;bottom:0}
+.eventHero{position:relative;isolation:isolate}
+.sceneDepth,.landscapeArt{overflow:hidden;pointer-events:none;position:absolute;inset:0}
+.sceneDepth{z-index:2;mix-blend-mode:screen}
+.sceneDepth>*{transition:translate .52s ease-out;translate:var(--dx,0px) var(--dy,0px);position:absolute}
+.sceneDepth i{width:5px;height:5px;background:#ffe79f;box-shadow:0 0 8px 3px #ffd358;animation:glint 4.8s ease-in-out infinite alternate;animation-delay:calc(-1s * var(--i));border-radius:50%}
+.sceneDepth.petal i{width:12px;height:17px;background:#ffacc7;box-shadow:0 0 6px #ffced6;border-radius:90% 12%;animation:drifting 8s linear infinite;animation-delay:calc(-1.2s * var(--i))}
+.sceneDepth:is(.sun,.gold,.petal) .rays{inset:-30%;background:linear-gradient(118deg,transparent 32%,#fff5bb45,transparent 39%,#ffe18935,transparent 45%);animation:ray 9s ease-in-out infinite alternate}
+.sceneDepth:is(.cloud,.sun,.water) .mist{inset:0 -40% 40%;background:radial-gradient(ellipse 26% 10% at 25% 16%,#fff6e797,transparent),radial-gradient(ellipse 34% 14% at 70% 23%,#fff5ecaa,transparent);animation:mist 20s ease-in-out infinite alternate}
+.sceneDepth.water .waves{inset:72% -15% -10%;background:repeating-radial-gradient(ellipse at 50% 65%,transparent 0 14px,#ffe4a890 17px,transparent 21px 30px);mask-image:linear-gradient(transparent,#000);animation:ripple 4s linear infinite}
+@keyframes glint{0%,15%{transform:translate(-8px,14px) scale(.5);opacity:.15}75%{opacity:1}100%{transform:translate(18px,-24px);opacity:.45}}
+@keyframes drifting{from{transform:translate(-40px,-80vh) rotate(0deg)}to{transform:translate(50px,90vh) rotate(420deg)}}
+@keyframes ray{from{transform:translateX(-18%)}to{transform:translateX(18%)}}
+@keyframes mist{from{transform:translateX(-15%)}to{transform:translateX(20%)}}
+@keyframes ripple{0%{transform:scale(.82,.3);opacity:0}50%{opacity:.6}100%{transform:scale(1.2,.86);opacity:0}}
+#guestGateScreen .tiltScene,#paperGate .tiltScene{position:absolute;top:10px;right:14px;z-index:12;border-radius:16px;padding:6px 9px;font-size:12px;border:1px solid var(--plate);background:var(--vellum);color:var(--pen)}
+.motion-off :is(.sceneDepth,.tiltScene,.touchBloom,.ceremony){display:none!important}
+.landscapeArt{container-type:size;z-index:0}
+.landscapeArt .eventPainting{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(104cqw,104cqh);aspect-ratio:1}
+.landscapeArt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#4e24347d,#48273858)}
+#hero.paintedHero .hero-bg{opacity:0!important}
+#hero.paintedHero .hero-content{position:relative;z-index:3}
+#hero.paintedHero .hero-overlay{opacity:.22}
+#hero.paintedHero .hero-content :is(.hero-names,.hero-summary,.hero-quote,.hero-kicker){color:#fff1d7!important;text-shadow:0 2px 12px #4d1d1b}
+#hero.paintedHero .hero-content .countdown-box{background:color-mix(in srgb,var(--vellum) 94%,transparent)!important;padding:12px;border-radius:15px;width:fit-content;max-width:100%;margin-inline:auto;gap:clamp(2px,1vw,14px)}
+/* Wedding opening stage */
+.ceremony{position:absolute;inset:0;overflow:hidden;z-index:60;display:grid;place-items:center;pointer-events:none;perspective:1150px;background:radial-gradient(ellipse,var(--vellum),var(--silk));animation:clearStage 1.84s both}
+@keyframes clearStage{0%,78%{opacity:1}100%{opacity:0}}
+.sceneStage{width:100%;height:100%;position:relative;perspective:1100px;overflow:hidden;container-type:size}
+.sceneStage>.eventPainting{position:absolute;top:50%;left:50%;width:max(104cqw,104cqh);aspect-ratio:1;translate:-50% -50%;animation:approach 1.85s ease-in both}
+@keyframes approach{to{transform:scale(1.23)}}
+.wing{position:absolute;inset:0 50% 0 0;transform-origin:left;box-sizing:border-box;display:grid;place-items:center;--turn:-106deg;--pull:-98%;animation:swingOpen 1.32s .16s cubic-bezier(.55,0,.24,1) both}
+.wing.right{inset:0 0 0 50%;transform-origin:right;--turn:106deg;--pull:98%}
+.show-doors .wing{background:linear-gradient(100deg,var(--pen),color-mix(in srgb,var(--pen) 80%,var(--plate)),var(--pen));border:5px ridge var(--plate)}
+.show-doors .wing:before{content:"";inset:5% 9%;position:absolute;border:4px double #edc882;border-radius:50% 50% 2% 2%/24% 24% 1% 1%}
+.doorRose{font-size:14vmin;color:#ecc67e}
+.doorPull{position:absolute;right:3%;top:52%;width:4vmin;height:6vmin;border:4px ridge #e8b060;border-radius:50%;box-shadow:2px 5px 16px #34172088}
+.right .doorPull{right:auto;left:3%}
+@keyframes swingOpen{to{transform:rotateY(var(--turn))}}
+.show-curtain .wing{animation-name:drawSilk;background:repeating-linear-gradient(95deg,var(--pen),color-mix(in srgb,var(--pen),var(--silk)) 4vw,var(--silk) 5vw,var(--pen) 10vw);box-shadow:0 12px 20px #4b111866;border-bottom:9px double #eab972}
+@keyframes drawSilk{to{transform:translateX(var(--pull)) skewY(7deg) scaleX(.25)}}
+.show-book .sceneStage{width:min(94vw,110vh);height:min(68vw,75vh);box-shadow:0 15px 30px #5c2f2750;border:5px double var(--plate)}
+.show-book .wing{background:linear-gradient(90deg,var(--silk),var(--vellum) 12%,var(--vellum));overflow:hidden;animation:none}
+.show-book .left .eventPainting{width:100%;aspect-ratio:1}
+.show-book .right{transform-origin:left;animation:readPage 1.38s .25s ease-in-out both}
+.show-book strong{max-width:90%;text-align:center;font:500 5vmin/1.2 PaperRoman,Georgia,serif;color:var(--pen);overflow-wrap:anywhere}
+@keyframes readPage{to{transform:rotateY(-170deg)}}
+.letter3D{width:min(78vw,76vh);aspect-ratio:1.6;position:relative;background:var(--pen);transform-style:preserve-3d;animation:envLower 1.65s both}
+@keyframes envLower{0%{translate:0 12%;transform:rotateX(16deg)}70%,100%{translate:0 36%}}
+.letter3D>*{position:absolute;inset:0}
+.pocket{background:linear-gradient(25deg,var(--silk),var(--vellum));clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:3}
+.flap{background:linear-gradient(var(--silk),var(--plate));clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;animation:liftFlap .66s .36s ease both}
+@keyframes liftFlap{0%{z-index:5}49%{z-index:5}51%{z-index:0}100%{transform:rotateX(178deg);z-index:0}}
+.insert{inset:4% 6%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--vellum);color:var(--pen);border:5px double var(--plate);animation:liftLetter .85s .79s ease both;text-align:center}
+.insert strong{font:600 5vmin/1.1 PaperRoman,Georgia,serif;overflow-wrap:anywhere;max-width:95%}
+@keyframes liftLetter{to{translate:0 -79%}}
+.sealGold{margin:auto;z-index:6;width:13vmin;height:13vmin;display:grid;place-items:center;background:radial-gradient(#c43b36,#8c1d29);border-radius:50%;border:5px double #f2be65;color:#ffe590;font:700 4vmin Georgia;animation:melt .5s .12s both}
+@keyframes melt{to{background:#ffcd63;box-shadow:0 0 55px #ffd052;scale:.5;opacity:0}}
+.sealGold b{position:absolute;background:#ffce4b;width:5px;height:9px;rotate:calc(var(--n)*12deg);animation:goldDust .54s both}
+@keyframes goldDust{to{transform:translateY(-24vmin) rotate(100deg)}}
+.bloomCenter i{position:absolute;inset:50% auto auto 50%;width:27vmin;height:52vmin;border:1px solid var(--plate);transform-origin:bottom center;border-radius:90% 8% 60% 20%;background:linear-gradient(135deg,var(--vellum),var(--silk) 70%,var(--pen));translate:-50% -100%;rotate:calc(25.714deg * var(--n));animation:fullBloom 1.42s ease both}
+@keyframes fullBloom{from{transform:scale(.02) rotate(90deg)}60%{transform:scale(.76) rotate(20deg)}to{transform:translateY(-38vmin) scale(1.5);opacity:0}}
+
+#hero.paintedHero .hero-content .countdown-box :is(.cd-num,.cd-label,.countdown-sep){color:var(--pen)!important;text-shadow:none}
+#hero.paintedHero .hero-content .countdown-item{background:none;border:none;box-shadow:none}
+#hero.paintedHero .hero-content{background:#56211e50;border-color:#eed0ad8c}
+#hero .hero-content:has(.privateGreeting){padding-block:18px;overflow-wrap:anywhere}
+#hero:has(.privateGreeting){height:auto;min-height:100svh;padding-block:90px 60px}
+html[data-opening=envelope] .atelierButtons .openEdition{padding-inline:12px;font-size:12px}
+html[data-opening=envelope] .atelierButtons{gap:6px}
+@media(max-width:420px){
+ .honouredGuest{font-size:16px}
+ .atelierFront:has(.honouredGuest),html .eventPage #paperGate .paperCard:has(.honouredGuest){width:min(100%,66svh)}
+}
+
+#hero.paintedHero .hero-content .btn-outline-light{color:var(--pen)!important;background:var(--vellum)!important;border-color:var(--plate)}
+#hero.paintedHero .countdown-box .countdown-item{min-width:0;max-width:18vw;padding-inline:4px}
+.show-doors .wing{animation-delay:.38s;animation-duration:1.42s}
+.letter3D{transform-style:flat}
+@media(prefers-reduced-motion:reduce){.sceneDepth i:nth-child(n+5){display:none}.sceneDepth i{animation-duration:10s}}

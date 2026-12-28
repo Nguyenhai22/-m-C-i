@@ -1,0 +1,321 @@
+"""Run with python -m unittest discover -s shop. No real customers, emails or payments."""
+import http.client
+import json
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+import accounts
+import server
+
+
+def fake_identity(endpoint, body=None, token=None):
+    if endpoint=="signup":
+        return {}
+    if endpoint=="user":
+        return {"id":token, "email":token, "email_confirmed_at":"verified"}
+    return {"access_token":body["email"]}
+
+
+class StoreTest(unittest.TestCase):
+    def setUp(self):
+        folder=tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        directory=patch.object(server,"DATA",Path(folder.name))
+        directory.start()
+        self.addCleanup(directory.stop)
+        auth=patch.object(accounts,"supabase",fake_identity)
+        auth.start()
+        self.addCleanup(auth.stop)
+        accounts.attempts.clear()
+        accounts.sessions.clear()
+        app=server.ShopServer(("127.0.0.1",0),server.Handler)
+        app.key=server.initialize()
+        app.payment_key=(server.DATA/"payment-key").read_text()
+        self.key=app.key
+        self.payment={"revision":0,"confirmation":app.payment_key,"bankCode":"VCB","bankAccount":"123456","bankOwner":"TEST"}
+        self.port=app.server_port
+        threading.Thread(target=app.serve_forever,daemon=True).start()
+        self.addCleanup(app.server_close)
+        self.addCleanup(app.shutdown)
+        self.admin={"Authorization":"Bearer "+self.api("admin/login",{"key":app.key})["session"]}
+        self.order=dict(requestKey="example-test-0001",price=99000,template=1,names="T & H",venue="Cafe",date="2027-02-20")
+
+    def api(self,path,payload=None,headers=None,status=200):
+        conn=http.client.HTTPConnection("127.0.0.1",self.port,timeout=5)
+        raw=isinstance(payload,bytes)
+        data=payload if raw or payload is None else json.dumps(payload)
+        conn.request("GET" if data is None else "POST","/shop/api/"+path,data,
+                     {"Content-Type":"image/jpeg" if raw else "application/json",**(headers or {})})
+        res=conn.getresponse()
+        content=res.read()
+        conn.close()
+        self.assertEqual(status,res.status,(path,content[:160]))
+        if res.getheader("Set-Cookie"):
+            self.cookie={"Cookie":res.getheader("Set-Cookie").split(";")[0]}
+        return json.loads(content) if "json" in res.getheader("Content-Type") else content
+
+    def login(self,name):
+        self.api("auth/login",dict(email=name+"@example.test",password="MockAccount"))
+        return self.cookie
+
+    def test_billing(self):
+        self.api("admin/settings",self.payment,status=401)
+        self.api("admin/settings",{},self.admin,403)
+        self.api("admin/settings",self.payment,{**self.admin,"Origin":"https://another.example"},403)
+        self.api("admin/settings",self.payment,self.admin)
+        self.api("orders",self.order,status=401)
+        customer=self.login("customer")
+        self.api("orders",dict(self.order,price=0),customer,400)
+        token=self.api("orders",dict(self.order,bankAccount="9876"),customer)["token"]
+        self.api("admin/settings",dict(self.payment,bankAccount="6789"),self.admin,409)
+        self.api("admin/settings",dict(self.payment,bankAccount="6789",revision=1),self.admin)
+        self.assertEqual(self.api("order/"+token,headers=customer)["bank_account"],"123456")
+        self.api("auth/logout",{},customer)
+        self.api("order/"+token,headers=customer,status=401)
+
+    def test_independent_rentals(self):
+        self.api("admin/settings",self.payment,self.admin)
+        self.assertTrue(self.api("auth/signup",dict(email="test@example.test",password="MockAccount"))["verify"])
+        a,b=self.login("a"),self.login("b")
+        first=self.api("orders",self.order,a)["token"]
+        self.assertEqual(first,self.api("orders",self.order,a)["token"])
+        second=self.api("orders",self.order,b)["token"]
+        self.assertNotEqual(first,second)
+        self.assertEqual(len(self.api("mine",headers=a)["orders"]),1)
+        self.api("order/"+first,headers=b,status=403)
+        invite=self.api("order/"+first,headers=a)["invite"]
+        self.api("invite/"+invite,status=404)
+        self.api("admin/paid",{"id":1},a,401)
+        for i in (1,2):
+            self.api("admin/paid",{"id":i,"days":2},self.admin)
+        edit=dict(self.order,version=0,published=False,extra=dict(music="box",occasion="Lễ vu quy",photoFx="shine",tone="warm"))
+        self.api("edit/"+first,edit,b,403)
+        self.api("edit/"+first,edit,a)
+        self.api("edit/"+first,edit,a,409)
+        self.api("invite/"+invite,status=403)
+        self.api("upload/"+first+"/cover",bytes.fromhex("ffd8ff00ffd9"),{**a,"X-Version":"1"},400)
+        sample=(server.ROOT/"images"/"wedding-2-small.jpg").read_bytes()
+        self.api("upload/"+first+"/cover",sample,{**a,"X-Version":"1"})
+        self.api("personal/"+first+"/cover",headers=b,status=404)
+        self.api("media/"+invite+"/cover",status=404)
+        self.api("edit/"+first,dict(edit,published=True,version=2),a)
+        self.assertEqual(self.api("invite/"+invite)["extra"],edit["extra"])
+        image=self.api("media/"+invite+"/cover")
+        self.assertEqual(image,server.check_jpeg(sample))
+        import io
+        with server.Image.open(io.BytesIO(image)) as result:
+            self.assertFalse(result.getexif())
+            self.assertEqual(result.width,680)
+        self.api("admin/rental",dict(id=1,action="pause"),self.admin)
+        self.api("invite/"+invite,status=403)
+        self.api("admin/rental",dict(id=1,action="resume"),self.admin)
+        self.api("rsvp/"+invite,dict(name="Khách"))
+        with server.closing(server.connect()) as db, db:
+            db.execute("UPDATE orders SET expires=1 WHERE id=1")
+        self.api("invite/"+invite,status=410)
+        self.api("rsvp/"+invite,dict(name="Khách"),status=410)
+        self.api("cover/"+invite,status=404)
+        self.api("edit/"+first,dict(edit,version=3),a,403)
+        self.assertEqual(self.api("order/"+second,headers=b)["status"],"active")
+        extend=dict(id=1,action="extend",days=10,previous=1)
+        self.api("admin/rental",extend,self.admin)
+        self.api("admin/rental",extend,self.admin,409)
+        self.api("invite/"+invite)
+        self.assertEqual(len(self.api("admin/orders",headers=self.admin)["orders"]),2)
+
+    def test_personal_addresses(self):
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("chi")
+        token=self.api("orders",self.order,owner)["token"]
+        other=self.api("orders",dict(self.order,requestKey="second-order-123"),owner)["token"]
+        for i in (1,2):
+            self.api("admin/paid",dict(id=i),self.admin)
+        entry=dict(self.order,names="Chi & An <V>",slug="chi-an",version=0,published=True,extra={})
+        def page(path,status=200,method="GET"):
+            conn=http.client.HTTPConnection("127.0.0.1",self.port)
+            conn.request(method,"/"+path)
+            response=conn.getresponse()
+            data=response.read()
+            conn.close()
+            self.assertEqual(response.status,status)
+            return data
+        self.api("edit/"+token,entry,self.login("unauthorized"),403)
+        for bad in ("shop","admin","foo/bar","a--b","abc"):
+            self.api("edit/"+token,dict(entry,slug=bad),owner,400)
+        self.api("edit/"+token,entry,owner)
+        self.api("edit/"+other,entry,owner,409)
+        self.assertEqual(self.api("order/"+other,headers=owner)["version"],0)
+        self.assertEqual(self.api("order/"+token,headers=owner)["slug"],"chi-an")
+        html=page("chi-an").decode()
+        self.assertIn("Chi &amp; An &lt;V&gt;",html)
+        self.assertIn('property="og:image"',html)
+        self.assertNotIn(token,html)
+        self.assertFalse(page("chi-an",method="HEAD"))
+        photo=(server.ROOT/"images"/"wedding-2-small.jpg").read_bytes()
+        self.api("upload/"+token+"/cover",photo,{**owner,"X-Version":"1"})
+        page("chi-an/cover.jpg",404)
+        self.api("edit/"+token,dict(entry,version=2,shareCover=True),owner)
+        self.assertIn("chi-an/cover.jpg",page("chi-an").decode())
+        self.assertTrue(page("chi-an/cover.jpg").startswith(bytes.fromhex("ffd8ff")))
+        self.api("edit/"+token,dict(entry,version=3,slug="chi-an-2027"),owner)
+        page("chi-an",404)
+        self.api("edit/"+other,entry,owner,409)
+        self.api("admin/rental",dict(id=1,action="pause"),self.admin)
+        page("chi-an-2027",403)
+        with patch.object(server.time,"time",return_value=server.time.time()+366*86400):
+            page("chi-an-2027",410)
+
+    def test_guest_photos_and_ranking(self):
+        import io,base64
+        self.assertEqual(self.api("catalog")["best"],[])
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("host")
+        order=dict(self.order,template=251,price=self.api("catalog")["prices"]["251"])
+        token=self.api("orders",order,owner)["token"]
+        self.assertEqual(self.api("catalog")["best"],[])
+        self.api("admin/paid",{"id":1},self.admin)
+        self.assertEqual(self.api("catalog")["best"],[251])
+        invite=self.api("order/"+token,headers=owner)["invite"]
+        msg=dict(name="Mai",wish="Chúc mừng",picture="bad")
+        self.api("rsvp/"+invite,msg,status=400)
+        out=io.BytesIO()
+        server.Image.new("RGB",(32,32),"red").save(out,"JPEG")
+        msg["picture"]=base64.b64encode(out.getvalue()).decode()
+        self.api("rsvp/"+invite,msg)
+        self.assertNotIn("picture",self.api("invite/"+invite)["wishes"][0])
+        key=self.api("order/"+token,headers=owner)["rsvps"][0]["picture"]
+        path="wish-image/"+str(key)
+        self.api(path,status=404)
+        self.api(path,headers=self.login("other"),status=404)
+        self.assertTrue(self.api(path,headers=owner))
+        with server.closing(server.connect()) as db, db:
+            self.assertGreater(db.execute("SELECT bytes_used FROM owner_storage_with_wishes").fetchone()[0],0)
+            db.execute("UPDATE clients SET blocked=1")
+        self.api(path,headers=owner,status=404)
+        with server.closing(server.connect()) as db, db:
+            db.execute("UPDATE clients SET blocked=0, quota=0")
+        self.api("rsvp/"+invite,msg,status=400)
+        self.api("admin/rental",dict(id=1,action="pause"),self.admin)
+        self.api(path,headers=owner,status=404)
+
+    def test_guest_totals_and_privacy(self):
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("host")
+        token=self.api("orders",self.order,owner)["token"]
+        self.api("admin/paid",{"id":1},self.admin)
+        invite=self.api("order/"+token,headers=owner)["invite"]
+        with server.closing(server.connect()) as db, db:
+            db.executemany("INSERT INTO rsvps(invite,name,attendance) VALUES(?,?,'Sẽ đến chung vui')",[(invite,str(i)) for i in range(201)])
+        self.api("rsvp/"+invite,dict(name="Mai",side="Nhà Gái",guests=7,phone="0012",wish="Chúc mừng"))
+        self.api("rsvp/"+invite,dict(name="Hà",attendance="Rất tiếc bận mất rồi",guests=4))
+        purchase=self.api("mine",headers=owner)["orders"][0]
+        self.assertEqual((purchase["attending"],purchase["replies"]),(208,203))
+        replies=self.api("order/"+token,headers=owner)["rsvps"]
+        self.assertEqual(len(replies),203)
+        self.assertEqual(replies[0]["guests"],0)
+        self.assertEqual(replies[1]["phone"],"0012")
+        wishes=self.api("invite/"+invite)["wishes"]
+        self.assertEqual(len(wishes),1)
+        self.assertFalse({"phone","attendance","guests"}.intersection(wishes[0]))
+
+    def test_coupon_webhook_and_review(self):
+        import os
+        import secrets
+        self.api("admin/settings",self.payment,self.admin)
+        catalog=self.api("catalog")
+        self.assertEqual(len(catalog["prices"]),280)
+        for design in (221, 250, 251, 280):
+            price=catalog["prices"][str(design)]
+            self.assertEqual(self.api("quote",dict(self.order,template=design,price=price))["price"],price)
+        coupon={"code":"HAMAY","percent":25,"end":"2099-01-01"}
+        self.api("admin/coupon",coupon,self.admin)
+        order=dict(self.order,coupon="HAMAY",template=220,price=catalog["prices"]["220"])
+        total=self.api("quote",order)["price"]
+        self.assertEqual(total,order["price"]*3//4)
+        user=self.login("kim")
+        self.api("orders",dict(order,total=1),user,400)
+        token=self.api("orders",dict(order,total=total),user)["token"]
+        payload=dict(id=100,transferType="in",gateway="Vietcombank",accountNumber="123456",
+                     content="CK NG-1",transferAmount=total)
+        api_key=secrets.token_urlsafe(32)
+        headers={"Authorization":"Apikey "+api_key}
+        path="webhooks/sepay"
+        with patch.dict(os.environ,{"SEPAY_API_KEY":api_key,"SEPAY_GATEWAY":"Vietcombank","SEPAY_BANK_CODE":"VCB"}):
+            self.api(path,payload,status=401)
+            for wrong in ({"transferAmount":1},{"accountNumber":"123455"},{"transferType":"out"},
+                          {"gateway":"Other"},{"content":"NG-1 NG-2"}):
+                self.assertFalse(self.api(path,dict(payload,**wrong),headers)["activated"])
+            self.assertFalse(self.api("order/"+token,headers=user)["paid"])
+            self.assertTrue(self.api(path,payload,headers)["activated"])
+            self.assertNotIn("activated",self.api(path,payload,headers))
+        view=self.api("admin/overview",headers=self.admin)
+        self.assertEqual(len(view["paid"]),1)
+        self.assertTrue(view["paid"][0]["paid_at"])
+        self.assertEqual(view["codes"][0]["uses"],1)
+        self.api("review",dict(token=token,author="Kim",rating=5,body="OK",consent=True),user)
+        self.assertFalse(self.api("public")["reviews"])
+        self.api("admin/review",dict(id=1,approved=True),self.admin)
+        self.assertEqual(self.api("public")["reviews"][0]["author"],"Kim")
+        self.api("admin/coupon",dict(code="HAMAY",enabled=False),self.admin)
+        self.api("quote",order,status=400)
+
+    def test_storage_lock_reminders_and_backup(self):
+        self.api("admin/settings",self.payment,self.admin)
+        user=self.login("luan")
+        token=self.api("orders",self.order,user)["token"]
+        self.api("admin/paid",dict(id=1,days=7),self.admin)
+        account=self.api("admin/overview",headers=self.admin)["accounts"][0]
+        self.api("admin/client",dict(uid=account["uid"],quota=1,blocked=False),self.admin)
+        import io
+        out=io.BytesIO()
+        server.Image.effect_noise((1500,1500),64).save(out,"JPEG",quality=82)
+        sample=out.getvalue()
+        self.assertTrue(1024*1024<len(sample)<2*1024*1024)
+        self.api("upload/"+token+"/cover",sample,{**user,"X-Version":"0"},413)
+        self.api("admin/client",dict(uid=account["uid"],quota=3,blocked=False),self.admin)
+        self.api("upload/"+token+"/cover",sample,{**user,"X-Version":"0"})
+        self.api("admin/client",dict(uid=account["uid"],quota=1,blocked=True),self.admin)
+        self.api("mine",headers=user,status=403)
+        self.api("edit/"+token,{},user,403)
+        with patch.object(server.ops,"mail_ready",return_value=False):
+            server.ops.notify_expiring(server.connect)
+            server.ops.notify_expiring(server.connect)
+        self.api("admin/backup",{},self.admin)
+        view=self.api("admin/overview",headers=self.admin)
+        self.assertEqual(view["accounts"][0]["used"],len(sample))
+        self.assertEqual(view["reminders"],1)
+        self.assertIsNotNone(view["backup"])
+        from recover import recover
+        source=server.DATA/"backups"/view["copies"][0]["name"]
+        self.assertEqual(recover(source,server.DATA/"trial"),1)
+        with self.assertRaises(FileExistsError):
+            recover(source,server.DATA/"trial")
+        with server.closing(server.sqlite3.connect(next((server.DATA/"backups").glob("*.sqlite")))) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM orders").fetchone()[0],1)
+
+    def test_admin_second_factor(self):
+        settings={"confirmation":self.payment["confirmation"]}
+        self.api("admin/enroll",{},self.admin,403)
+        secret=self.api("admin/enroll",settings,self.admin)["secret"]
+        otp=server.ops.pyotp.TOTP(secret)
+        self.api("admin/enroll",dict(settings,otp=otp.now()),self.admin)
+        self.api("admin/orders",headers=self.admin,status=401)
+        self.api("admin/login",{"key":self.key},status=401)
+        now=server.time.time()+35
+        with patch.object(server.time,"time",return_value=now):
+            login=dict(key=self.key,otp=otp.at(now))
+            ticket=self.api("admin/login",login)["session"]
+            self.api("admin/login",login,status=401)
+            auth={"Authorization":"Bearer "+ticket}
+            self.api("admin/orders",headers=auth)
+            self.api("admin/settings",self.payment,auth,403)
+            self.api("admin/settings",dict(self.payment,otp=login["otp"]),auth,403)
+            with patch.object(server.time,"time",return_value=now+32):
+                self.api("admin/settings",dict(self.payment,otp=otp.at(now+32)),auth)
+                history=self.api("admin/orders",headers=auth)["paymentChanges"]
+                self.assertEqual(len(history),1)
+                self.assertNotIn(self.payment["bankAccount"],str(history))
+            self.api("admin/logout",{},auth)
+            self.api("admin/orders",headers=auth,status=401)

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcf9f4">
+  <title>Hải Nguyễn — Tiệm thiệp mời online</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="premium.css">
+<link rel="stylesheet" href="../css/editions.css">
+<link rel="stylesheet" href="../css/folio.css">
+</head>
+<body class="boutique">
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><svg class="letterMark" viewBox="0 0 54 46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 17 27 2l24 15v25H3Z"/><path d="M9 22V6h36v16L27 33Z" fill="#fffaf1" stroke="#bd975b"/>
+      <text x="27" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="-1" stroke="none" fill="#772638">HN</text>
+      <path d="m3 17 24 16 24-16M4 41l17-12m29 12L33 29"/></svg> Hải Nguyễn</a>
+      <nav>
+        <a href="#catalog">Bộ sưu tập</a>
+        <a href="about.html">Giới thiệu</a>
+        <a href="#faq">Hỏi đáp</a>
+        <button id="guide" type="button">Cách đặt thiệp</button>
+      </nav>
+      <div class="barActions">
+      <button type="button" id="language" aria-label="English">EN</button>
+      <button class="textBtn" id="accountBtn" type="button">Đăng nhập</button>
+      <button class="saveLink" id="saved" aria-label="Xem thiệp đã lưu" type="button" aria-pressed="false">
+        <span aria-hidden="true">♡</span> <span class="saveLabel">Đã lưu</span> <b id="saveCount">0</b>
+      </button>
+      <div id="musicWidget">
+        <button id="musicToggle" type="button" aria-controls="musicMenu" aria-expanded="false" aria-label="Chọn nhạc nền" title="Chọn nhạc nền">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="currentColor">
+            <path d="M9 17V6l11-2v11M9 9l11-2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <ellipse cx="6.1" cy="17.6" rx="3.8" ry="2.9" transform="rotate(-18 6.1 17.6)"/><ellipse cx="17.1" cy="15.6" rx="3.8" ry="2.9" transform="rotate(-18 17.1 15.6)"/>
+          </svg>
+        </button>
+        <div id="musicMenu" hidden role="group" aria-label="Nhạc nghe thử">
+          <strong>Nhạc nghe thử</strong>
+          <button data-song="piano">Piano</button>
+          <button data-song="box">Hộp nhạc</button>
+          <button data-song="acoustic">Acoustic dịu</button>
+          <button data-song="off">Tắt nhạc</button>
+        </div>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero magazine" aria-label="Bộ sưu tập nổi bật">
+      <div class="featurePhotos" aria-hidden="true">
+        <img src="../images/hanoi-5.jpg" srcset="../images/hanoi-5-small.jpg 640w, ../images/hanoi-5.jpg 1540w" sizes="(max-width:720px) 100vw, 66vw" decoding="async" fetchpriority="high" alt="" class="current">
+        <img src="../images/hanoi-7.jpg" srcset="../images/hanoi-7-small.jpg 640w, ../images/hanoi-7.jpg 1540w" sizes="(max-width:720px) 100vw, 66vw" decoding="async" alt="">
+        <img src="../images/hanoi-6.jpg" srcset="../images/hanoi-6-small.jpg 640w, ../images/hanoi-6.jpg 1540w" sizes="(max-width:720px) 100vw, 66vw" decoding="async" alt="">
+      </div>
+      <div class="intro">
+        <p class="label"><i></i> THIỆP CƯỚI &amp; SỰ KIỆN</p>
+        <h1>Ngày mình<br><em>thành đôi</em></h1>
+        <p class="lead">Chọn một trong 280 mẫu thiệp, thêm ảnh và gửi lời mời mang tên từng vị khách.</p>
+        <div class="heroActions">
+          <a class="dark" href="#catalog">Chọn thiệp <span>↓</span></a>
+          <button id="quizBtn" type="button" class="textBtn">Tìm mẫu hợp gu ↗</button>
+        </div>
+      </div>
+      <button type="button" id="heroPaper" aria-label="Xem thiệp nổi bật"></button>
+      <div class="pictureIndex">
+        <button id="lookName" type="button" title="Mở thử thiệp"><span>01 / 03</span> <b>Royal Garden · Lối hồng</b> ↗</button>
+        <button type="button" id="featurePrev" aria-label="Ảnh trước">←</button>
+        <button type="button" id="featurePause" aria-label="Tạm dừng">Ⅱ</button>
+        <button type="button" id="featureNext" aria-label="Ảnh tiếp">→</button>
+      </div>
+    </section>
+    <section id="catalog">
+      <div class="catalogHead">
+        <h2>Bộ sưu tập thiệp</h2>
+        <button class="textBtn" id="randomBtn" type="button">Chọn ngẫu nhiên ↻</button>
+      </div>
+      <div class="atelierTitle">10 bộ sưu tập cưới cao cấp<span class="railButtons">
+          <button type="button" id="railLeft" aria-label="Bộ sưu tập trước">←</button>
+          <button type="button" id="railRight" aria-label="Bộ sưu tập tiếp theo">→</button></span></div>
+      <div id="galleryRail" role="group" aria-label="Bộ sưu tập cưới cao cấp"></div>
+      <div class="seasons">
+        <button type="button" data-season="luxe">Cao cấp</button>
+        <button type="button" data-season="best" id="bestDesigns" hidden>Bán chạy</button>
+        <button type="button" data-season="recent" id="recentDesigns" hidden>Vừa xem</button>
+        <button type="button" data-season="new">Bộ cưới mới</button>
+        <button type="button" data-season="spring">Xuân hoa nở</button>
+        <button type="button" data-season="summer">Nắng mùa hè</button>
+        <button type="button" data-season="autumn">Thu hoài niệm</button>
+        <button type="button" data-season="winter">Dạ tiệc mùa đông</button>
+        <button type="button" data-season="film">Phong cách điện ảnh</button>
+      </div>
+      <div id="kinds" aria-label="Chọn loại thiệp"></div>
+      <div class="landscapes" id="landscapes" aria-label="Chọn bối cảnh"></div>
+      <div class="catalogHead">
+        <div class="filters" id="filters"></div>
+        <div class="paperSearch">
+          <details id="paperFilter">
+            <summary><i aria-hidden="true"></i><span>Màu &amp; ảnh</span><b hidden></b></summary>
+            <div class="paperOptions">
+              <fieldset>
+                <legend>Tông màu</legend>
+                <label><input type="radio" name="paperHue" value="" checked><span>Tất cả</span></label>
+                <label><input type="radio" name="paperHue" value="rose"><span style="--dot:#dd91b1">Hồng</span></label>
+                <label><input type="radio" name="paperHue" value="red"><span style="--dot:#ac3946">Đỏ son</span></label>
+                <label><input type="radio" name="paperHue" value="gold"><span style="--dot:#e9b367">Vàng mật</span></label>
+                <label><input type="radio" name="paperHue" value="green"><span style="--dot:#71a789">Xanh lá</span></label>
+                <label><input type="radio" name="paperHue" value="blue"><span style="--dot:#71a6d0">Xanh biển</span></label>
+                <label><input type="radio" name="paperHue" value="purple"><span style="--dot:#af89c6">Tím</span></label>
+              </fieldset>
+              <fieldset>
+                <legend>Hình bìa</legend>
+                <label><input type="radio" name="paperImage" value="" checked><span>Tất cả</span></label>
+                <label><input type="radio" name="paperImage" value="photo"><span>Ảnh chụp</span></label>
+                <label><input type="radio" name="paperImage" value="art"><span>Tranh vẽ</span></label>
+              </fieldset>
+              <div><button type="button" id="paperReset">Đặt lại</button><button type="button" id="paperDone">Xem mẫu</button></div>
+            </div>
+          </details>
+          <label class="search">
+            <span aria-hidden="true">⚲</span>
+            <input id="query" type="search" placeholder="Tên, mã mẫu, hiệu ứng…" aria-label="Tìm mẫu thiệp">
+          </label>
+        </div>
+      </div>
+      <!-- Thanh thử tên trực tiếp trên cả 280 mẫu -->
+      <div class="live-bar" aria-label="Thử tên trực tiếp trên 280 mẫu">
+        <div class="live-title">
+          <span aria-hidden="true">✦</span>
+          <strong>Thử tên hai bạn</strong>
+        </div>
+        <input id="liveNames" type="text" maxlength="60" placeholder="Ví dụ: Minh Anh &amp; Đức Huy" aria-label="Tên cô dâu chú rể xem thử">
+        <input id="liveDate" type="date" aria-label="Ngày cưới xem thử">
+        <button id="liveReset" type="button" class="live-reset" hidden>Đặt lại</button>
+      </div>
+
+
+      <div class="tools">
+        <button type="button" id="clearAll" hidden>Xóa bộ lọc ×</button>
+        <p id="count" aria-live="polite"></p>
+        <div class="tools-right">
+          <select id="openingFilter" aria-label="Lọc theo kiểu mở đầu">
+            <option value="">Tất cả mở đầu</option>
+          </select>
+          <select id="layoutFilter" aria-label="Lọc theo bố cục">
+            <option value="">Tất cả bố cục</option>
+          </select>
+          <select id="effectFilter" aria-label="Lọc theo hiệu ứng">
+            <option value="">Tất cả hiệu ứng</option>
+          </select>
+          <select id="priceFilter" aria-label="Lọc theo khoảng giá">
+            <option value="">Mọi mức giá</option>
+            <option value="low">Dưới 120.000đ</option>
+            <option value="mid">120.000đ – 160.000đ</option>
+            <option value="high">Trên 160.000đ</option>
+          </select>
+          <select id="sort" aria-label="Sắp xếp">
+            <option value="default">Tiệm chọn lọc</option>
+            <option value="low">Giá tăng dần</option>
+            <option value="high">Giá giảm dần</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="grid"></div>
+      <button id="more" type="button">Xem thêm mẫu ↓</button>
+    </section>
+
+    <!-- Quy trình 4 bước -->
+    <section id="process" class="studio-section">
+      <div class="section-head">
+        <p class="label"><i></i> QUY TRÌNH ĐƠN GIẢN</p>
+        <h2>4 bước để có tấm thiệp ưng ý</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span>01</span>
+          <h3>Chọn &amp; so sánh mẫu</h3>
+          <p>Duyệt 280 mẫu theo phong cách hoặc bố cục, đánh dấu yêu thích và so sánh tối đa 3 mẫu cùng lúc.</p>
+        </article>
+        <article class="step-card">
+          <span>02</span>
+          <h3>Thử tên trực tiếp</h3>
+          <p>Nhập tên và ngày tổ chức để xem trên thẻ mẫu hoặc mở xem trên máy tính và điện thoại.</p>
+        </article>
+        <article class="step-card">
+          <span>03</span>
+          <h3>Điền thông tin lễ</h3>
+          <p>Chọn thiệp thành hôn, vu quy, tân hôn, ăn hỏi, đính hôn hoặc báo hỷ. Điền tên, ngày giờ và địa điểm tổ chức.</p>
+        </article>
+        <article class="step-card">
+          <span>04</span>
+          <h3>Nhận link chia sẻ</h3>
+          <p>Đăng nhập và đặt thiệp. Sau khi tiệm xác nhận thanh toán, vào Thiệp của tôi để chỉnh sửa và sao chép link.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="studio-section">
+      <div class="aboutArt" aria-hidden="true"></div>
+      <div><p class="label">HẢI NGUYỄN</p><h2>Những dịp mình gặp nhau</h2>
+      <p>Một lời mời có thể bắt đầu bằng tiếng đàn, bức hình đầu tiên của bé hay ngày tốt nghiệp. Hải Nguyễn giúp bạn kể câu chuyện ấy bằng thiệp điện tử, từ lúc chọn mẫu đến khi nhận lời chúc.</p>
+      <a href="#catalog" class="textBtn">Khám phá các mẫu thiệp ↗</a>
+      <a id="zalo" class="primary" hidden target="_blank" rel="noopener noreferrer">Hỗ trợ Zalo</a></div>
+    </section>
+    <section id="testimonials" class="studio-section" hidden></section>
+    <!-- Câu hỏi thường gặp -->
+    <section id="faq" class="studio-section faq-section">
+      <div class="section-head">
+        <p class="label"><i></i> HỎI ĐÁP NHANH</p>
+        <h2>Câu hỏi thường gặp</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>Tôi có thể thay đổi gì trên thiệp?</summary>
+          <p>Bạn có thể đổi tên, ngày cưới, địa điểm, ảnh bìa và kiểu mở thiệp. Phần thông tin bổ sung cho phép thêm lời ngỏ, tên bố mẹ và tài khoản mừng cưới.</p>
+        </details>
+        <details>
+          <summary>Thiệp dùng được bao lâu?</summary>
+          <p>Thời hạn mặc định là 30 ngày từ lúc tiệm xác nhận thanh toán. Bạn xem hạn cụ thể trong Thiệp của tôi. Khi hết hạn, link sẽ dừng hoạt động. Hãy gửi mã đơn cho tiệm để gia hạn.</p>
+        </details>
+        <details>
+          <summary>Đổi ảnh và nhạc ở đâu?</summary>
+          <p>Vào Thiệp của tôi, mở đơn đã kích hoạt rồi chọn Chỉnh sửa thiệp. Bạn có thể thay ảnh bìa, chân dung, thêm tối đa 24 ảnh, chọn nhạc có sẵn hoặc tải MP3 mà bạn có quyền sử dụng.</p>
+        </details>
+        <details>
+          <summary>Tôi có xem trước thiệp trên điện thoại trước khi đặt không?</summary>
+          <p>Có. Khi bấm vào bất kỳ mẫu nào, bạn có thể chuyển đổi qua lại giữa chế độ <strong>Máy tính</strong> và <strong>Điện thoại</strong> ngay trên thanh công cụ xem thử.</p>
+        </details>
+        <details>
+          <summary>Tôi có thể chia sẻ mẫu mình thích cho người thân chọn cùng không?</summary>
+          <p>Có. Trong cửa sổ xem thử có nút <strong>Sao chép link</strong> để bạn gửi đường dẫn trực tiếp đến đúng mẫu thiệp đó qua Zalo hoặc Messenger.</p>
+        </details>
+        <details>
+          <summary>Tôi có thể chọn giao diện ban ngày hoặc ban đêm không?</summary>
+          <p>Có. Bạn có thể chọn giao diện ban ngày, ban đêm hoặc để thiệp tự chuyển theo giờ địa phương của người xem.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="./"><svg class="letterMark" viewBox="0 0 54 46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 17 27 2l24 15v25H3Z"/><path d="M9 22V6h36v16L27 33Z" fill="#fffaf1" stroke="#bd975b"/>
+      <text x="27" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="-1" stroke="none" fill="#772638">HN</text>
+      <path d="m3 17 24 16 24-16M4 41l17-12m29 12L33 29"/></svg> Hải Nguyễn</a>
+    <button id="quietMode" type="button">Tắt hiệu ứng</button>
+    <a href="#catalog">Về bộ sưu tập ↑</a>
+  </footer>
+
+  <!-- Thanh so sánh nổi -->
+  <div id="compareBar" class="compare-bar" hidden>
+    <span id="compareText">Đã chọn 0/3 mẫu để so sánh</span>
+    <div class="compare-actions">
+      <button id="compareOpen" type="button" class="primary">So sánh ngay</button>
+      <button id="compareClear" type="button" class="textBtn">Bỏ chọn</button>
+    </div>
+  </div>
+
+  <!-- Nút lên đầu trang -->
+  <button id="toTop" type="button" class="to-top" aria-label="Lên đầu trang" hidden>↑</button>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="shop-toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="modal">
+    <button id="close" type="button" aria-label="Đóng">×</button>
+    <div id="panel"></div>
+  </dialog>
+
+  <script src="../js/folio.js"></script>
+<script src="catalog.js"></script>
+  <script src="experience.js"></script>
+  <script src="../js/playlist.js"></script>
+  <script src="collections.js"></script>
+  <script src="account.js"></script>
+  <script src="../js/editions.js"></script>
+  <script src="store.js"></script>
+  <script src="brand.js"></script>
+  <script src="language.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+// Run locally with node shop/check_catalog.cjs. No live accounts or server required.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const read = file => fs.readFileSync(path.resolve(__dirname, file), "utf8");
+const context = vm.createContext({
+  document: { documentElement: { lang: "vi" } },
+  URL, URLSearchParams, location: { href: "http://localhost/shop/" }
+});
+context.window = context;
+for (const file of ["../js/folio.js", "catalog.js", "experience.js", "collections.js"]) {
+  vm.runInContext(read(file), context, { filename: file });
+}
+const { templates, kinds, invitation, layouts, openingModes, weddingFrame } =
+  vm.runInContext("({templates,kinds,invitation,layouts,openingModes,weddingFrame})", context);
+
+function luminance(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
+    const x = parseInt(pair, 16) / 255;
+    return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
+  });
+  return .2126*r + .7152*g + .0722*b;
+}
+const names = new Set(), designs = new Set(), formats = new Set(), assets = new Set();
+const ranges = [[100,"wedding"],[130,"birthday"],[150,"baby"],[170,"opening"],
+                [185,"graduate"],[200,"gala"],[220,"anniversary"],[280,"wedding"]];
+const styles = read("../css/folio.css");
+assert.equal(templates.length, 280);
+for (const [i, t] of templates.entries()) {
+  const p = t.paper, label = "NG-" + t.id;
+  assert.equal(t.id, i + 1);
+  assert.equal(t.kind, ranges.find(([last]) => t.id <= last)[1], label);
+  assert.equal(t.layout, p.form, label);
+  assert.ok(t.layoutLabel && layouts.includes(p.form) && styles.includes("data-cutout="+p.form), label);
+  assert.ok(t.openingLabel && openingModes.includes(t.openingMode), label);
+  assert.ok(!names.has(t.name), label+" duplicate title");
+  names.add(t.name);
+  formats.add(p.form);
+  const visual = p.media === "photo" ? p.photo : p.print < 0 ? "occasion-"+p.kind : p.print;
+  const key = [p.form,p.ink,visual].join("/");
+  assert.ok(!designs.has(key), label+" duplicate design "+key);
+  designs.add(key);
+  for (const hex of [p.silk,p.paper]) {
+    assert.match(hex, /^#[a-f0-9]{6}$/i);
+    assert.ok(new Set(hex.slice(1).match(/../g)).size > 1, label+" neutral paper");
+  }
+  assert.ok((luminance(p.paper)+.05)/(luminance(p.ink)+.05) >= 4.5, label+" contrast");
+  assert.ok(p.print >= -1 && p.print < 36, label);
+  const details = {names:"Mai <tag> & Hùng",date:"2031-11-25"};
+  const tile = invitation(t,details);
+  assert.ok(tile.includes("&lt;tag&gt;") && tile.includes("25 · 11 · 2031"), label);
+  assert.ok(!tile.includes("undefined") && !tile.includes("grayscale"), label);
+  assert.equal(tile.includes('class="miniPicture"><span class="eventPainting'),p.media==="art",label);
+  if(p.wedding){
+    assets.add(p.photo+".jpg");
+    assets.add(p.photo+"-small.jpg");
+  }
+  const frame = weddingFrame(t,details);
+  const src = new URL(frame.match(/src="([^"]+)"/)[1].replaceAll("&amp;","&"));
+  assert.equal(src.pathname,p.wedding?"/index.html":"/shop/event.html",label);
+  assert.equal(src.searchParams.get("design"),String(t.id),label);
+  const fields = new URLSearchParams(src.hash.slice(1));
+  for (const [key,value] of Object.entries({...details,layout:t.layout,opening:t.openingMode,ground:p.paper,ink:p.ink})) {
+    assert.equal(fields.get(key),value,label+" "+key);
+  }
+}
+for(const [kind,meta] of Object.entries(kinds)) {
+  assert.equal(templates.filter(t=>t.kind===kind).length,meta.count,kind);
+}
+assert.equal(formats.size,16);
+const houses = new Set(templates.filter(t=>t.collection).map(t=>t.collection));
+assert.equal(houses.size,10);
+for(let i=0;i<houses.size;i++)assets.add("collection-"+i+".jpg");
+for (const house of houses) {
+  const line=templates.filter(t=>t.collection===house);
+  assert.equal(line.length,3);
+  assert.equal(new Set(line.map(t=>t.layout)).size,3);
+  assert.equal(new Set(line.map(t=>t.paper.media)).size,2);
+}
+const personalized = weddingFrame(templates[250],{guest:"Mỹ & Anh",side:"bride",note:"Hẹn gặp"},"invite-test");
+assert.ok(personalized.includes("#embedded") && !personalized.includes("Mỹ"));
+const invitationFields = new URLSearchParams(context.currentCardFields);
+assert.equal(invitationFields.get("guest"),"Mỹ & Anh");
+assert.equal(invitationFields.get("note"),"Hẹn gặp");
+assert.equal(invitationFields.get("side"),"bride");
+const reveals = new Set();
+for (const form of formats) {
+  const reveal = styles.split(".folioLive[data-cutout="+form+"]{--reveal:")[1]?.split("}")[0];
+  assert.ok(reveal && styles.includes("@keyframes "+reveal+"{"),form+" missing animation");
+  reveals.add(reveal);
+}
+assert.equal(reveals.size,formats.size);
+for (const match of styles.matchAll(/images\/([\w.-]+)/g)) assets.add(match[1]);
+for (const file of assets) assert.ok(fs.statSync(path.resolve(__dirname,"../images",file)).size > 0,file);
+for (const page of ["index.html","admin.html","about.html","event.html","../index.html"]) {
+  const html = read(page);
+  assert.ok(html.includes("css/folio.css") && html.includes("js/folio.js"),page);
+  assert.ok(html.indexOf("js/folio.js") < html.indexOf(page.startsWith("../") ? "shop-design.js" : "catalog.js"),page);
+}
+console.log(designs.size+" designs, "+formats.size+" layouts, "+assets.size+" image files OK");
+
+// A guest who disabled effects on one visit still sees the next invitation animate.
+function motionView(reduced, isEvent) {
+  const events = [], attrs = {}, callbacks = {};
+  const button = {
+    setAttribute(name,value){ attrs[name]=String(value); },
+    addEventListener(name,fn){ callbacks[name]=fn; }
+  };
+  const canvas = {getContext:()=>null};
+  const document = {
+    getElementById:id=>({motionToggle:button, petalsCanvas:canvas})[id],
+    documentElement:{lang:"vi",classList:{toggle(name,off){attrs[name]=off;}}},
+    addEventListener(){}, dispatchEvent(event){events.push([event.type,event.detail]);}
+  };
+  const storage={getItem:key=>key==="hn-light"?"yes":"off"};
+  const view = {
+    document, localStorage:storage, sessionStorage:storage,
+    innerWidth:390,innerHeight:844,devicePixelRatio:2,
+    navigator:{hardwareConcurrency:reduced?2:8},
+    matchMedia:()=>({matches:reduced}),
+    CustomEvent:class {constructor(type,options){this.type=type;this.detail=options.detail;}},
+    Path2D:class {},addEventListener(){},cancelAnimationFrame(){}
+  };
+  if(isEvent)view.eventMotion={variant:1,onChange:on=>{attrs.eventEnabled=on;}};
+  view.window=view;
+  vm.runInNewContext(read("../js/motion.js"),view);
+  function check(on){
+    assert.equal(view.weddingMotion.enabled,on);
+    assert.equal(attrs["aria-pressed"],String(on));
+    assert.equal(attrs["aria-label"],on?"Tắt hiệu ứng":"Bật hiệu ứng");
+    assert.equal(attrs["motion-off"],!on);
+    if(isEvent)assert.equal(attrs.eventEnabled,on);
+    assert.deepEqual(events.at(-1),["motionchange",on]);
+  }
+  check(true);
+  for (const on of [false,true,false]){callbacks.click();check(on);}
+}
+for(const reduced of [false,true]){
+  motionView(reduced,false);
+  motionView(reduced,true);
+}
+console.log("Default motion and manual controls OK");

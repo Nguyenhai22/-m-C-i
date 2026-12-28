@@ -6,10 +6,10 @@
 (function () {
   "use strict";
 
-  const RSVP_KEY = "hn_th_wedding_rsvps_v2";
-  const GUEST_SESSION_KEY = "hn_th_wedding_guest_v2";
-
   const state = window.DEFAULT_WEDDING_CONFIG;
+  const scope = state.shop ? "_"+state.shop.scope : "";
+  const RSVP_KEY = "hn_th_wedding_rsvps_v2"+scope;
+  const GUEST_SESSION_KEY = "hn_th_wedding_guest_v2"+scope;
   let guestInfo = { name: "", side: "groom" };
   let rsvps = [];
   let galleryPhotos = [];
@@ -85,11 +85,17 @@
   }
 
   async function detectCustomAudio() {
-    const mp3Url = "media/7-nhac-nen/nhac-cuoi.mp3";
-    if (await fileExists(mp3Url)) {
+    if (state.shop?.music==="off" || (state.shop?.music==="upload" && !state.shop.mp3)) {
+      $("#toggleMusicBtn").hidden=true;
+      return;
+    }
+    if (state.shop?.music && !state.shop.mp3) return;
+    const mp3Url = state.shop?.mp3 || "media/7-nhac-nen/nhac-cuoi.mp3";
+    if (state.shop?.mp3 || await fileExists(mp3Url)) {
       hasCustomMp3 = true;
       localAudioEl = new Audio(mp3Url);
       localAudioEl.loop = true;
+      if(state.shop) InviteEditions.followAudio(localAudioEl);
       localAudioEl.volume = 0.7;
     }
   }
@@ -99,7 +105,7 @@
     const detected = [...basePhotos];
 
     // Tự động tìm thêm 7.jpg ... 24.jpg trong media/4-album/
-    for (let i = basePhotos.length + 1; i <= 24; i++) {
+    for (let i = basePhotos.length + 1; !state.shop?.album && i <= 24; i++) {
       const candidateJpg = `media/4-album/${i}.jpg`;
       if (await fileExists(candidateJpg)) {
         detected.push({ id: `auto_${i}`, src: candidateJpg, caption: `Khoảnh khắc ${i}` });
@@ -133,6 +139,7 @@
   }
 
   function playSfx(type = "chime") {
+    if(state.shop?.teaser)return;
     const ctx = ensureAudioCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -164,7 +171,15 @@
   }
 
   function playMusic() {
-    if (isMusicPlaying) return;
+    if(state.shop?.teaser)return;
+    if (isMusicPlaying || state.shop?.music==="off") return;
+    if (state.shop?.music && !hasCustomMp3) {
+      if(state.shop.music==="upload") return;
+      weddingPlayer.start(state.shop.music);
+      isMusicPlaying=true;
+      $("#toggleMusicBtn").classList.add("is-playing");
+      return;
+    }
 
     if (hasCustomMp3 && localAudioEl) {
       localAudioEl
@@ -248,6 +263,7 @@
 
   function stopMusic() {
     isMusicPlaying = false;
+    weddingPlayer.stop();
     clearInterval(musicTimer);
     if (localAudioEl) localAudioEl.pause();
     $("#toggleMusicBtn").classList.remove("is-playing");
@@ -324,10 +340,14 @@
             <a href="${escapeHtml(ev.mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
               ${escapeHtml(ev.buttonText || "Xem bản đồ chỉ đường")}
             </a>
+            <button type="button" class="btn btn-outline btn-sm toggle-map-btn" data-map-query="${escapeHtml(ev.location)}">
+              Bản đồ trực tiếp
+            </button>
             <button type="button" class="btn btn-outline btn-sm add-calendar-btn" data-event-index="${idx}">
               Lưu vào lịch (.ics)
             </button>
           </div>
+          <div class="event-map-wrap" hidden></div>
         </article>
       `
       )
@@ -340,6 +360,20 @@
       });
     });
 
+    $$(".toggle-map-btn", container).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const wrap = btn.closest(".event-card").querySelector(".event-map-wrap");
+        if (!wrap) return;
+        const willShow = wrap.hidden;
+        if (willShow && !wrap.firstChild) {
+          const q = encodeURIComponent(btn.dataset.mapQuery || "");
+          wrap.innerHTML = `<iframe title="Bản đồ ${escapeHtml(btn.dataset.mapQuery)}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:220px;border:0;border-radius:12px;margin-top:12px" src="https://maps.google.com/maps?q=${q}&z=15&output=embed"></iframe>`;
+        }
+        wrap.hidden = !willShow;
+        btn.textContent = willShow ? "Ẩn bản đồ" : "Bản đồ trực tiếp";
+      });
+    });
+
     observeReveals();
   }
 
@@ -349,8 +383,8 @@
       "VERSION:2.0",
       "PRODID:-//Wedding Invitation//VI",
       "BEGIN:VEVENT",
-      `DTSTART:${ev.isoStart}`,
-      `DTEND:${ev.isoEnd}`,
+      `DTSTART${ev.allDay ? ";VALUE=DATE" : ""}:${ev.isoStart}`,
+      ...(ev.isoEnd ? [`DTEND:${ev.isoEnd}`] : []),
       `SUMMARY:${ev.title} - ${state.hero.coupleNames}`,
       `LOCATION:${ev.location}`,
       `DESCRIPTION:${state.hero.quote}`,
@@ -479,11 +513,20 @@
     const slides = $("#coverSlides");
     const photo = $("#coverPhoto");
     photo.src = photos[0];
+    document.addEventListener("coverchange", () => {
+      clearTimeout(slideTimer);
+      photos[0] = state.hero.backgroundImage;
+      activeSlide = 0;
+      photo.src = photos[0];
+      for (const [index, dot] of Array.from(slides.children).entries()) {
+        dot.setAttribute("aria-pressed", index === 0);
+      }
+    });
     let activeSlide = 0;
     let slideTimer;
     function scheduleSlide() {
       clearTimeout(slideTimer);
-      if (photos.length < 2 || gate.classList.contains("is-hidden") || !weddingMotion.enabled || document.hidden) return;
+      if (state.shop?.customPhoto || photos.length < 2 || gate.classList.contains("is-hidden") || !weddingMotion.enabled || document.hidden) return;
       slideTimer = setTimeout(() => showSlide((activeSlide + 1) % photos.length), 7200);
     }
     async function showSlide(i) {
@@ -528,13 +571,18 @@
     }
     lockPage(true);
     $("#skipGuest").addEventListener("click", () => {
-      guestInfo = { name: "", side: "both" };
+      guestInfo = {name:state.shop?.guest||"",side:state.shop?.side||"both"};
       applyGuestPersonalization();
       gate.classList.add("is-hidden");
+      if(state.shop){
+        screen.classList.remove("is-hidden");
+        openBtn.click();
+        return;
+      }
       weddingMotion.burst();
       lockPage(false);
       document.body.classList.add("hero-ready");
-      $("#siteHeader a").focus({ preventScroll: true });
+      if(!state.shop?.teaser)$("#siteHeader a").focus({ preventScroll: true });
     });
 
     const params = new URLSearchParams(window.location.search);
@@ -556,6 +604,10 @@
         }
       } catch {
         // ignore
+      }
+      if(state.shop?.guest){
+        gateInput.value=state.shop.guest;
+        gateForm.elements.gateSide.value=state.shop.side||"both";
       }
       gate.classList.remove("is-hidden");
       screen.classList.add("is-hidden");
@@ -599,7 +651,7 @@
         screen.classList.add("is-hidden");
         changeGuestBtn.disabled = false;
         lockPage(false);
-        $("#siteHeader a").focus({ preventScroll: true });
+        if(!state.shop?.teaser)$("#siteHeader a").focus({ preventScroll: true });
         document.body.classList.add("hero-ready");
       }, weddingMotion.enabled ? 1850 : 0);
     });
@@ -635,7 +687,7 @@
     const localVideoUrl = state.film?.videoFile || "media/6-video/phim-cuoi.mp4";
     const embedUrl = toEmbedUrl(state.film?.videoUrl || "");
 
-    if (await fileExists(localVideoUrl)) {
+    if (state.shop?.film || await fileExists(localVideoUrl)) {
       hasCustomVideo = true;
       videoEl.src = localVideoUrl;
       videoEl.hidden = false;
@@ -766,7 +818,7 @@
       ctx.fillStyle = primary;
       ctx.textAlign = "center";
       ctx.font = '500 54px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText("N & H", 540, 238);
+      ctx.fillText(state.shop?.initials || "N & H", 540, 238);
 
       ctx.fillStyle = accent;
       ctx.font = '600 24px "Be Vietnam Pro", sans-serif';
@@ -778,7 +830,7 @@
 
       ctx.fillStyle = primary;
       ctx.font = '400 108px "Great Vibes", cursive';
-      ctx.fillText(state.hero.coupleNames, 540, 660);
+      ctx.fillText(state.hero.coupleNames, 540, 660, 920);
 
       ctx.strokeStyle = accent;
       ctx.lineWidth = 1.5;
@@ -793,19 +845,19 @@
 
       ctx.fillStyle = muted;
       ctx.font = '400 26px "Be Vietnam Pro", sans-serif';
-      ctx.fillText("Chủ Nhật, ngày 18 tháng 04 năm 2027", 540, 892);
-      ctx.fillText("Tức ngày 12 tháng 03 năm Đinh Mùi", 540, 936);
+      ctx.fillText(state.shop?.dayLabel || "Chủ Nhật, ngày 18 tháng 04 năm 2027", 540, 892);
+      if (!state.shop?.dayLabel) ctx.fillText("Tức ngày 12 tháng 03 năm Đinh Mùi", 540, 936);
 
       ctx.fillStyle = accent;
       ctx.font = '600 24px "Be Vietnam Pro", sans-serif';
-      ctx.fillText("TIỆC CƯỚI CHUNG VUI", 540, 1055);
+      ctx.fillText(state.shop?.occasion?.toLocaleUpperCase("vi") || "TIỆC CƯỚI CHUNG VUI", 540, 1055);
 
       ctx.fillStyle = primary;
       ctx.font = '600 32px "Playfair Display", Georgia, serif';
-      ctx.fillText("Trung tâm Tiệc cưới Diamond Palace", 540, 1110);
+      ctx.fillText(state.shop?.venue || "Trung tâm Tiệc cưới Diamond Palace", 540, 1110, 900);
       ctx.font = '400 26px "Be Vietnam Pro", sans-serif';
       ctx.fillStyle = muted;
-      ctx.fillText("Sảnh Ruby • 11:30", 540, 1156);
+      if (!state.shop?.venue) ctx.fillText("Sảnh Ruby • 11:30", 540, 1156);
 
       ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
       ctx.fillStyle = primary;
@@ -827,6 +879,18 @@
   // RSVP & WISHES
   // ------------------------------------------------------------------------
   function loadRsvps() {
+    if (state.shop?.inviteKey) {
+      window.addEventListener("message", event => {
+        if (event.source !== parent || event.origin !== location.origin || event.data?.type !== "nep-wishes") return;
+        if (!Array.isArray(event.data.wishes)) return;
+        rsvps = event.data.wishes.map(wish => ({
+          ...wish,
+          time: new Date(wish.created_at.replace(" ", "T")+"Z").toLocaleDateString("vi-VN")
+        }));
+        renderWishes();
+      }, {once:false});
+      return;
+    }
     try {
       const saved = localStorage.getItem(RSVP_KEY);
       rsvps = saved ? JSON.parse(saved) : [...(state.rsvp.initialWishes || [])];
@@ -850,7 +914,7 @@
             <span class="wish-tag">${escapeHtml(w.side)}</span>
           </div>
           <p class="wish-text">${escapeHtml(w.wish || w.attendance)}</p>
-          <p class="wish-meta">${escapeHtml(w.attendance)} • ${w.guests ?? 1} người • ${escapeHtml(w.time || "")}</p>
+          <p class="wish-meta">${state.shop?.inviteKey ? "" : escapeHtml(w.attendance)+" • "+(w.guests ?? 1)+" người • "}${escapeHtml(w.time || "")}</p>
         </article>
       `
       )
@@ -874,7 +938,17 @@
         showToast("Vui lòng sao chép nội dung đã chọn.");
       }
     });
-    form.addEventListener("submit", (e) => {
+    const live = Boolean(state.shop?.inviteKey);
+    const submit = form.querySelector('[type="submit"]');
+    const feedback = form.querySelector("small");
+    if (live) {
+      selector.options[4].textContent="5 người";
+      for(let n=6;n<=20;n++) selector.add(new Option(n+" người",String(n)));
+      submit.textContent = "Gửi xác nhận";
+      feedback.setAttribute("role", "status");
+      feedback.textContent = "Phản hồi sẽ được gửi cho cô dâu chú rể. Lời chúc hiển thị trong sổ lưu bút.";
+    }
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = $("#rsvpName").value.trim();
       if (!name) return;
@@ -889,23 +963,46 @@
 
       const message = [name + " (" + side + ")", phone, attendance,
         guests ? "Tổng số: " + selector.selectedOptions[0].textContent : "", wish].filter(Boolean).join("\n");
-      reply.hidden = copy.hidden = false;
-      rsvps.unshift({ name, side, attendance, guests, wish, time });
+      if (!window.Atelier?.ready(form,wish) && form.querySelector(".wishPicture"))return;
+      if (live) {
+        if (submit.disabled) return;
+        submit.disabled = true;
+        feedback.textContent = "Đang gửi…";
+        try {
+          const response = await fetch(`shop/api/rsvp/${encodeURIComponent(state.shop.inviteKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, side, attendance, guests, phone, wish, picture:form.wishPicture })
+          });
+          if (!response.ok){feedback.textContent=(await response.json()).error;return}
+        } catch {
+          feedback.textContent = "Chưa gửi được. Vui lòng kiểm tra kết nối và thử lại.";
+          return;
+        } finally {
+          submit.disabled = false;
+        }
+        feedback.textContent = "Đã gửi xác nhận. Cảm ơn bạn!";
+      }
+      if (!live || wish) rsvps.unshift({ name, side, attendance, guests, wish, time });
       let saved = false;
-      try {
-        localStorage.setItem(RSVP_KEY, JSON.stringify(rsvps));
-        saved = true;
-      } catch {
-        // ignore
+      if (!live) {
+        reply.hidden = copy.hidden = false;
+        try {
+          localStorage.setItem(RSVP_KEY, JSON.stringify(rsvps));
+          saved = true;
+        } catch {
+          // The guest can still copy their reply in private browsing.
+        }
       }
       renderWishes();
       form.reset();
       reply.value = message;
       selector.disabled = false;
       applyGuestPersonalization();
-      copy.focus();
+      if (!live) copy.focus();
       playSfx("success");
       weddingMotion.burst();
+      if (live) return;
       showToast(saved ? "Đã lưu trên máy. Hãy sao chép để gửi cho hai đứa nhé!" : "Không lưu được trên máy. Bạn vẫn có thể sao chép phản hồi.");
     });
   }

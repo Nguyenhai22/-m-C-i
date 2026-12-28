@@ -1,0 +1,147 @@
+// Product numbers are permanent. One recipe drives the catalog, the editor and the guest view.
+window.Folio=(()=>{
+  const formats=["arch","minimal","medallion","champagne","poster","split","magazine","heirloom","polaroid","duotone","press","orbit","instant","silk","garden","cinema"];
+  // Lettering / foil / paper / outer silk
+  const dyes=[
+    ["#862e45","#be8853","#fbe1de","#e8b5b2"],
+    ["#175660","#b58a4f","#d6f1ec","#80b9b6"],
+    ["#5b3876","#b18954","#f0ddfa","#ccaddd"],
+    ["#803814","#b9773d","#ffe6bc","#f3b782"],
+    ["#224e83","#a98149","#dcecfb","#94b8df"],
+    ["#3d592e","#ad813d","#e6f0c9","#a6c58e"],
+    ["#922335","#c38a46","#ffded0","#d58c7c"],
+    ["#654476","#ae7b58","#f4e0f0","#dfa9ce"],
+    ["#135745","#b18b47","#d9efdc","#93c2aa"],
+    ["#844524","#be8b52","#ffedc9","#efc68d"],
+    ["#813457","#ac7555","#fbdeeb","#e5a0bf"],
+    ["#354785","#b18a4a","#e2e5ff","#aeb5ee"],
+    ["#196369","#bd9655","#ccebee","#6fb6c2"],
+    ["#77393d","#ae7a44","#f8dbc3","#dfa885"],
+    ["#4b4b83","#ad8b53","#ede1fe","#b6a3d7"],
+    ["#7c2739","#bf8b4c","#fce6d5","#e2a692"]
+  ];
+  const hues=["rose","blue","purple","gold","blue","green","red","rose","green","gold","rose","blue","blue","gold","purple","red"];
+  const photos=["hanoi-9","hanoi-0","hanoi-3","hanoi-1"];
+  const ornaments=["lily","sun","fan","sprig","knot","shell","star","lotus"];
+  const cut=["arches","emboss","facets","dawn","lace","ripple","weave","pearl","wave","lattice"];
+  const occasions=[101,131,151,171,186,201];
+  const designs=[
+    [5,2,0,3,9,8,1,4,6,7,11,12,14,10,15],
+    [11,2,0,9,14,12,8,3,6,7,5,1,4,15,10],
+    [13,5,3,6,1,0,10,15,9,2,4,7,11,8,14],
+    [10,6,8,15,1,3,11,5,4,9,2,7,12,0,14],
+    [15,11,13,6,2,5,9,10,1,0,8,4,14,3,7],
+    [7,14,8,3,11,13,0,9,5,6,2,4,1,10,15]
+  ];
+  // Collection name, ink family, backdrop, motion theme and three matched cuts.
+  const atelier=[
+    ["Hỷ Sự",6,4,"doors",[13,7,2],["Phượng đôi","Chỉ đỏ","Vàng son"]],
+    ["Đông Dương",8,3,"envelope",[0,9,5],["Hiên ngọc","Hồ sen","Nếp nhà"]],
+    ["Royal Garden",5,2,"doors",[14,3,0],["Vườn hoàng gia","Đài phun nước","Lối hồng"]],
+    ["Tuscan Romance",3,1,"curtain",[5,4,8],["Dưới nắng Ý","Chiều Toscana","Miền nắng"]],
+    ["Sakura",10,0,"bloom",[2,14,12],["Mùa anh đào","Cầu son","Hẹn tháng tư"]],
+    ["Hội An",15,3,"envelope",[15,0,13],["Đêm phố Hội","Bến Hoài","Hoa đăng"]],
+    ["Ocean Love",12,1,"curtain",[9,11,1],["Lời của biển","Bờ cát","Mùa sóng"]],
+    ["Lavender",2,2,"bloom",[8,5,3],["Sắc Provence","Đồi tím","Hương chiều"]],
+    ["Cổ Tích",14,0,"book",[11,2,7],["Lâu đài mây","Ánh sao","Trang sách"]],
+    ["Luxury Editorial",13,4,"book",[10,6,4],["Nàng thơ","Khung lụa","Tình ca"]]
+  ];
+  function plan(id){
+    if(id>=251&&id<=280){
+      const c=Math.floor((id-251)/3),n=(id-251)%3;
+      const [collection,palette,scene,opening,cuts,titles]=atelier[c];
+      const form=cuts[n], base=plan(1+c*10+n);
+      const dye=({
+        259:["#284334","#b9995c","#f5ead1","#9aa98b"],
+        280:["#742837","#bb8f51","#fae6db","#d79e99"],
+        256:["#15463b","#af844c","#e1eedc","#91b6a0"]
+      })[id]||dyes[palette];
+      const painted=n!==2;
+      const print=20+(n===1?[10,11,12,3,4,14,6,7,15,13][c]:c);
+      return {...base,id,collection,scene,photo:["vow-4","hanoi-6","hanoi-5","vow-1","hanoi-4","vow-3","vow-2","hanoi-2","vow-8","hanoi-7"][c],chapter:n,opening:n===0?opening:n===1?["bloom","book","curtain","envelope","doors"][c%5]:"camera",
+        title:titles[n],form:formats[form],dye,ink:dye[0],metal:dye[1],paper:dye[2],silk:dye[3],
+        hue:hues[palette],printedScene:c,print,painted,media:painted?"art":"photo",
+        font:["roman","italic","quill","modern"][(c+n)%4],sequence:(c+n)%6};
+    }
+    const wedding=id<=100||id>220;
+    const series=id>220;
+    const kind=wedding?-1:occasions.filter(start=>id>=start).length-1;
+    const i=series?id-221:wedding?id-1:id-occasions[kind];
+    const chapter=Math.floor(i/(series?6:wedding?10:15));
+    const form=series?10+i%6:wedding?(i*7+chapter*3)%10:designs[kind][i%15];
+    const palette=series?([8,4,0,6,5,7][i%6]+chapter*3)%16:(form*7+chapter*5+(kind+1)*3+2)%16;
+    const dye=dyes[palette];
+    const shade=["Đào","Biển","Tím","Mật","Lam","Lá","Son","Hồng","Ngọc","Mơ","Hồng","Lam","Biển","Đào","Tím","Son"][palette];
+    const image=wedding?(series?([0,1,2,3,0,1][i%6]+chapter)%4:(form+chapter)%4):-1;
+    let print=wedding?(chapter+form)%4:((i%15+chapter)%3===0?-1:4+kind*2+((i%15+chapter)%3-1));
+    if(kind===4&&print<0)print=12;
+    // Alternate photography, painted landscapes and silk panels within each run.
+    const painted=wedding && (series ? chapter>0&&(chapter+form)%2===0 : (form*3+chapter)%5<2 && i!==0);
+    if(painted)print=[0,1,2,3,14,15,16,17,18,19][(chapter*3+form*7)%10];
+    const stamp=ornaments[(form+chapter*3+kind+1)%8];
+    const trim=cut[(chapter+form*3+kind+1)%10];
+    const hue=hues[palette];
+    const media=wedding&&!painted?"photo":"art";
+    return {id,wedding,kind,shade,painted,hue,media,form:formats[form],chapter,trim,stamp,dye,print,photo:photos[image],
+      ink:dye[0],metal:dye[1],paper:dye[2],silk:dye[3],
+      font:["quill","roman","italic","modern"][(form+chapter+kind+1)%4],
+      sequence:(form+chapter*3+kind+1)%6};
+  }
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function silk(n){
+    const x=(n%4)*100/3,y=Math.floor(n/4)*100/3;
+    return '<span class="eventPainting silkPrint" aria-hidden="true" style="--paintX:'+x+'%;--paintY:'+y+'%"></span>';
+  }
+  function painting(p){
+    if(p.print===29)return '<span class="eventPainting fashionPortrait" aria-hidden="true"></span>';
+    if(p.print>=20)return silk(p.print-20).replace("silkPrint","atelierPrint");
+    if(p.print>=16)return '<span class="eventPainting gardenPrint" aria-hidden="true" style="--paintX:'+(p.print%2*100)+'%;--paintY:'+(p.print>17?100:0)+'%"></span>';
+    return p.print>=0?silk(p.print):'<span class="eventPainting" aria-hidden="true" style="--paintX:'+p.kind%3*50+'%;--paintY:'+Math.floor(p.kind/3)*100+'%"></span>';
+  }
+  function storyArt(p){
+    const alt=[4+p.kind*2,5+p.kind*2,p.kind===4?2:-1];
+    const ids=[p.print,...alt.filter(id=>id!==p.print)];
+    return ids.map(print=>{
+      const holder=document.createElement("template");
+      holder.innerHTML=painting({...p,print});
+      return holder.content.firstElementChild;
+    });
+  }
+  function vars(p){
+    return "--pen:"+p.ink+";--plate:"+p.metal+";--vellum:"+p.paper+";--silk:"+p.silk;
+  }
+  const motifs={
+    lily:'<path d="M32 54Q8 24 32 4Q56 24 32 54ZM32 54Q2 53 3 17Q30 26 32 54ZM32 54Q62 53 61 17Q34 26 32 54ZM32 21V58"/>',
+    sun:'<circle cx="32" cy="32" r="15"/>'+Array.from({length:20},(_,i)=>'<path transform="rotate('+18*i+' 32 32)" d="M32 12V'+(i%2?5:1)+'"/>').join(""),
+    fan:'<path d="M32 57L2 28Q32-9 62 28L32 57ZM32 57L10 20M32 57L21 13M32 57V10M32 57L43 13M32 57L54 20M10 35Q32 9 54 35"/>',
+    sprig:'<path d="M9 58Q37 37 48 10M21 47Q4 40 12 20Q26 29 21 47ZM24 44Q45 34 54 46Q36 56 24 44ZM34 34Q19 17 29 5Q41 17 34 34ZM39 28Q53 13 61 24Q52 34 39 28ZM42 21Q41 7 56 4Q57 17 42 21Z"/>',
+    knot:'<path d="M32 6Q55 22 32 32Q9 42 32 58Q55 42 32 32Q9 22 32 6ZM6 32Q22 55 32 32Q42 9 58 32Q42 55 32 32Q22 9 6 32ZM32 14L50 32 32 50 14 32Z"/>',
+    shell:'<path d="M30 55L5 34Q-1 15 14 17Q16 3 26 10Q32 0 38 10Q48 3 50 17Q65 15 59 34L34 55ZM14 17L32 55 50 17M26 10L32 55 38 10M23 58H41"/>',
+    star:'<path d="M32 2Q35 29 61 32Q35 35 32 62Q29 35 3 32Q29 29 32 2ZM11 11L23 23M53 11L41 23M53 53L41 41M11 53L23 41"/><circle cx="32" cy="32" r="19"/>',
+    lotus:'<path d="M32 52Q9 30 32 4Q55 30 32 52ZM32 52Q8 43 9 15Q30 24 32 52ZM32 52Q56 43 55 15Q34 24 32 52ZM32 52Q12 58 2 33Q16 34 32 52ZM32 52Q52 58 62 33Q48 34 32 52ZM11 57H53"/>'
+  };
+  function insignia(p){
+    return '<svg class="insignia" viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none">'+motifs[p.stamp]+'</svg>';
+  }
+  function design(p,{name,title,date,photo,live=false}){
+    const titleLen=Array.from(name).length;
+    const when='<time>'+esc(date)+'</time>';
+    if(p.wedding&&p.form==="silk")title=document.documentElement.lang==="en"?"Double happiness":"Song hỷ";
+    const image=p.wedding?'<img class="folioImg" alt="" '+(live?'':'loading="lazy" ')+'src="'+esc(photo||"../images/"+p.photo+"-small.jpg")+'">':painting(p)+(live?'<img class="partyPhoto" alt="" hidden>':"");
+    const textSize=titleLen>56?"long":titleLen>28?"medium":"";
+    const main='<span class="miniPicture">'+(p.painted?painting(p):"")+image+'</span>';
+    const edition=p.wedding&&["polaroid","instant"].includes(p.form)?'<span class="crestScene">'+painting(p.painted?{...p,print:(p.print+1)%4}:p)+'</span>':"";
+    return '<span class="folio '+(live?"folioLive":"folioMini")+(p.painted?" illustrated":"")+'" data-model="'+p.id+'" data-cutout="'+p.form+'" data-face="'+p.font+'" data-trim="'+p.trim+'" data-scale="'+textSize+'" data-flip="'+(p.chapter%2)+'" style="'+vars(p)+'">'+
+      '<span class="inkBorder"></span>'+edition+main+
+      '<span class="imprint">'+insignia(p)+'<span class="folioLabel">'+esc(title)+'</span><b class="folioName">'+esc(name)+'</b><span class="folioLine"></span>'+(p.form==="press"?"":when)+'</span>'+(p.form==="press"?when:"")+
+      '<span class="folioCorner" aria-hidden="true">'+insignia(p)+'</span></span>';
+  }
+  function theme(p){
+    const html=document.documentElement;
+    html.dataset.cutout=p.form;
+    html.dataset.procession=p.sequence;
+    html.dataset.trim=p.trim;
+    for(const [key,value] of Object.entries({pen:p.ink,plate:p.metal,vellum:p.paper,silk:p.silk}))html.style.setProperty("--"+key,value);
+  }
+  return {plan,design,painting,theme,insignia,formats,storyArt,atelier};
+})();

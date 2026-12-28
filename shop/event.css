@@ -1,0 +1,334 @@
+/* Shared motion and invitation layers */
+.atmosphere {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4160}
+.atmosphere i {position:absolute;display:block;width:6px;height:6px;border-radius:50%;background:#fff9e4;animation:fallFlake var(--speed) var(--delay) linear infinite;box-shadow:0 0 5px #ad907f77;scale:var(--s)}
+.fireflies i {background:#ffec94;box-shadow:0 0 6px 3px #ffc14b99;animation-name:flyGlow}
+.petals i {width:13px;height:9px;background:linear-gradient(150deg,#f6d8cf,#d27b7c);border-radius:90% 10% 80% 5%}
+.fireworks i {background:#ffd277;box-shadow:0 0 5px 1px #ef895a;animation:skyBloom 6s var(--delay) infinite}
+@keyframes skyBloom {0%,28%,100% {opacity:0;transform:translate(0,0) scale(0)}3% {opacity:1;transform:translate(0,0)}24%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(.25)}}
+@keyframes fallFlake {from {top:-3%;transform:translateX(-10px) rotate(0)}to {top:103%;transform:translateX(42px) rotate(540deg)}}
+@keyframes flyGlow {0%,100%{opacity:0}25%,70%{opacity:.9}50%{transform:translate(var(--dx),var(--dy));opacity:.35}}
+.goldRings {position:relative;display:flex;justify-content:center;perspective:500px;margin:16px auto 24px;pointer-events:none}
+.goldRings i {width:62px;height:62px;border-radius:50%;border:6px solid #c79b4e;box-shadow:inset 0 2px 3px #6e4114,0 3px 2px #7f4c26,0 10px 8px #5830121c;border-top-color:#f7da9d;border-left-color:#f4bc6d;transform:rotateX(32deg) rotateY(-28deg);animation:ringTurn 8s ease-in-out infinite}
+.goldRings i+i {margin-left:-23px;animation-direction:reverse;animation-delay:-2s}
+@keyframes ringTurn {50%{transform:rotateX(-29deg) rotateY(43deg) rotateZ(195deg)}}
+.giftFold:not([hidden]) {animation:giftReveal .55s ease-out;transform-origin:top;padding-top:20px}
+.giftFold[hidden] {display:none!important}
+@keyframes giftReveal {from{transform:perspective(500px) rotateX(-50deg);opacity:0}}
+.swipeHint {display:block;text-align:center;font-size:12px;opacity:.85;margin-top:9px}
+.introFilm {position:fixed;inset:0;z-index:99999;background:#84435a;display:grid;place-items:center;overflow:hidden;color:#fffcf5}
+.introFilm :is(img,video) {position:absolute;inset:7% 0;width:100%;height:86%;object-fit:cover;opacity:.65;animation:filmPan 8s linear both}
+.introFilm strong {position:relative;text-align:center;font:italic clamp(36px,8vw,102px) Georgia,serif;text-shadow:0 2px 28px #130b0c;padding:5%;overflow-wrap:anywhere;animation:giftReveal 1s}
+.introFilm button {position:absolute;bottom:9%;right:5%;padding:10px 18px;color:white;background:#221719ad;border:1px solid #fff7;border-radius:40px;cursor:pointer}
+@keyframes filmPan {to{transform:scale(1.17)}}
+html.evening .hero-bg,html.evening .cover-photo {filter:brightness(.68) saturate(.88)}
+html.evening .section {background:linear-gradient(120deg,#ede6ef,#fff6ea)}
+html.evening .section-alt {background:linear-gradient(130deg,#dadfee,#f6e5e4)}
+html.evening .hero::after {background:linear-gradient(#10214269,#34213755)}
+html.evening #guestGateScreen {background-color:#d6af9e}
+html.evening .eventPage {background:#e7c1dd;color:#ffedd4}
+html.evening .eventPage .eventHero,html.evening .eventPage #paperGate {background:radial-gradient(ellipse at top,#45425a,#a87598);color:#ffe4b4}
+html.evening .eventPage .eventFrame,html.evening .eventPage .paperCard {color:#ffedca}
+
+@font-face{font-family:EventSerif;src:url(../fonts/cormorant.ttf)}
+@font-face{font-family:EventScript;src:url(../fonts/great-vibes.ttf)}
+.eventPage {margin:0;font:16px/1.6 Arial,sans-serif;background:var(--ground);color:var(--ink);overflow-wrap:anywhere}
+.eventPage * {box-sizing:border-box}
+.eventPage [hidden] {display:none!important}
+.eventPage button,.eventPage a {font:inherit;color:inherit;cursor:pointer}
+.eventPage #paperGate {position:fixed;inset:0;overflow:auto;display:grid;place-items:center;background:radial-gradient(ellipse at top,var(--ground),color-mix(in srgb,var(--accent) 35%,var(--ground)));z-index:5000;perspective:1100px}
+.paperCard {border:none;background:none;display:grid;justify-items:center;padding:24px;gap:19px;width:min(95%,600px)}
+.paperCard strong {font:clamp(40px,9vw,76px)/1.2 EventSerif,serif}
+.eventPage small {font:600 12px/1.5 Arial;letter-spacing:.26em;text-transform:uppercase}
+.eventEmblem .foil {fill:var(--accent);stroke:var(--accent)}
+.eventHero {display:grid;grid-template-columns:minmax(0,1fr);place-items:center;gap:4vw;text-align:center;padding:7vw;min-height:85svh;background:radial-gradient(ellipse at top,#fffefa,var(--ground) 60%,color-mix(in srgb,var(--accent) 26%,var(--ground)))}
+.eventFrame {padding:60px 6%;width:min(100%,720px);border:1px solid var(--accent);border-radius:50% 50% 6px 6px;box-shadow:inset 0 0 0 8px var(--ground),inset 0 0 0 9px var(--accent)}
+.motif1 .eventFrame {border-radius:0}
+.motif2 .eventFrame {border-radius:240px}
+.motif3 .eventFrame {border-radius:16px 160px}
+.motif4 .eventFrame {border-radius:200px 200px 16px 16px}
+.eventFrame .eventEmblem {width:min(44%,175px);display:block;margin:0 auto 20px;animation:floatEmblem 6s ease-in-out infinite}
+@keyframes floatEmblem {50%{transform:translateY(-9px) rotate(-4deg)}}
+.eventHero h1 {font:600 clamp(45px,9vw,100px)/1 EventSerif,serif;margin:20px 0}
+.motif2 h1,.motif4 h1 {font-family:EventScript,cursive;font-weight:400}
+.eventHero img {width:100%;max-height:76svh;object-fit:contain;border-radius:14px}
+.eventPage video {display:block;width:min(96%,820px);max-height:75vh;margin:auto}
+.eventLetter,#eventReply,#greetings {max-width:720px;width:90%;margin:56px auto;padding:clamp(18px,5vw,55px);color:var(--ink);background:#fffdf8;border-radius:14px;text-align:center}
+.eventPage h2 {font:600 clamp(32px,5vw,55px)/1.15 EventSerif,serif;margin:12px auto 25px}
+.eventLetter p {white-space:pre-line}
+.eventLinks {display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.eventLinks a,#eventReply button,#eventSound {background:var(--ink);color:white;padding:11px 17px;border:none;border-radius:40px;text-decoration:none;font-size:14px}
+.eventPhotos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(88%,940px);margin:50px auto;gap:6vw;overflow:hidden}
+.eventPhotos img {width:100%;aspect-ratio:4/5;object-fit:cover}
+
+#eventReply label {text-align:left;display:grid;gap:5px;margin:14px 0}
+#eventReply :is(input,select,textarea) {font:inherit;padding:10px 15px;border:1px solid #d9cec2;border-radius:9px;min-width:0;width:100%;background:#fffbf6}
+#greetings:empty,.eventPhotos:empty {display:none}
+#eventSound {position:fixed;right:14px;bottom:16px;width:44px;height:44px;padding:0;font-size:22px;box-shadow:0 2px 8px #34241c22}
+#eventSound[aria-pressed=false] {background:#fff;color:var(--ink)}
+.eventPage footer {text-align:center;margin:44px 0}
+@media(min-width:880px){.eventHero:has(img:not([hidden])){grid-template-columns:1fr 1fr}.eventHero:has(img:not([hidden])) h1{font-size:5vw}}
+
+.paperCard strong {max-width:85vw;overflow-wrap:anywhere}
+
+/* Six painted invitation scenes */
+.eventPage {--paper:#fffaf1;--print:var(--ink);--edge:color-mix(in srgb,var(--accent),#ae8243 38%);--surround:color-mix(in srgb,var(--ground),var(--accent) 29%);--fx:none}
+.eventPage[data-tone="warm"] {--fx:sepia(.22) saturate(1.16) brightness(1.035)}
+.eventPage[data-tone="film"] {--fx:contrast(.92) saturate(.8) sepia(.18)}
+.eventPage[data-tone="mono"] {--fx:grayscale(1) contrast(1.05)}
+.party-birthday {--surround:#edd1c8;--paper:#fff7f0}
+.party-baby {--surround:#d1e3f1;--paper:#fffcf5}
+.party-opening {--surround:#bfcfc2;--paper:#fcf6e6}
+.party-graduate {--surround:#c1cddd;--paper:#fff9ed}
+.party-gala {--surround:#5c729e;--paper:#3b5e8f;--print:#fff2d2;--edge:#d6ab64}
+.party-anniversary {--surround:#dfd4ce;--paper:#fff9ee}
+.evening .eventPage {--surround:#b293ba;--paper:#ead1ef;--print:#ffefdb;--edge:#dcb982}
+.eventPage #paperGate,html.evening .eventPage #paperGate {
+  overflow:auto;position:fixed;inset:0;isolation:isolate;background:var(--surround);
+  display:grid;place-items:safe center;padding:5vmin;z-index:5000;color:var(--print);perspective:1300px;
+}
+#paperGate::after {position:fixed;content:"";inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(ellipse at 8% 0%,#fff8d657,transparent 48%),linear-gradient(125deg,transparent 38%,#785c4520 51%,transparent 65%),repeating-linear-gradient(35deg,#39291504 0 1px,transparent 1px 4px)}
+.eventPage #paperGate::before {content:"";position:fixed;inset:14px;border:1px solid var(--edge);outline:1px solid var(--edge);outline-offset:4px;pointer-events:none;opacity:.62}
+.eventPage .paperCard,html.evening .eventPage .paperCard {
+  position:relative;isolation:isolate;width:min(88vw,900px);padding:clamp(12px,2.5vw,26px);
+  background:var(--paper);color:var(--print);grid-template-columns:47% minmax(0,1fr);gap:0;justify-items:stretch;
+  border-radius:6px;box-shadow:0 24px 70px -20px #3e2a2557,0 5px 14px #42271c1a,inset 0 0 0 7px var(--paper),inset 0 0 0 8px var(--edge);
+  transition:transform .5s;transform-style:preserve-3d;cursor:pointer;
+}
+.paperCard::before {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 44%,#5f352209 49%,#fff4 52%,transparent 62%)}
+.gatePrint,.heroPortrait {display:block;position:relative;align-self:center;isolation:isolate}
+.gatePrint {padding:7% 4% 7% 7%}
+.portrait {display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;background:var(--ground);box-shadow:0 4px 14px #230e0924;outline:1px solid var(--edge);outline-offset:5px}
+.eventPainting {display:block;position:absolute;inset:0;background:url("../images/celebrations.png") var(--paintX) var(--paintY) / 300% 200% no-repeat;transform:scale(1.025)}
+.eventPage .portrait .partyPhoto {display:block;position:absolute;inset:0;border-radius:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;filter:var(--fx)}
+.eventPage.motif0 .portrait {border-radius:50% 50% 6px 6px}
+.eventPage.motif1 .portrait {border:7px solid #fffbf4;rotate:-3deg}
+.eventPage.motif2 .portrait {border-radius:50%}
+.eventPage.motif3 .portrait {border-radius:4px 30%}
+.eventPage.motif4 .portrait {border-radius:28% 6px 28% 6px}
+.eventPage.motif3 .gatePrint {grid-column:2;grid-row:1}
+.eventPage.motif3 .gateText {grid-column:1;grid-row:1}
+.gateText {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,2.5vh,21px);padding:25px 7%;min-width:0}
+.eventPage .paperCard strong {font:600 clamp(44px,6.4vw,80px)/1.06 EventSerif,serif;max-width:100%;overflow-wrap:anywhere}
+.eventPage:is(.party-anniversary,.party-birthday,.party-baby) .paperCard strong {font-family:EventScript,cursive;font-weight:400;line-height:1.25}
+.gateText small {display:flex;align-items:center;gap:13px;font-size:clamp(10px,1vw,13px)}
+.gateText small::before,.gateText small::after {content:"";width:22px;height:1px;background:var(--edge)}
+.gateText time {font:600 clamp(19px,2vw,25px) EventSerif,serif;letter-spacing:.18em}
+.breakSeal {display:inline-flex;gap:10px;align-items:center;background:var(--print);color:var(--paper);border-radius:32px;padding:13px 23px;font-weight:600;font-size:14px;box-shadow:0 6px 14px #3c151119;transition:translate .3s}
+.paperCard:hover .breakSeal {translate:0 -3px}
+.upHint {font-size:12px;letter-spacing:.03em;opacity:.78}
+.sealBadge {display:grid;place-items:center;position:absolute;bottom:4%;right:4%;width:clamp(46px,5vw,72px);aspect-ratio:1;z-index:3;rotate:-10deg;border:4px double #926627;border-radius:50%;background:linear-gradient(130deg,#ecc980,#fae6ae 35%,#c09242 65%,#fbe1a7);box-shadow:0 5px 9px #24120047,inset 0 0 0 3px #ffdf9575;color:#78501d;text-shadow:0 1px 0 #ffeaba;font:700 clamp(17px,2vw,25px) EventSerif,serif}
+.foilStars {position:absolute;inset:0;pointer-events:none;color:var(--edge)}
+.foilStars i {position:absolute;top:4%;left:4%;font:27px Georgia,serif;text-shadow:0 2px 4px #391a241f;animation:glint 3s ease-in-out infinite}
+.foilStars i:nth-child(2){top:14%;left:94%;font-size:19px;animation-delay:-1s}
+.foilStars i:nth-child(3){top:74%;left:1%;font-size:18px;animation-delay:-1.8s}
+.foilStars i:nth-child(4){top:93%;left:32%;font-size:15px;animation-delay:-.3s}
+@keyframes glint {50%{scale:.6;opacity:.4;rotate:30deg}}
+[data-photo-fx=zoom] .portrait>* {animation:printZoom 5s ease-in-out infinite alternate}
+[data-photo-fx=drift] .portrait>* {animation:printDrift 6s ease-in-out infinite alternate}
+[data-photo-fx=shine] .portrait::after {content:"";position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(106deg,transparent 41%,#fffcdb70,transparent 57%);animation:printShine 3.8s ease-in-out infinite}
+[data-photo-fx=sway] .portrait {animation:printSway 3.6s ease-in-out infinite alternate;transform-origin:center 85%}
+@keyframes printZoom {from{scale:1}to{scale:1.18}}
+@keyframes printDrift {from{scale:1.2;translate:-8% 0}to{scale:1.2;translate:8% 0}}
+@keyframes printShine {0%,12%{translate:-85% 0}55%,100%{translate:85% 0}}
+@keyframes printSway {from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.eventPage :is(.eventHero,.eventFrame) {color:var(--print)}
+.eventPage .eventHero,html.evening .eventPage .eventHero {min-height:min(94svh,940px);background:radial-gradient(ellipse at 20% 40%,var(--paper) 24%,color-mix(in srgb,var(--surround),var(--paper) 38%));grid-template-columns:1.1fr 1fr;padding:8%;gap:7vw}
+.eventPage .eventHero .eventFrame {border:0;box-shadow:none;max-width:100%;padding:25px 0}
+.eventPage .eventHero .eventFrame .eventEmblem {width:88px;margin-bottom:12px}
+.eventPage .eventHero:has(img) h1 {font-size:clamp(42px,6vw,90px);line-height:1.15}
+.eventPage .heroPortrait {width:min(100%,500px);background:none;border:none;padding:0;cursor:zoom-in}
+.eventPage .heroPortrait:disabled {opacity:1;cursor:default}
+.eventPage .rsvpJump {display:inline-block;padding:8px 0;border-bottom:1px solid var(--edge);text-decoration:none;font-size:14px}
+.eventPage .eventLetter,.eventPage #eventReply {background:var(--paper);color:var(--print);box-shadow:0 20px 60px #3e232312;border:1px solid var(--edge);border-radius:5px}
+.eventPage .eventLetter p {line-height:1.8}
+.eventLetter .when {padding:22px 0;margin:22px auto;border-block:1px solid var(--edge)}
+.when strong {font:700 27px/1.15 EventSerif,serif}
+.when p {margin:8px 0 0}
+#countdown {display:flex;gap:clamp(4px,3vw,22px);justify-content:center;margin:0 auto 26px}
+#countdown span {display:grid;min-width:18%;font-size:12px}
+#countdown b {font:700 clamp(27px,6vw,40px)/1.25 EventSerif,serif;font-variant-numeric:tabular-nums}
+.eventPage #eventReply :is(input,select,textarea) {color:#3a302b}
+.albumBlock {text-align:center;padding:30px 0}
+.albumBlock h2 {margin:12px auto}
+.eventPage .eventPhotos {gap:14px;grid-template-columns:repeat(6,minmax(0,1fr));margin:24px auto;overflow:visible}
+.eventPhotos button {grid-column:span 3;background:none;overflow:hidden;border:0;padding:0;aspect-ratio:4/5;cursor:zoom-in;border-radius:8px}
+.eventPhotos button:nth-child(5n+3),.eventPhotos button:nth-child(5n+4),.eventPhotos button:nth-child(5n+5) {grid-column:span 2}
+.eventPhotos button:only-child,.eventPhotos button:last-child:nth-child(5n+1){grid-column:1/-1;aspect-ratio:4/3}
+.eventPhotos button img {width:100%;height:100%;object-fit:cover;filter:var(--fx);transition:transform .7s}
+.eventPhotos button:hover img {transform:scale(1.1)}
+#photoViewer {position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;background:#643254fa;color:#fff;padding:8dvh 3vw;margin:0;text-align:center}
+#photoViewer[open] {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px}
+.eventPage:has(#photoViewer[open]) {overflow:hidden}
+#fullPhoto {max-width:100%;max-height:75dvh;object-fit:contain;filter:var(--fx)}
+#photoViewer div {display:flex;align-items:center;gap:20px}
+#photoViewer button {border-radius:50%;background:#ffffff21;border:1px solid #fff4;width:44px;height:44px;font-size:23px;color:white}
+#exitPhoto {position:absolute;right:15px;top:12px}
+.introFilm .eventPainting {width:min(80vw,80vh);aspect-ratio:1;margin:auto;opacity:.68;animation:filmPan 8s both}
+@media(max-width:760px){
+ .eventPage .paperCard,html.evening .eventPage .paperCard {width:min(88vw,420px);grid-template-columns:100%;padding:24px 18px;gap:17px}
+ .eventPage .gatePrint,.eventPage.motif3 .gatePrint {grid-column:1;grid-row:1;width:min(100%,41svh,70vw);padding:3%;justify-self:center}
+ .eventPage .gateText,.eventPage.motif3 .gateText {grid-column:1;grid-row:2;padding:0 3% 4px;gap:10px}
+ .eventPage .paperCard strong {font-size:clamp(36px,10vw,55px)}
+ .breakSeal {padding:12px 22px}
+ .sealBadge {right:-2%;bottom:1%}
+ .eventPage .eventHero,html.evening .eventPage .eventHero {grid-template-columns:100%;padding:42px 8%;gap:18px;min-height:unset}
+ .eventPage .heroPortrait {grid-row:1;max-width:85%}
+ .eventPage .eventHero .eventFrame {padding:4px}
+ .eventPage .eventHero .eventFrame .eventEmblem {display:none}
+ .eventPage .eventHero:has(img) h1 {margin:15px auto 4px}
+ .eventLetter,#eventReply {margin:30px auto;padding:28px 18px}
+ .eventPage .eventPhotos {width:91%;gap:7px}
+ .eventPage .eventPhotos button:nth-child(n) {grid-column:span 3}
+ .eventPage .eventPhotos button:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:4/3}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .eventPage .paperCard,html.evening .eventPage .paperCard {width:88vw;grid-template-columns:42% 58%;padding:10px;gap:0}
+ .eventPage .gateText,.eventPage.motif3 .gateText {grid-column:2;grid-row:1;padding:15px 5px}
+ .eventPage .gatePrint {width:min(100%,65vh)}
+ .eventPage .paperCard strong {font-size:35px}
+}
+
+.eventPage :is(#petalsCanvas,.atmosphere) {position:fixed;inset:0;pointer-events:none;z-index:5001;width:100%;height:100%;opacity:.76}
+.eventPage :is(#eventSound,#motionToggle) {position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:42px;height:42px;z-index:5010;box-shadow:0 2px 10px #33221424}
+.eventPage #motionToggle {right:64px;border:1px solid var(--accent);font-size:24px;padding:0;background:var(--ink);color:white;border-radius:50%;cursor:pointer}
+.eventPage #motionToggle[aria-pressed=false] {background:#fff;color:var(--ink)}
+
+/* Framing and paper stocks follow the catalogue swatches. */
+.eventPage.motif0 .paperCard {border-radius:10px 10px 50px 10px}
+.eventPage.motif2 .paperCard {border-radius:clamp(46px,10vw,95px)}
+.eventPage.motif2 #paperGate::after {background:radial-gradient(ellipse at center,transparent 45%,#4d28222b),radial-gradient(var(--edge) .7px,transparent 1px) 0 0/18px 18px}
+.eventPage.motif3 {--paper:var(--ink);--print:var(--ground);--edge:var(--accent)}
+html .eventPage.motif3 .paperCard {border-radius:8px 14% 8px 14%}
+.motif3 .gateText .breakSeal {color:var(--ink);background:var(--ground)}
+.eventPage.motif3 .eventHero {background:var(--paper)}
+.eventPage.motif3 :is(.eventLetter,#eventReply) {background:var(--paper)}
+.eventPage.motif4 #paperGate::after {background:repeating-linear-gradient(90deg,transparent 0 15px,#fff4 15px 30px)}
+.eventPage.motif4 .gatePrint .portrait {border-radius:50% 50% 3px 3px}
+@media(min-width:761px) {
+ .eventPage.motif3 .heroPortrait {order:-1}
+ .eventPage.motif1 .paperCard::before {background:linear-gradient(90deg,transparent 48%,#58341c0d 49.9%,#ffffff36 50.1%,transparent 52%)}
+}
+@media(max-width:760px) and (orientation:portrait) {
+ html .eventPage.motif4 .paperCard {border-radius:45vw 45vw 7px 7px}
+}
+.eventPage:is(.motif3,.party-gala) :is(.eventLinks a,#eventReply button) {background:var(--print);color:var(--paper)}
+.eventPage.motif3 .eventHero,html.evening .eventPage.motif3 .eventHero {background:var(--paper)}
+
+/* The motion switch controls both the paper and the particle layer. */
+.motion-off .eventPage *,.motion-off .eventPage *::before,.motion-off .eventPage *::after {
+  animation:none!important;transition:none!important
+}
+.motion-off .eventPage .atmosphere {display:none}
+.eventPage {overflow-x:clip}
+.eventPage.openingCard {overflow:hidden}
+.eventPage #motionToggle,.eventPage #playOpening {
+  display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:42px;
+  border:1px solid color-mix(in srgb,var(--edge),transparent 45%);
+  border-radius:24px;box-shadow:0 3px 14px #1e12131c;cursor:pointer;
+}
+.eventPage #motionToggle {right:14px}
+.eventPage:has(#eventBody:not([hidden]) #eventSound:not([hidden])) #motionToggle {right:64px}
+.eventPage #motionToggle:has(span:not(:empty)) {padding:0 12px;font-size:19px}
+#motionToggle span:not(:empty),.eventPage #playOpening {font:600 12px/1.2 Arial,sans-serif}
+.eventPage #playOpening {
+  position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;z-index:5010;
+  min-height:42px;padding:0 14px;background:#fffdf6;color:var(--ink)
+}
+.eventPage #playOpening:hover {background:var(--ink);color:white}
+.eventPage:has(#eventBody:not([hidden])) #motionToggle span {display:none}
+.eventPage:has(#eventBody:not([hidden])) #motionToggle {padding:0}
+@media(max-width:420px){
+ .eventPage #playOpening {left:8px;padding:0 10px}
+ .eventPage #motionToggle {right:8px}
+ .eventPage #paperGate {padding-block:28px 62px}
+}
+@media(max-height:530px) {
+ .eventPage #paperGate {padding-bottom:62px}
+}
+.eventPage #paperGate.split {background:transparent;overflow:hidden}
+#paperGate.split::before,#paperGate.split::after,#paperGate.split>#seal {visibility:hidden}
+.gatePanel {
+  position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 8% 0%,#fff8d657,transparent 50%),var(--surround);
+  perspective:1100px;backface-visibility:hidden;will-change:transform
+}
+.gatePanel::before {content:"";position:absolute;inset:14px;outline:1px solid var(--edge);outline-offset:4px;border:1px solid var(--edge);opacity:.62}
+.eventPage #paperGate .gatePanel .paperCard {position:absolute;margin:0}
+.gatePanel::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#321a10a1,transparent 33%,transparent 67%,#321a10a1);animation:crease 1.3s both}
+[data-opening=curtain] .gatePanel::after {
+  background:repeating-linear-gradient(90deg,#24120d99 0%,#fff3e343 3%,transparent 6%,#30190b94 9%);
+}
+[data-opening=fold] .gatePanel::after {background:repeating-linear-gradient(0deg,#20160c6e 0%,transparent 14%,#fff3df36 33.33%)}
+@keyframes crease {0%,12%{opacity:0}100%{opacity:1}}
+.paperPocket {
+  position:absolute;inset:31% 0 0;background:var(--ink);clip-path:polygon(0 0,50% 42%,100% 0,100% 100%,0 100%);
+}
+.paperPocket::before {content:"";position:absolute;inset:0;background:linear-gradient(155deg,#fff5,transparent 62%);clip-path:polygon(0 0,100% 84%,100% 100%,0 100%)}
+.paperPocket::after {content:"";position:absolute;inset:0;background:linear-gradient(25deg,#19090070,transparent 60%);clip-path:polygon(100% 0,0 84%,0 100%,100% 100%)}
+[data-opening=envelope].openingCard .sealBadge {animation:waxLift .65s both}
+@keyframes waxLift {to{translate:0 -50px;rotate:45deg;scale:1.4;opacity:0}}
+@property --aperture {syntax:"<percentage>";inherits:false;initial-value:0%}
+#paperGate.blossom {mask-image:radial-gradient(circle,transparent var(--aperture),#000 calc(var(--aperture) + 1%));overflow:hidden}
+.bloomPetal {position:absolute;bottom:50%;left:calc(50% - 11vmin);width:22vmin;height:48vmin;transform-origin:50% 100%;
+  background:linear-gradient(170deg,var(--paper),var(--edge) 62%,var(--ink));border:1px solid var(--edge);border-radius:95% 10% 90% 10%;box-shadow:inset 0 0 24px #fff6}
+#paperGate:not([hidden]):not(.split) .upHint {animation:liftHint 2.1s ease-in-out infinite}
+@keyframes liftHint {50% {translate:0 -5px}}
+.eventPage:not(.openingCard) #paperGate:not([hidden]) .gatePrint {animation:floatPrint 4.8s ease-in-out infinite alternate}
+[data-photo-fx=still]:not(.openingCard) #paperGate:not([hidden]) .gatePrint {animation:none}
+@keyframes floatPrint {0%{translate:0 1.8%;rotate:-1deg}100%{translate:0 -2%;rotate:1deg}}
+#paperGate:not([hidden]) .gateText>* {animation:coverType .85s both}
+#paperGate:not([hidden]) .gateText strong {animation-delay:.1s}
+#paperGate:not([hidden]) .gateText time {animation-delay:.21s}
+#paperGate:not([hidden]) .gateText .breakSeal {animation-delay:.32s}
+@keyframes coverType {from{opacity:0;translate:0 18px}}
+#paperGate .gatePanel .gateText>* {animation:none!important}
+#photoViewer[open] #fullPhoto {animation:unveilPhoto .6s both}
+@keyframes unveilPhoto {from{scale:.76;opacity:0}}
+@media (min-width:761px) {
+ .eventPage .paperCard:hover .breakSeal {translate:0 -3px}
+}
+
+.eventPage .eventHero {position:relative;isolation:isolate;overflow:clip}
+.paperTrim {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.paperTrim svg {
+  position:absolute;width:clamp(24px,3.8vw,65px);left:calc(4% + 1% * var(--i));
+  bottom:-12%;color:var(--accent);fill:currentColor;opacity:0;
+  animation:paperDrift 12s linear calc(-2s * var(--i)) infinite;
+}
+.paperTrim svg:nth-child(even) {left:auto;right:calc(2% + 1.5% * var(--i));color:var(--ink)}
+.paperTrim svg:nth-child(3n) {width:clamp(20px,2.5vw,44px);color:var(--edge)}
+.party-gala .paperTrim svg,.evening .paperTrim svg {color:var(--edge)}
+.party-graduate .paperTrim svg,.party-opening .paperTrim svg {animation-duration:8s}
+.party-graduate .paperTrim svg:nth-child(even) {scale:-1 1}
+@keyframes paperDrift {
+  0%{opacity:0;transform:translate(0,0) rotate(-16deg)}
+  12%,80%{opacity:.79}
+  36%{transform:translate(40%,-46svh) rotate(18deg)}
+  65%{transform:translate(-25%,-75svh) rotate(-20deg)}
+  100%{opacity:0;transform:translate(0,-120svh) rotate(9deg)}
+}
+#paperGate.split .paperTrim,.openingCard .paperTrim {visibility:hidden}
+@media(max-width:760px){
+ .paperTrim svg:nth-child(n){left:1%;right:auto;width:24px}
+ .paperTrim svg:nth-child(even){left:auto;right:1%}
+}
+@media(max-width:480px){
+ .paperTrim {z-index:1}
+ .paperTrim svg:nth-child(n){width:19px}
+}
+.eventHero .eventFrame,.eventHero .heroPortrait {position:relative}
+
+#countdown span {border-block:1px solid var(--edge);padding:7px 0 10px}
+@media(max-width:340px) {
+ .eventPage #playOpening {font-size:11px}
+}
+
+/* Keep the entrance transforms inside the invitation viewport. */
+#eventBody {overflow-x:clip}
+@supports (animation-timeline:view()) {
+  .eventPage:not([data-photo-fx="still"]) .eventPhotos img {
+    animation:albumPan linear both;
+    animation-timeline:view();
+  }
+  @keyframes albumPan {from{translate:0 -6%;scale:1.15}to{translate:0 6%;scale:1.15}}
+}

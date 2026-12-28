@@ -1,0 +1,237 @@
+// Shared interactive details for wedding and celebration invitations.
+window.Atelier=(()=>{
+  const $=s=>document.querySelector(s);
+  const moving=()=>window.weddingMotion?.enabled;
+  function add(parent,tag,cls,text){
+    const el=document.createElement(tag);
+    el.className=cls;
+    if(text)el.textContent=text;
+    parent.append(el);
+    return el;
+  }
+  function pictureInput(form,en){
+    const wrap=document.createElement("div");
+    wrap.className="wishPicture";
+    form.querySelector('button[type="submit"],button:not([type])').before(wrap);
+    const label=add(wrap,"label","",en?"Add a private photo for the host":"Ảnh kèm lời chúc · chỉ chủ thiệp xem");
+    const input=add(label,"input","");
+    input.type="file";input.accept="image/jpeg,image/png,image/webp";
+    const shot=add(wrap,"img","");shot.alt="";shot.hidden=true;
+    const remove=add(wrap,"button","",en?"Remove photo":"Bỏ ảnh");
+    remove.type="button";remove.hidden=true;
+    const message=add(wrap,"span","pictureNote");message.setAttribute("role","status");
+    let version=0;
+    function reset(){
+      version++;form.wishPicture=null;form.processing=false;
+      message.textContent=input.value="";shot.removeAttribute("src");
+      remove.hidden=shot.hidden=true;
+    }
+    form.addEventListener("reset",reset);remove.onclick=reset;
+    input.onchange=async()=>{
+      const file=input.files[0];
+      if(!file){reset();return}
+      const id=++version;
+      remove.hidden=false;shot.hidden=true;
+      form.processing=true;form.wishPicture=null;
+      message.textContent=en?"Preparing photo…":"Đang nén ảnh…";
+      try{
+        if(file.size>16*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error();
+        const img=await createImageBitmap(file);
+        const canvas=document.createElement("canvas");
+        const factor=Math.min(1,880/Math.max(img.width,img.height));
+        canvas.width=Math.max(1,Math.round(img.width*factor));
+        canvas.height=Math.max(1,Math.round(img.height*factor));
+        const ctx=canvas.getContext("2d");
+        ctx.fillStyle="#fff4e5";ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        img.close();
+        if(id!==version)return;
+        let data;
+        for(const quality of [.83,.68,.5,.35]){
+          data=canvas.toDataURL("image/jpeg",quality);
+          if(data.length<380000)break;
+        }
+        if(data.length>=380000)throw Error();
+        form.wishPicture=data.split(",")[1];
+        shot.src=data;shot.hidden=false;message.textContent="";
+      }catch{
+        if(id!==version)return;
+        message.textContent=en?"Choose a JPG, PNG or WebP up to 16 MB.":"Chọn lại ảnh JPG, PNG hoặc WebP tối đa 16 MB.";
+      }finally{if(id===version)form.processing=false}
+    };
+  }
+  function ready(form,wish){
+    const en=document.documentElement.lang==="en";
+    if(form.processing||form.querySelector('.wishPicture input')?.files.length&&!form.wishPicture)return false;
+    if(form.wishPicture&&!wish){
+      form.querySelector(".pictureNote").textContent=en?"Include a message with your photo.":"Nhập lời chúc để gửi cùng ảnh.";
+      form.querySelector("textarea").focus();return false;
+    }
+    return true;
+  }
+  function burst(x,y,hearts=false){
+    if(!moving())return;
+    const fx=add(document.body,"div","touchBloom");
+    fx.setAttribute("aria-hidden","true");
+    fx.style.left=x+"px";fx.style.top=y+"px";
+    for(let i=0;i<12;i++){
+      const item=add(fx,"i",hearts?"heartFlight":"petalFlight",hearts?"♥":"");
+      const a=i*30,d=26+Math.random()*30;
+      const from=hearts?"scale(.2)":"rotate("+a+"deg) scale(.01)";
+      const to=hearts?"translate("+((Math.random()-.5)*180)+"px,"+(-70-Math.random()*210)+"px) rotate("+(a/4-45)+"deg)":
+        "rotate("+a+"deg) translateY(-"+d+"px)";
+      item.animate([{transform:from,opacity:0},{opacity:1,offset:.25},{transform:to,opacity:0}],{duration:hearts?1650:1050,delay:i*26,fill:"both",easing:"ease-out"});
+    }
+    setTimeout(()=>fx.remove(),2100);
+  }
+  function depth(shop,gate,hero,en){
+    if(shop.effect==="off")return;
+    const p=Folio.plan(shop.id);
+    const scene=p.printedScene??shop.id%10;
+    const mode=["gold","water","sun","sun","petal","water","water","cloud","cloud","gold"][scene];
+    const layers=[];
+    for(const host of [gate.querySelector(".folio"),hero]){
+      const layer=add(host,"div","sceneDepth "+mode);
+      layers.push(layer);
+      layer.setAttribute("aria-hidden","true");
+      for(let i=0;i<8;i++){
+        const light=add(layer,"i","");
+        light.style.setProperty("--i",i);
+        light.style.left=(i*41+13)%97+"%";
+        light.style.top=(i*29+6)%98+"%";
+      }
+      for(const type of ["mist","rays","waves"])add(layer,"span",type);
+    }
+    let last=0,prev=null;
+    const lean=(x,y)=>{
+      if(!moving()||!Number.isFinite(x+y))return;
+      for(const layer of layers){
+        layer.style.setProperty("--dx",Math.max(-25,Math.min(25,x))+"px");
+        layer.style.setProperty("--dy",Math.max(-22,Math.min(22,y))+"px");
+      }
+    };
+    const tilt=e=>{
+      if(e.gamma==null||e.beta==null)return;
+      if(prev===null)prev=e.beta;
+      lean(e.gamma,e.beta-prev);
+    };
+    if(window.DeviceOrientationEvent&&matchMedia("(pointer:coarse)").matches&&isSecureContext){
+      const button=add(gate,"button","tiltScene",en?"Tilt effect":"Nghiêng 3D");
+      button.type="button";
+      button.onclick=async()=>{
+        try{
+          if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=="granted")throw Error();
+          window.addEventListener("deviceorientation",tilt);
+          button.remove();
+        }catch{button.textContent=en?"Swipe instead":"Vuốt để tạo hiệu ứng"}
+      };
+    }
+    document.addEventListener("pointermove",e=>{
+      if(performance.now()-last<45)return;
+      last=performance.now();
+      lean((e.clientX/innerWidth-.5)*48,(e.clientY/innerHeight-.5)*36);
+    },{passive:true});
+    document.addEventListener("touchmove",e=>{
+      const touch=e.touches[0];if(!touch)return;
+      lean((touch.clientX/innerWidth-.5)*64,(touch.clientY/innerHeight-.5)*50);
+    },{passive:true});
+    let touched=-500;
+    document.addEventListener("pointerdown",e=>{
+      if(e.timeStamp-touched<320||!e.target.closest(".folio,.eventHero,#hero")||e.target.closest("button:not(#seal),a"))return;
+      touched=e.timeStamp;
+      burst(e.clientX,e.clientY);
+    });
+  }
+  function ceremony(shop,cfg){
+    if(!moving())return;
+    const mode=shop.opening;
+    const host=$("#envelopeScreen");
+    if(!["doors","curtain","book","envelope","bloom"].includes(mode))return;
+    host.querySelector(".ceremony")?.remove();
+    const layer=add(host,"div","ceremony show-"+mode);
+    layer.setAttribute("aria-hidden","true");
+    const p=Folio.plan(shop.id);
+    const art=()=>Folio.painting({print:p.printedScene!=null?p.print:({doors:22,book:35,curtain:32,envelope:30,bloom:24})[mode]});
+    if(mode==="doors"||mode==="curtain"||mode==="book"){
+      const stage=add(layer,"div","sceneStage");
+      stage.innerHTML=art();
+      for(const side of ["left","right"]){
+        const leaf=add(stage,"div","wing "+side);
+        if(mode==="book"){
+          if(side==="left")leaf.innerHTML=art();
+          else add(leaf,"strong","",cfg.hero.coupleNames);
+        }else if(mode==="doors"){
+          add(leaf,"span","doorRose","❖");
+          add(leaf,"i","doorPull");
+        }
+      }
+    }else if(mode==="bloom"){
+      const center=add(layer,"div","bloomCenter");
+      for(let i=0;i<14;i++)add(center,"i","").style.setProperty("--n",i);
+      burst(innerWidth/2,innerHeight/2);
+    }else{
+      const env=add(layer,"div","letter3D");
+      add(env,"div","flap");
+      const card=add(env,"div","insert");
+      add(card,"strong","",cfg.hero.coupleNames);
+      add(card,"span","",cfg.envelope.dateText);
+      add(env,"div","pocket");
+      const seal=add(env,"i","sealGold","HN");
+      for(let i=0;i<30;i++)add(seal,"b","").style.setProperty("--n",i);
+    }
+    setTimeout(()=>layer.remove(),1900);
+  }
+  function setup(shop,form){
+    if(!form)return;
+    if(shop.teaser){
+      if(form.id==="rsvpForm")$("#openEnvelopeBtn").addEventListener("click",()=>ceremony(shop,window.DEFAULT_WEDDING_CONFIG));
+      return;
+    }
+    const wedding=form.id==="rsvpForm";
+    const gate=$(wedding?"#guestGateScreen":"#paperGate");
+    const hero=$(wedding?"#hero":".eventHero");
+    const en=shop.language==="en";
+    pictureInput(form,en);
+    if(shop.guest){
+      const text=(en?"For ":"Kính mời ")+shop.guest;
+      const greeting=add(gate.querySelector(wedding?".atelierFront":"#seal"),"span","honouredGuest",text);
+      greeting.parentNode.prepend(greeting);
+      const note=add($(wedding?"#hero .hero-content":".eventLetter"),"div","privateGreeting");
+      add(note,"strong","",text);
+      if(shop.note)add(note,"span","",shop.note);
+      note.parentNode.prepend(note);
+      if(!wedding){
+        form.elements.name.value=shop.guest;
+        form.elements.name.defaultValue=shop.guest;
+      }
+    }
+    const heart=add($(wedding?"#hero .hero-content":".eventFrame"),"button","sendHeart","♡");
+    heart.type="button";heart.title=heart.ariaLabel=en?"Floating hearts":"Thả tim";
+    heart.onclick=e=>{
+      const r=heart.getBoundingClientRect();
+      burst(r.x+r.width/2,r.y,true);
+      heart.textContent="♥";
+      setTimeout(()=>heart.textContent="♡",1100);
+    };
+    depth(shop,gate,hero,en);
+    if(wedding){
+      const cfg=window.DEFAULT_WEDDING_CONFIG;
+      $("#openEnvelopeBtn").addEventListener("click",()=>ceremony(shop,cfg));
+      const p=Folio.plan(shop.id);
+      if(p.collection){
+        const frame=add(hero,"div","landscapeArt");
+        frame.innerHTML=Folio.painting(p);
+        function refresh(){
+          frame.hidden=!!shop.customPhoto||!p.painted;
+          hero.classList.toggle("paintedHero",!frame.hidden);
+        }
+        refresh();document.addEventListener("coverchange",refresh);
+      }
+    }
+  }
+  document.addEventListener("DOMContentLoaded",()=>{
+    const shop=window.DEFAULT_WEDDING_CONFIG?.shop;
+    if(shop)setup(shop,$("#rsvpForm"));
+  });
+  return {ready,setup};
+})();

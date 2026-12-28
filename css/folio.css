@@ -1,0 +1,385 @@
+/* A card uses the same composition in the store, in the editor and in the guest view. */
+@font-face{font-family:PaperRoman;src:url(../fonts/cormorant.ttf);font-display:swap}
+@font-face{font-family:PaperScript;src:url(../fonts/great-vibes.ttf);font-display:swap}
+.art.folioTile,#grid .tile .art.folioTile{position:relative;display:block;overflow:hidden;padding:0;aspect-ratio:1 / 1.04;height:auto;isolation:isolate}
+.art.folioTile:before,.art.folioTile:after{display:none}
+.folio{display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:size;box-sizing:border-box;text-align:center;text-transform:none;line-height:1.15;letter-spacing:normal;color:var(--pen);background:var(--vellum);--sheet:color-mix(in srgb,var(--vellum),#ffedc5 19%);--rule:color-mix(in srgb,var(--plate) 83%,var(--pen))}
+.folio *{box-sizing:border-box}
+.folio:before,.folio:after{position:absolute;inset:0;content:"";z-index:-1;pointer-events:none}
+.folio:before{background:linear-gradient(127deg,#fffcdf54,transparent 56%,#a3542114),repeating-linear-gradient(27deg,#65330d06 0 1px,transparent 1px 4px)}
+.folio:after{opacity:.27;mask-image:linear-gradient(135deg,black,transparent 46%,transparent 64%,black)}
+.folio[data-trim=arches]:after{background:repeating-radial-gradient(ellipse at top,var(--plate) 0 1px,transparent 1px 13px)}
+.folio[data-trim=emboss]:after{background:repeating-linear-gradient(90deg,var(--plate) 0 1px,transparent 1px 10px)}
+.folio[data-trim=facets]:after{background:repeating-linear-gradient(45deg,var(--plate) 0 1px,transparent 1px 17px),repeating-linear-gradient(-45deg,var(--plate) 0 1px,transparent 1px 17px)}
+.folio[data-trim=dawn]:after{background:repeating-conic-gradient(from 5deg at 90% 0%,var(--plate) 0 .45deg,transparent .45deg 7deg)}
+.folio[data-trim=lace]:after{background:radial-gradient(var(--pen) .7px,transparent 1px) 0 0/10px 10px}
+.folio[data-trim=ripple]:after{background:repeating-radial-gradient(circle at bottom left,var(--plate) 0 1px,transparent 1px 9px)}
+.folio[data-trim=weave]:after{background:repeating-linear-gradient(130deg,var(--plate) 0 1px,transparent 1px 5px)}
+.folio[data-trim=pearl]:after{background:radial-gradient(#fffde1 2px,transparent 3px) 0 0/16px 16px}
+.folio[data-trim=wave]:after{background:radial-gradient(circle at 50% 100%,transparent 58%,var(--plate) 59% 64%,transparent 65%) 0 0/24px 12px}
+.folio[data-trim=lattice]:after{background:repeating-linear-gradient(0deg,var(--plate) 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,var(--plate) 0 1px,transparent 1px 18px)}
+.inkBorder{position:absolute;inset:3.8cqmin;border:1px solid var(--rule);outline:1px solid color-mix(in srgb,var(--rule),transparent 45%);outline-offset:3px;pointer-events:none;z-index:2}
+.folio .miniPicture,.folio .crestScene{position:absolute;display:block;overflow:hidden;background:var(--silk);isolation:isolate}
+.folio .miniPicture{inset:7% 20% 42%;outline:1px solid var(--rule);outline-offset:1.2cqmin;box-shadow:0 1.1cqmin 3cqmin #69391817}
+.folio .miniPicture img,.folio .eventPainting{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%;border:0;border-radius:0;margin:0;transition:filter .45s}
+.folio [hidden]{display:none!important}
+.folio .eventPainting,.eventPage .eventPainting{background:url(../images/celebrations.png) var(--paintX) var(--paintY)/300% 200% no-repeat}
+.folio .eventPainting.silkPrint,.eventPage .eventPainting.silkPrint{background-image:url(../images/silk-stories.png);background-size:400% 400%}
+.folio .eventPainting,.eventPage .silkPrint{transform:scale(1.045)}
+.folio .crestScene{right:8%;top:7%;width:16cqmin;aspect-ratio:1;z-index:1;border-radius:50%;border:1.2cqmin solid var(--vellum);outline:1px solid var(--plate);box-shadow:0 .6cqmin 2cqmin #53231229}
+.folio .imprint{position:absolute;inset:61% 8% 6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqmin;z-index:1}
+.folio .imprint>*{flex:none;max-width:100%;margin:0;text-align:inherit;color:inherit}
+.folio .imprint .insignia{width:7cqmin;height:7cqmin;color:var(--rule);display:none}
+.folio .imprint :is(.folioLabel,time){font:600 2.75cqmin/1.23 Arial,sans-serif;letter-spacing:.175em;text-transform:uppercase;text-wrap:balance}
+.folio .imprint time{font:600 4cqmin/1.05 PaperRoman,Georgia,serif;letter-spacing:.14em}
+.folio .imprint .folioName{display:block;font:600 var(--size,7.8cqmin)/1.04 PaperRoman,Georgia,serif;text-wrap:balance;overflow-wrap:anywhere;text-transform:none;letter-spacing:-.025em}
+.folio[data-face=quill] .imprint .folioName{font:400 calc(var(--size,7.8cqmin)*1.1)/1.23 PaperScript,cursive;letter-spacing:normal}
+.folio[data-face=italic] .imprint .folioName{font-style:italic}
+.folio[data-face=modern] .imprint .folioName{font:500 calc(var(--size,7.8cqmin)*.84)/1.15 Georgia,serif;letter-spacing:-.045em}
+.folio .folioLine{width:13cqmin;height:1px;background:var(--rule)}
+.folioCorner{position:absolute;inset:auto 8% 9% auto;display:none;z-index:1;color:var(--rule)}
+.folioCorner svg{width:8cqmin}
+.folio[data-flip="1"] .crestScene{left:8%;right:auto}
+.folio[data-flip="1"] .inkBorder{border-width:2px;outline-offset:5px}
+.folio[data-cutout=arch] .miniPicture{border-radius:50% 50% 1px 1px}
+.folio[data-cutout=arch] .inkBorder{border-radius:46% 46% 2px 2px}
+.folio[data-cutout=arch] .crestScene{top:39%;right:12%}
+/* Botanical seal with typography at the centre. */
+.folio[data-cutout=minimal] .miniPicture{inset:10% auto auto 50%;translate:-50%;width:35cqmin;aspect-ratio:1;border-radius:50%}
+.folio[data-cutout=minimal] .imprint{inset:46% 7% 8%;gap:3cqmin;--size:9cqmin}
+.folio[data-cutout=minimal] .imprint .insignia{display:block}
+.folio[data-cutout=minimal] .crestScene{display:none}
+.folio[data-cutout=minimal] .inkBorder{border-inline:0;outline:0;inset:6% 12%}
+.folio[data-cutout=medallion]{background:radial-gradient(ellipse at 50% 38%,var(--vellum) 30%,var(--silk) 90%)}
+.folio[data-cutout=medallion] .miniPicture{inset:8% auto auto 50%;translate:-50%;width:51cqmin;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3cqmin var(--vellum),0 0 0 3.35cqmin var(--plate)}
+.folio[data-cutout=medallion] .inkBorder{border-radius:46% 46% 8% 8%}
+.folio[data-cutout=medallion] .imprint{inset:63% 8% 7%}
+.folio[data-cutout=medallion] .crestScene{top:41%}
+.folio[data-cutout=champagne]{background:linear-gradient(135deg,var(--silk),var(--vellum) 45%,#f5d8a0)}
+.folio[data-cutout=champagne] .miniPicture{inset:39% 13% 9%;border-radius:0 0 45% 45%}
+.folio[data-cutout=champagne] .imprint{inset:6% 7% 63%}
+.folio[data-cutout=champagne] .crestScene{top:auto;bottom:8%;border-radius:8%}
+.folio[data-cutout=champagne] .inkBorder{border-radius:2px 2px 43% 43%}
+/* Full-bleed photography, framed inscription. */
+.folio[data-cutout=poster] .miniPicture,.folio[data-cutout=cinema] .miniPicture,.folio[data-cutout=garden] .miniPicture{inset:0;outline:0}
+.folio[data-cutout=poster] .imprint{inset:58% 10% 8%;background:color-mix(in srgb,var(--vellum) 93%,transparent);outline:1px solid var(--rule);outline-offset:-5px;padding:2cqmin 4cqmin;--size:7cqmin}
+.folio[data-cutout=poster] .crestScene{border-radius:0;rotate:6deg}
+.folio[data-cutout=split] .miniPicture{inset:0 53% 0 0;outline-offset:0}
+.folio[data-cutout=split] .imprint{inset:10% 6% 10% 51%;gap:3.5cqmin;--size:8cqmin}
+.folio[data-cutout=split] .imprint .insignia,.folio[data-cutout=duotone] .imprint .insignia{display:block;width:10cqmin;height:10cqmin}
+.folio[data-cutout=split] .crestScene{top:auto;bottom:11%;left:32%}
+.folio[data-cutout=split][data-flip="1"] .miniPicture{inset:0 0 0 53%}
+.folio[data-cutout=split][data-flip="1"] .imprint{inset:10% 51% 10% 6%}
+.folio[data-cutout=split][data-flip="1"] .crestScene{left:54%}
+.folio[data-cutout=magazine] .inkBorder{inset:6%;border-inline:none;outline:0}
+.folio[data-cutout=magazine] .miniPicture{inset:11% 19% 34% 6%;outline:0}
+.folio[data-cutout=magazine] .imprint{inset:68% 6% 7%;align-items:flex-start;text-align:left;gap:1cqmin;--size:7cqmin}
+.folio[data-cutout=magazine] .imprint .folioLabel{position:absolute;right:0;bottom:123%;writing-mode:vertical-rl;max-width:none;white-space:nowrap}
+.folio[data-cutout=magazine] .crestScene{top:52%;right:14%;left:auto;border-radius:3%}
+.folio[data-cutout=magazine] .folioLine{display:none}
+.folio[data-cutout=heirloom],.folio[data-cutout=silk]{background:var(--pen);color:var(--vellum);--rule:#efc988}
+.folio[data-cutout=heirloom] .miniPicture{inset:10% 26% 55%;border-radius:48% 48% 2% 2%}
+.folio[data-cutout=heirloom] .imprint{inset:49% 8% 7%;gap:2.3cqmin}
+.folio[data-cutout=heirloom] .imprint .insignia{display:block}
+.folio[data-cutout=heirloom] .inkBorder{border:3px double var(--rule);border-radius:6cqmin}
+.folio[data-cutout=heirloom] .crestScene{top:30%;right:16%}
+.folio[data-cutout=polaroid] .miniPicture{inset:10% 25% 41% 15%;rotate:-8deg;border:2.1cqmin solid #fff1d6;border-bottom-width:6cqmin;outline:0;box-shadow:0 2cqmin 6cqmin #5d2b2430}
+.folio[data-cutout=polaroid] .crestScene{rotate:10deg;inset:26% 9% auto auto;width:31cqmin;border-radius:0;border-color:#fff1d6;border-bottom-width:4cqmin}
+.folio[data-cutout=polaroid] .inkBorder{border:0;outline:none;background:var(--silk);rotate:6deg;inset:11% 18% 43% 22%;z-index:-1}
+.folio[data-cutout=polaroid] .imprint{inset:64% 6% 4%}
+.folio[data-cutout=duotone]{background:linear-gradient(42deg,var(--silk) 51%,var(--vellum) 51%)}
+.folio[data-cutout=duotone] .miniPicture{inset:6% 7% 43% 25%;border-radius:50% 0 50% 0}
+.folio[data-cutout=duotone] .imprint{inset:59% 6% 5%;align-items:flex-start;text-align:left;background:var(--vellum);padding:2cqmin 4cqmin;border-radius:0 5cqmin 0 0;--size:7cqmin}
+.folio[data-cutout=duotone] .imprint .insignia{position:absolute;bottom:127%;left:3%}
+.folio[data-cutout=duotone] .crestScene{top:9%;left:8%}
+.folio[data-cutout=duotone] .inkBorder{outline:0}
+
+.folio[data-cutout=press]{background:linear-gradient(125deg,var(--vellum),#f7daac)}
+.folio[data-cutout=press] .miniPicture{inset:34% 7% 15%;outline:0}
+.folio[data-cutout=press] .inkBorder{inset:5% 7%;border:0;border-block:3px double var(--pen);outline:0}
+.folio[data-cutout=press] .imprint{inset:7% 6% 67%;gap:1.6cqmin;--size:7.8cqmin}
+.folio[data-cutout=press] .imprint .folioName{font-weight:700}
+.folio[data-cutout=press] .folioLine{display:none}
+.folio[data-cutout=press]>time{position:absolute;inset:auto 4% 7.5%;font:600 3.6cqmin/1.05 PaperRoman,Georgia,serif;letter-spacing:.14em}
+.folio[data-cutout=press] .crestScene{top:62%;rotate:8deg;left:auto;right:11%}
+.folio[data-cutout=orbit]{background:radial-gradient(ellipse at 55% 30%,var(--silk),var(--pen));color:#ffefc8;text-shadow:0 1px 3px #40153773;--rule:#f9d696}
+.folio[data-cutout=orbit]:after{inset:0;opacity:.7;background:radial-gradient(#fff7b7 1px,transparent 1.25px) 8px 10px/13cqmin 15cqmin,radial-gradient(#ffdd8b .65px,transparent 1px) 0 0/7cqmin 7cqmin;mask-image:none}
+.folio[data-cutout=orbit] .inkBorder{border-radius:50%;inset:4% 12% 34%;border:1px solid #ffe2a5;rotate:-22deg}
+.folio[data-cutout=orbit] .miniPicture{inset:10% auto auto 50%;translate:-50%;width:48cqmin;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2cqmin #ffda9347}
+.folio[data-cutout=orbit] .imprint{inset:64% 7% 4%}
+.folio[data-cutout=orbit] .crestScene{top:37%;right:10%}
+.folio[data-cutout=instant]{background:repeating-linear-gradient(-45deg,var(--silk) 0 2px,transparent 2px 17px),var(--vellum)}
+.folio[data-cutout=instant] .inkBorder{inset:9% 14%;rotate:-5deg;outline:0;background:#fff0d9;z-index:0;box-shadow:0 1cqmin 4cqmin #482b2229}
+.folio[data-cutout=instant] .miniPicture{inset:13% 18% 40%;rotate:-5deg;outline:0}
+.folio[data-cutout=instant] .imprint{inset:60% 16% 11%;rotate:-5deg;--size:6.6cqmin;gap:1.4cqmin}
+.folio[data-cutout=instant] .crestScene{top:43%;left:auto;right:10%}
+.folio[data-cutout=instant] .folioLine{display:none}
+.folio[data-cutout=silk]{background:linear-gradient(115deg,#851938,var(--pen),#ac3340);color:#ffe1aa}
+.folio[data-cutout=silk] .miniPicture{inset:8% 29% 53%;border-radius:50% 50% 0 0}
+.folio[data-cutout=silk] .imprint{inset:49% 7% 6%}
+.folio[data-cutout=silk] .imprint .insignia{display:block}
+.folio[data-cutout=silk] .inkBorder{border:3px double var(--rule)}
+.folio[data-cutout=silk] .crestScene{top:31%;right:18%;left:auto}
+.folio[data-cutout=silk] .folioCorner{display:block;left:9%;right:auto;bottom:75%}
+.folio[data-cutout=garden] .imprint{inset:41% 12% 7%;padding:5cqmin 4cqmin 3cqmin;border-radius:50% 50% 1px 1px;background:var(--vellum);outline:1px solid var(--rule);outline-offset:-1.65cqmin;--size:7cqmin}
+.folio[data-cutout=garden] .imprint .insignia{display:block}
+.folio[data-cutout=garden] .miniPicture img{object-position:50% 0}
+.folio[data-cutout=garden] .crestScene{top:6%}
+.folio[data-cutout=cinema]{color:#ffeecd;--rule:#ffc778}
+.folio[data-cutout=cinema] .miniPicture:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 18%,#84284455 48%,#652341e6 100%)}
+.folio[data-cutout=cinema] .imprint{inset:50% 8% 8%;gap:2.4cqmin}
+.folio[data-cutout=cinema] .inkBorder{border:none;border-block:1.4cqmin dashed #ffe7b0cc;inset:2.5% 4%;outline:0}
+.folio[data-cutout=cinema] .crestScene{inset:9% auto auto 9%;border-radius:2px}
+.folio[data-scale=medium] .imprint{--size:5.7cqmin}
+.folio[data-scale=long] .imprint{--size:4.5cqmin;gap:1.1cqmin}
+.folio[data-scale=medium] .imprint .insignia,.folio[data-scale=long] .imprint :is(.insignia,.folioLine){display:none}
+.folio[data-scale=long] .imprint .folioName{font:600 4.35cqmin/1 PaperRoman,serif}
+.folio .imprint .folioLabel{white-space:normal}
+/* Animate the frame independently from the customer's chosen photo movement. */
+.folioLive .miniPicture{animation:var(--reveal,folioPrint) 1.2s cubic-bezier(.2,.72,.24,1) both}
+.folioLive[data-cutout=arch]{--reveal:folioArch}
+.folioLive[data-cutout=minimal]{--reveal:folioFade}
+.folioLive[data-cutout=medallion]{--reveal:folioIris}
+.folioLive[data-cutout=champagne]{--reveal:folioBubble}
+.folioLive[data-cutout=poster]{--reveal:folioPoster}
+.folioLive[data-cutout=split]{--reveal:folioSlide}
+.folioLive[data-cutout=magazine]{--reveal:folioPage}
+.folioLive[data-cutout=heirloom]{--reveal:folioLocket}
+.folioLive[data-cutout=polaroid]{--reveal:folioDrop}
+.folioLive[data-cutout=duotone]{--reveal:folioDiagonal}
+.folioLive[data-cutout=press]{--reveal:folioPrint}
+.folioLive[data-cutout=orbit]{--reveal:folioOrbit}
+.folioLive[data-cutout=instant]{--reveal:folioDevelop}
+.folioLive[data-cutout=silk]{--reveal:folioDrape}
+.folioLive[data-cutout=garden]{--reveal:folioBloom}
+.folioLive[data-cutout=cinema]{--reveal:folioScreen}
+@keyframes folioArch{from{clip-path:ellipse(8% 0% at 50% 100%)}to{clip-path:ellipse(90% 130% at 50% 100%)}}
+@keyframes folioFade{from{opacity:0;transform:scale(.93)}}
+@keyframes folioIris{from{clip-path:circle(0%)}to{clip-path:circle(73%)}}
+@keyframes folioBubble{0%{opacity:0;transform:translateY(24%) scale(.65)}66%{transform:translateY(-2%) scale(1.02)}}
+@keyframes folioPoster{from{opacity:.2;transform:scale(1.18) translateY(-6%)}}
+@keyframes folioSlide{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes folioPage{from{opacity:0;transform:perspective(850px) rotateY(-60deg) translateX(-22%)}}
+@keyframes folioLocket{from{clip-path:inset(40% 50% round 50%)}to{clip-path:inset(0 round 0%)}}
+@keyframes folioDrop{0%{opacity:0;transform:translate(-24%,-50%) rotate(-16deg)}70%{transform:translate(0,2%) rotate(3deg)}}
+@keyframes folioDiagonal{from{clip-path:polygon(0 0,0 0,0 0,0 0)}to{clip-path:polygon(0 0,200% 0,100% 100%,0 200%)}}
+@keyframes folioOrbit{from{opacity:0;transform:rotate(-82deg) translateX(34%) rotate(82deg) scale(.4)}}
+@keyframes folioDevelop{0%{opacity:.05;filter:brightness(1.65) sepia(.6)}46%{opacity:.65;filter:brightness(1.26) sepia(.4)}100%{opacity:1;filter:none}}
+@keyframes folioDrape{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes folioBloom{from{opacity:.4;clip-path:inset(48% round 50% 2%);transform:rotate(12deg) scale(1.25)}to{clip-path:inset(0 round 0%)}}
+@keyframes folioScreen{from{clip-path:inset(50% 0);transform:scale(1.08)}to{clip-path:inset(0)}}
+.folioLive[data-cutout=orbit] .inkBorder{animation:folioRevolve 24s linear infinite}
+@keyframes folioRevolve{to{transform:rotate(360deg)}}
+.folioLive:is([data-cutout=press],[data-cutout=magazine]) .folioLine{animation:folioRule .75s .3s both}
+@keyframes folioRule{from{transform:scaleX(0)}}
+.folioLive:is([data-cutout=instant],[data-cutout=cinema]) .miniPicture{animation-duration:1.65s}
+.folioLive .imprint>*{animation:folioRise .82s .12s both}
+.folioLive .imprint .folioName{animation-delay:.24s}
+.folioLive .imprint time{animation-delay:.38s}
+.folioLive .crestScene{animation:folioFloat 4.2s ease-in-out infinite alternate}
+@keyframes folioRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes folioPrint{from{opacity:0;clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes folioFloat{from{transform:translateY(-5%) rotate(-5deg)}to{transform:translateY(6%) rotate(7deg)}}
+.motion-off .folio *,.split .folio *{animation:none!important}
+:is([data-photo-fx=zoom]) .folioLive .miniPicture>*{animation:printZoom 6s ease-in-out infinite alternate}
+[data-photo-fx=drift] .folioLive .miniPicture>*{animation:printDrift 7s ease-in-out infinite alternate}
+[data-photo-fx=shine] .folioLive .miniPicture:before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 42%,#fff8d47d,transparent 58%) 100% 0/300% 100%;animation:coverLight 4.5s infinite;z-index:1}
+[data-photo-fx=sway] .folioLive .miniPicture>*{animation:coverSway 5s infinite alternate ease-in-out}
+html[data-design][data-tone] .folioLive img{filter:var(--album-tone,none)}
+.eventPage .folioLive img{filter:var(--fx)}
+/* Both front doors use a single printed composition. */
+html[data-design] #guestGateScreen:not(.withForm){
+  display:grid;place-items:safe center;height:100dvh;overflow:auto;grid-template-columns:100%;grid-template-rows:auto;padding:28px 18px 64px;
+  background:radial-gradient(ellipse at 15% 18%,var(--vellum),transparent 68%),var(--silk)
+}
+html[data-design] #guestGateScreen.is-hidden{display:none!important}
+html[data-design] #guestGateScreen:not(.withForm)>:is(.cover-photo,.cover-paper),#guestGateScreen.withForm>.atelierFront{display:none!important}
+.atelierFront,html .eventPage #paperGate .paperCard{
+  display:grid;position:relative;isolation:isolate;grid-template-columns:100%;gap:0;align-items:stretch;
+  width:min(100%,465px,72svh);min-width:min(100%,305px);padding:0;overflow:hidden;
+  background:var(--vellum);color:var(--pen);border:none;border-radius:3px;
+  box-shadow:0 3px 4px #6e472529,0 23px 55px -14px #56261657,0 0 0 1px #795f382e;
+}
+.atelierSheet{display:block;position:relative;aspect-ratio:1 / 1.08;width:100%;min-width:0;overflow:hidden}
+.atelierButtons,.eventPage .paperCard .atelierButtons{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px 16px;padding:14px 8px 17px;background:var(--vellum);border-top:1px solid var(--plate);color:var(--pen);position:relative}
+.atelierButtons button,.atelierButtons .breakSeal{color:inherit;cursor:pointer;font:600 13px/1.25 Arial,sans-serif;border:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;white-space:nowrap}
+.atelierButtons button.openEdition,.eventPage .atelierButtons .breakSeal{padding:13px 22px;border-radius:50px;background:var(--pen);color:#ffefd3;box-shadow:0 5px 10px #5631191f}
+.atelierButtons .enterGuest{font-size:12px;font-weight:500}
+.atelierButtons .sealBadge{inset:auto;position:relative;width:32px;height:32px;min-height:0;font:600 13px PaperRoman,serif;rotate:0;border-width:2px}
+.eventPage .atelierButtons .upHint{font:500 11px Arial;letter-spacing:0;color:var(--pen);margin:0;flex-basis:100%}
+.eventPage #paperGate .gatePanel .paperCard{position:absolute}
+.eventPage #paperGate:not(.split){padding:24px 7% 67px;background:radial-gradient(ellipse at 15% 18%,var(--vellum),transparent 68%),var(--silk)}
+html .eventPage{--surround:var(--silk);--paper:var(--vellum);--print:var(--pen);--edge:var(--plate)}
+html .eventPage[class]{background:var(--surround);color:var(--pen);--surround:color-mix(in srgb,var(--silk),var(--vellum) 60%);--paper:var(--vellum);--print:var(--pen);--edge:var(--plate)}
+html.evening .eventPage[class]{--surround:color-mix(in srgb,var(--silk) 79%,var(--pen));--paper:color-mix(in srgb,var(--vellum) 84%,#f4c68e)}
+html.evening .eventPage .eventHero .eventFrame{color:var(--print)}
+html.evening #guestGateScreen:not(.withForm) .atelierFront,html.evening .eventPage .paperCard{box-shadow:0 9px 55px -4px #8f442156,0 0 0 1px var(--plate)}
+.eventPage[class] :is(.eventLinks a,#eventReply button){background:var(--pen);color:#fff0db}
+html[data-design] #guestGateScreen:not(.withForm) .playWedding{right:15px;bottom:14px}
+html[data-design] #guestGateScreen.withForm{grid-template-columns:100%;grid-template-rows:auto;display:grid;place-items:safe center;padding:20px 15px 50px;background:var(--vellum);overflow:auto}
+html[data-design] #guestGateScreen.withForm .cover-photo{display:none}
+html[data-design] #guestGateScreen.withForm .cover-paper{position:relative;inset:auto;transform:none;background:var(--vellum);width:min(100%,620px);height:auto;max-height:none;overflow:visible;display:block;padding:20px}
+html[data-design] #guestGateScreen.withForm .cover-content{display:block;text-align:center;margin:auto}
+html[data-design] #guestGateScreen.withForm .cover-content .rings{margin:auto}
+html[data-design] #guestGateScreen.withForm .returnCover{color:var(--pen)}
+
+@media(min-width:760px) and (min-aspect-ratio:11/10){
+ .atelierFront,html .eventPage #paperGate .paperCard{width:min(88vw,112svh,930px)}
+ .atelierSheet{aspect-ratio:1.72}
+ html[data-design] #guestGateScreen:not(.withForm),.eventPage #paperGate:not(.split){padding:20px 6% 54px}
+ .eventPage .atelierButtons .upHint{flex-basis:auto}
+ .atelierButtons,.eventPage .paperCard .atelierButtons{padding-block:12px}
+ .folioLive:is([data-cutout=arch],[data-cutout=heirloom],[data-cutout=polaroid],[data-cutout=silk],[data-cutout=instant]) .miniPicture{inset:10% 51% 10% 7%}
+ .folioLive:is([data-cutout=arch],[data-cutout=heirloom],[data-cutout=polaroid],[data-cutout=silk],[data-cutout=instant]) .imprint{inset:13% 6% 13% 53%;gap:4cqmin;--size:10cqmin}
+ .folioLive:is([data-cutout=arch],[data-cutout=heirloom],[data-cutout=polaroid],[data-cutout=silk],[data-cutout=instant]) .crestScene{inset:66% 47% auto auto;rotate:6deg}
+ .folioLive[data-cutout=instant] .inkBorder{inset:8% 49% 7% 6%}
+ .folioLive[data-cutout=polaroid] .inkBorder{inset:9% 47% 11% 11%}
+ .folioLive[data-cutout=arch] .inkBorder,.folioLive[data-cutout=medallion] .inkBorder,.folioLive[data-cutout=champagne] .inkBorder{border-radius:0}
+ .folioLive[data-cutout=silk] .folioCorner{display:none}
+ .folioLive[data-cutout=medallion] .miniPicture,.folioLive[data-cutout=orbit] .miniPicture{inset:15% auto auto 28%;width:69cqmin}
+ .folioLive[data-cutout=orbit] .inkBorder{inset:8% 47% 8% 3%}
+ .folioLive:is([data-cutout=orbit],[data-cutout=medallion]) .imprint{inset:8% 6% 8% 54%;gap:4cqmin;--size:10cqmin}
+ .folioLive:is([data-cutout=orbit],[data-cutout=medallion]) .crestScene{inset:62% 51% auto auto}
+ .folioLive[data-cutout=champagne] .miniPicture{inset:8% 7% 8% 54%;border-radius:50% 50% 0 0}
+ .folioLive[data-cutout=champagne] .imprint{inset:9% 52% 9% 8%;gap:4cqmin;--size:10cqmin}
+ .folioLive[data-cutout=champagne] .crestScene{inset:auto 43% 12% auto}
+ .folioLive[data-cutout=poster] .imprint{inset:21% 53% 21% 8%;gap:3cqmin;--size:8.5cqmin}
+ .folioLive[data-cutout=garden] .imprint{inset:13% 6% 10% 53%;gap:3cqmin;--size:9cqmin}
+ .folioLive[data-cutout=garden] .crestScene{left:7%}
+ .folioLive[data-cutout=duotone] .miniPicture{inset:9% 7% 16% 42%}
+ .folioLive[data-cutout=duotone] .imprint{inset:46% 52% 7% 7%;gap:3cqmin}
+ .folioLive[data-cutout=duotone] .imprint .insignia{left:38%;bottom:112%}
+ .folioLive[data-cutout=press] .miniPicture{inset:32% 7% 14%;border-radius:0}
+ .folioLive[data-cutout=press] .imprint .folioName{font-size:8cqmin}
+ .folioLive[data-cutout=split] .imprint{--size:10cqmin}
+ .folioLive[data-cutout=cinema] .imprint{--size:11cqmin}
+ .folioLive[data-cutout=cinema] .crestScene{display:none}
+ .folioLive[data-scale=long] .imprint .folioName{font-size:4.5cqmin}
+}
+/* Interior pages carry through the cover colors. */
+html[data-cutout] .memoryReel,html[data-cutout] .reelStage{background:radial-gradient(ellipse at 50% 23%,var(--silk),var(--pen))}
+html[data-cutout] .reelStage{border-color:var(--pen)}
+html[data-cutout] .reelStage:after{background:linear-gradient(transparent 43%,color-mix(in srgb,var(--pen) 88%,transparent))}
+html[data-cutout] :is(.introFilm,#photoViewer,.lensScene){background:linear-gradient(150deg,var(--silk),var(--pen))}
+html[data-cutout] .reelTools button{background:var(--pen)}
+html[data-cutout] .hero-overlay{background:linear-gradient(100deg,color-mix(in srgb,var(--pen) 60%,transparent),transparent 88%)}
+html[data-cutout] #hero{border-color:var(--pen)}
+html[data-cutout] :is(.cinema-frame,.cinema-slideshow,.film-section,.gallery-section,.section-alt){background-color:var(--vellum)}
+html[data-cutout] #eventReply,html[data-cutout] .eventLetter{border-top:4px double var(--plate)}
+html[data-procession="1"] .eventHero .heroPortrait,html[data-procession="4"] .eventHero .heroPortrait{order:-1}
+html[data-procession="0"] .eventHero .portrait{border-radius:46% 46% 2px 2px}
+html[data-procession="1"] .eventHero .portrait{border-radius:50%}
+html[data-procession="2"] .eventHero .portrait{border-radius:0;rotate:-5deg;border:9px solid var(--vellum)}
+html[data-procession="3"] .eventHero .portrait{border-radius:40% 5%}
+html[data-procession="4"] .eventHero .portrait{border-radius:0;outline:4px double var(--plate)}
+html[data-procession="5"] .eventHero .portrait{border-radius:50% 10%}
+html[data-procession="2"] .eventLetter{border-radius:55px 2px}
+html[data-procession="3"] .eventLetter{background:var(--pen);color:var(--vellum)}
+html[data-procession="3"] .eventLetter .eventLinks a{background:var(--vellum);color:var(--pen)}
+html[data-procession="4"] .eventLetter{outline:1px solid var(--plate);outline-offset:-11px}
+html[data-procession="5"] .eventLetter{border-block:6px double var(--plate)}
+
+.folio.illustrated .folioImg,.folio:not(.illustrated) .miniPicture:has(.folioImg) .eventPainting{display:none}
+.folio .gardenPrint.eventPainting{background-image:url(../images/gardens.webp);background-size:200% 200%}
+.folio .miniPicture{container-type:size}
+.folio .miniPicture .eventPainting{--diam:max(100cqw,100cqh);width:var(--diam);height:var(--diam);inset:calc((100cqh - var(--diam)) / 2) auto auto calc((100cqw - var(--diam)) / 2)}
+.folio .folioName{position:relative}
+.folio[data-cutout=orbit] .imprint{text-shadow:0 1px 4px #3a202e}
+@media(min-width:760px) and (min-aspect-ratio:11/10){
+ .folioLive[data-cutout=poster] .miniPicture{inset:0 0 0 38%}
+ .folioLive[data-cutout=poster] .imprint{inset:16% 56% 16% 6%}
+ .folioLive[data-cutout=garden] .miniPicture{inset:0 34% 0 0}
+ .folioLive[data-cutout=cinema] .miniPicture img{object-position:50% 24%}
+ .folioLive[data-cutout=cinema] .imprint{inset:61% 8% 6%}
+}
+.folio[data-cutout=silk] .imprint .insignia{color:#ffdf9f}
+.folio[data-cutout=medallion] .miniPicture{border-radius:50%}
+
+.folio[data-scale=medium] .imprint .folioName{font-size:5.5cqmin}
+.folio[data-scale=medium] .imprint,.folio[data-scale=long] .imprint{gap:1cqmin}
+.folio[data-scale=long] .imprint .folioName{font-size:4.1cqmin;line-height:1.05}
+.folio[data-scale=long] .imprint .folioLabel{font-size:2.4cqmin}
+.folio[data-scale=long] .imprint time{font-size:3.25cqmin}
+.folio:is([data-cutout=instant],[data-cutout=poster],[data-cutout=polaroid])[data-scale=long] .imprint .folioName{font-size:3.8cqmin}
+html[data-design] #guestGateScreen.withForm .cover-content #guestGateForm{display:grid;grid-template-columns:100%;width:100%}
+html[data-design] #guestGateScreen.withForm #coverNames{margin-block:12px;font-size:clamp(30px,6vw,54px)}
+.folio.illustrated .miniPicture .folioImg{display:none!important}
+@media(prefers-reduced-motion:reduce){.folioMini *{animation:none!important}}
+
+/* Distinguish the editions within a collection as well as the subjects. */
+.folio[data-flip="1"][data-cutout=medallion] .miniPicture{border-radius:50% 50% 9% 9%;outline-offset:2cqmin}
+.folio[data-flip="1"][data-cutout=arch] .miniPicture{border-radius:45% 1% 45% 1%}
+.folio[data-flip="1"][data-cutout=arch] .inkBorder{border-radius:36% 1% 36% 1%}
+.folio[data-flip="1"][data-cutout=heirloom] .miniPicture{border-radius:50%}
+.folio[data-flip="1"][data-cutout=heirloom] .inkBorder{border-radius:44% 44% 6% 6%}
+.folio[data-flip="1"][data-cutout=instant] :is(.miniPicture,.imprint,.inkBorder){rotate:4deg}
+.folio[data-flip="1"][data-cutout=polaroid] .miniPicture{rotate:4deg}
+.folio[data-flip="1"][data-cutout=polaroid] .crestScene{rotate:-9deg}
+.folio[data-flip="1"][data-cutout=silk] .miniPicture{border-radius:0 0 46% 46%}
+.folio[data-flip="1"][data-cutout=garden] .imprint{border-radius:4cqmin}
+.folio[data-flip="1"][data-cutout=poster] .imprint{border-radius:18% 2% 18% 2%}
+.folio[data-flip="1"][data-cutout=press] .miniPicture{border-radius:22cqmin 22cqmin 1px 1px}
+.folio[data-flip="1"][data-cutout=duotone] .miniPicture{border-radius:0 45% 0 45%}
+.folio[data-flip="1"][data-cutout=orbit] .inkBorder{rotate:23deg;border-style:dotted}
+@media(min-width:760px) and (min-aspect-ratio:11/10){
+ .folioLive[data-flip="1"][data-cutout=heirloom] .inkBorder{border-radius:6% 30%}
+ .folioLive[data-flip="1"][data-cutout=arch] .inkBorder{border-radius:6%}
+}
+.folio[data-cutout=cinema] .imprint{text-shadow:0 1px 5px #712442}
+html[data-procession="5"] .reelStage{background:linear-gradient(120deg,var(--pen),var(--silk))}
+html[data-cutout] .reelStage .reelPhoto{container-type:size}
+html[data-cutout] .reelStage .reelPhoto .eventPainting{width:min(100cqw,100cqh);height:min(100cqw,100cqh);margin:auto}
+
+.folio .eventPainting.atelierPrint,.atelierPrint{background-image:url(../images/atelier.png);background-size:400% 400%;background-position:var(--paintX) var(--paintY);background-repeat:no-repeat}
+
+.folio .eventPainting.fashionPortrait,.landscapeArt .fashionPortrait{background:url(../images/wedding-4-small.jpg) center/cover}
+
+/* Lối hồng – fine gold botanical sprigs on the arched frame. */
+.folio[data-model="259"]{background:radial-gradient(ellipse at 50% 35%,#526b4c,#294637 62%,#193629);color:#fff1d2;--rule:#d6b376}
+.folio[data-model="259"]:before{background:repeating-linear-gradient(135deg,#e9d19906 0 1px,transparent 1px 4px)}
+.folio[data-model="259"]:after{opacity:.1}
+.folio[data-model="259"] .inkBorder{border-radius:49% 49% 2px 2px;outline-offset:1cqmin}
+.folio[data-model="259"] .inkBorder:before,.folio[data-model="259"] .inkBorder:after{
+ content:"";position:absolute;width:17cqmin;height:29cqmin;bottom:2cqmin;left:1.5cqmin;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' fill='none' stroke='%23e6c585' stroke-width='.85'%3E%3Cpath d='M52 96Q3 78 17 20M17 27Q7 11 20 1Q25 15 17 27M15 45Q0 38 2 22Q15 28 15 45M16 53Q33 41 31 28Q17 34 16 53M23 72Q4 68 3 53Q19 57 23 72M28 78Q44 65 39 51Q25 60 28 78M44 92Q19 97 13 80Q26 78 44 92'/%3E%3Ccircle cx='48' cy='80' r='2.8'/%3E%3Ccircle cx='53' cy='74' r='1.3'/%3E%3C/svg%3E");
+}
+.folio[data-model="259"] .inkBorder:after{right:1.5cqmin;left:auto;scale:-1 1}
+.folio[data-model="259"] .miniPicture{inset:7% 17% 43%;border-radius:50% 50% 3px 3px}
+.folio[data-model="259"] .miniPicture img{object-position:50% 45%}
+.folio[data-model="259"] .imprint{inset:59% 14% 6%;gap:2cqmin}
+.folio[data-model="259"] .imprint .folioLabel{color:#f2d39e;letter-spacing:.29em}
+.folio[data-model="259"][data-scale=""] .imprint .folioName{font:400 8cqmin/1.15 PaperScript,cursive;letter-spacing:normal}
+.folio[data-model="259"] .folioLine{width:24cqmin;position:relative}
+.folio[data-model="259"] .folioLine:after{content:"";position:absolute;width:1.7cqmin;height:1.7cqmin;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);background:#f6d188;box-shadow:0 0 0 .85cqmin #264333}
+.folioLive[data-model="259"] .folioLine:after{animation:leafLight 3.6s ease-in-out infinite alternate}
+@keyframes leafLight{to{box-shadow:0 0 2.5cqmin 1cqmin #ffcf7d99}}
+/* Tình ca – full bleed bridal portrait and a burgundy wash. */
+.folio[data-model="280"] .miniPicture img{object-position:center 35%}
+.folio[data-model="280"] .miniPicture:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 37%,#43101c4d 51%,#4a1421ed 74%,#390d18)}
+.folio[data-model="280"] .imprint{inset:58% 7% 6%;padding:0;background:none;outline:0;color:#fff5df;gap:2.1cqmin;text-shadow:0 1px 4px #300414}
+.folio[data-model="280"] .inkBorder{outline:none;border-color:#fbe6baab}
+.folio[data-model="280"] .imprint .folioLabel{letter-spacing:.32em}
+.folio[data-model="280"] .folioLine{width:30cqmin;background:linear-gradient(90deg,transparent,#fce0b4,transparent)}
+.folio[data-model="280"][data-scale=""] .imprint .folioName{font:italic 600 8cqmin/1.04 PaperRoman,Georgia,serif}
+.folioLive[data-model="280"] .folioLine{animation:folioRule 1s .35s both}
+/* Nếp nhà – jade silk and a fan motif. */
+.folio[data-model="256"] .miniPicture{inset:0 51% 0 0;border-radius:0 0 24cqmin 0;outline:1px solid var(--plate);outline-offset:.9cqmin}
+.folio[data-model="256"] .miniPicture img{object-position:53% 50%}
+.folio[data-model="256"] .imprint{inset:9% 6% 9% 53%}
+.folio[data-model="256"] .inkBorder{border-radius:9cqmin 0}
+.folio[data-model="256"] .imprint .insignia{width:13cqmin;height:13cqmin}
+.folioLive[data-model="256"] .imprint .insignia{transform-origin:bottom center;animation:openFan 1.35s .25s backwards}
+@keyframes openFan{from{opacity:0;transform:scaleX(.12) translateY(25%)}}
+@media(min-width:760px) and (min-aspect-ratio:11/10){
+ .folioLive[data-model="259"] .miniPicture{inset:10% 51% 10% 7%}
+ .folioLive[data-model="259"] .imprint{inset:12% 8% 12% 53%;gap:4cqmin}
+ .folioLive[data-model="259"][data-scale=""] .imprint .folioName{font-size:10cqmin}
+ .folioLive[data-model="259"] .inkBorder{border-radius:0}
+ .folioLive[data-model="259"] .inkBorder:before{inset:1.5cqmin auto auto 1.5cqmin;scale:1 -1}
+ .folioLive[data-model="280"] .miniPicture{inset:0 0 0 44%}
+ .folioLive[data-model="280"] .miniPicture:after{background:none}
+ .folioLive[data-model="280"] .imprint{inset:10% 59% 10% 7%;color:var(--pen);text-shadow:none;gap:4cqmin}
+ .folioLive[data-model="280"] .inkBorder{border-color:var(--rule)}
+ .folioLive[data-model="280"] .folioLine{background:var(--rule)}
+ .folioLive[data-model="280"][data-scale=""] .imprint .folioName{font-size:10cqmin}
+}
