@@ -36,7 +36,7 @@ Object.entries(kinds).forEach(([kind,meta],k)=>{
     const openingMode=openingModes[(i+k)%5];
     templates.push({...base,id,kind,name,palette,kicker:k===0?base.kicker:meta.label.toUpperCase(),
       openingMode,openingLabel:openingLabels[openingMode],effectIndex,effect:effectNames[effectIndex],
-      motif:i%5,editionIndex:i,price:99000+((id-1)%4)*30000});
+      motif:i%5,editionIndex:i});
   }
 });
 
@@ -59,19 +59,34 @@ for(let n=0;n<30;n++){
   templates.push({...base,id,name:seriesTitles[volume][part],series:seriesKeys[part],
     layout:seriesKeys[part],layoutLabel:seriesNames[part],openingMode:mode,openingLabel:openingLabels[mode],
     effectIndex,effect:effectNames[effectIndex],backdrop:scenery[(part+volume)%5],
-    palette:colorways[([7,2,9,0,1,6][part]+volume*3)%10],price:99000+((id-1)%4)*30000});
+    palette:colorways[([7,2,9,0,1,6][part]+volume*3)%10]});
 }
 for(let id=251;id<=280;id++){
   const p=Folio.plan(id),base=original[(id*7)%50];
   const effectIndex=([4,8,0,3,0,3,6,8,7,2][p.printedScene]+p.chapter)%10;
   templates.push({...base,id,kind:"wedding",collection:p.collection,name:p.collection+" · "+p.title,
     backdrop:scenery[p.scene],openingMode:p.opening,openingLabel:openingLabels[p.opening],
-    effectIndex,effect:effectNames[effectIndex],price:99000+((id-1)%4)*30000});
+    effectIndex,effect:effectNames[effectIndex]});
+}
+// List prices reflect the construction of the cover and its opening sequence.
+function designListPrice(p){
+  if([259,280].includes(p.id))return 399000;
+  if(p.id===256)return 349000;
+  if(p.collection)return p.chapter===2?349000:299000;
+  const formats={
+    arch:99000, minimal:99000, poster:99000,
+    split:149000, duotone:149000, medallion:149000,
+    champagne:199000, magazine:199000, heirloom:199000,
+    polaroid:249000, press:249000, orbit:249000,
+    instant:299000, silk:299000, garden:299000, cinema:299000
+  };
+  return formats[p.form];
 }
 // Publish the same palette and format in the filters, admin, preview and guest view.
 for(const design of templates){
   const p=Folio.plan(design.id);
   design.paper=p;
+  design.price=designListPrice(p);
   if(design.id>50&&design.id<=220){
     design.name=design.name.replace(/ [^ ]+$/, " "+p.shade);
   }

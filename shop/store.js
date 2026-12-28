@@ -74,9 +74,9 @@ function renderCompareBar() {
 
 function matchPrice(price) {
   if (!priceFilter) return true;
-  if (priceFilter === "low") return price < 120000;
-  if (priceFilter === "mid") return price >= 120000 && price <= 160000;
-  if (priceFilter === "high") return price > 160000;
+  if (priceFilter === "low") return price < 199000;
+  if (priceFilter === "mid") return price >= 199000 && price < 299000;
+  if (priceFilter === "high") return price >= 299000;
   return true;
 }
 
@@ -291,9 +291,10 @@ function render() {
     const rank=seasonFilter==="best"?best:seasonFilter==="recent"?recent:null;
     if(rank)list.sort((a,b)=>rank.indexOf(a.id)-rank.indexOf(b.id));
     else if(kindFilter==="wedding"&&house<0){
+      const displayOrder=[1,256,259,280];
       const priority=t=>{
-        const index=featured.indexOf(t.id);
-        if(index>=0)return index-featured.length;
+        const index=displayOrder.indexOf(t.id);
+        if(index>=0)return index-displayOrder.length;
         if(t.collection)return t.paper.media==="photo"?0:2;
         return t.id>=221&&t.id<=226?1:3;
       };
@@ -321,9 +322,7 @@ function render() {
   if (openingFilter && typeof openingLabels !== "undefined") parts.push(openingLabels[openingFilter] || openingFilter);
   if (layoutFilter) parts.push(layoutLabels[layoutFilter] || layoutFilter);
   if (effectFilter !== "" && typeof effectNames !== "undefined") parts.push(effectNames[Number(effectFilter)]);
-  if (priceFilter === "low") parts.push("< 120k");
-  if (priceFilter === "mid") parts.push("120k–160k");
-  if (priceFilter === "high") parts.push("> 160k");
+  if (priceFilter) parts.push(priceSelect.selectedOptions[0].textContent);
   byId("count").textContent = parts.join(" · ");
 
   removeTeaser();
@@ -345,6 +344,7 @@ function render() {
         </span>
         <span class="row"><strong>${escapeText(t.name)}</strong><b>${money(t.price)}</b></span>
         <span class="card-recipe" aria-label="Thông số mẫu">
+          <i>${escapeText(t.layoutLabel)}</i>
           <i>${escapeText(t.openingLabel || "")}</i>
           <i>${escapeText(t.effect)}</i>
         </span>

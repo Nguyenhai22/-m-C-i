@@ -36,6 +36,29 @@ def ensure_column(db, table, col, definition):
     if col not in cols:
         db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {definition}")
 
+def initialize_prices(db):
+    groups = json.loads(Path(__file__).with_name("design-prices.json").read_text(encoding="utf8"))
+    prices = {product: int(price) for price, products in groups.items() for product in products}
+    if set(prices) != set(range(1, 281)) or not all(99000 <= p <= 399000 for p in prices.values()):
+        raise ValueError("Bảng giá mẫu không hợp lệ.")
+    db.executemany("INSERT OR IGNORE INTO products(id,price) VALUES(?,?)", prices.items())
+    ensure_column(db, "settings", "catalog_version", "INTEGER NOT NULL DEFAULT 0")
+    if db.execute("SELECT catalog_version FROM settings WHERE id=1").fetchone()[0] >= 1:
+        return
+    edited = {row[0] for row in db.execute("SELECT DISTINCT template FROM price_history")}
+    for product, previous in db.execute("SELECT id,price FROM products").fetchall():
+        legacy = 99000 + (product - 1) % 4 * 30000
+        if product not in edited and previous == legacy:
+            price = prices[product]
+        else:
+            price = min(399000, max(99000, previous))
+        if price != previous:
+            db.execute("UPDATE products SET price=? WHERE id=?", (price, product))
+            db.execute("INSERT INTO price_history(template,old_price,new_price) VALUES(?,?,?)",
+                       (product, previous, price))
+    db.execute("UPDATE settings SET catalog_version=1 WHERE id=1")
+
+
 def initialize():
     DATA.mkdir(parents=True, exist_ok=True)
     with closing(connect()) as db, db:
@@ -82,7 +105,7 @@ def initialize():
         rentals.initialize_rentals(db, ensure_column)
         ops.setup(db,ensure_column)
         permalinks.setup(db)
-        db.executemany("INSERT OR IGNORE INTO products VALUES(?,?)", [(i+1, 99000+i%4*30000) for i in range(280)])
+        initialize_prices(db)
     payment_file = DATA / "payment-key"
     if not payment_file.exists():
         with payment_file.open("x",encoding="utf8") as file:
@@ -587,8 +610,8 @@ class Handler(SimpleHTTPRequestHandler):
         elif path=="admin/price":
             price=data["price"]
             product = db.execute("SELECT price FROM products WHERE id=?", (data["id"],)).fetchone()
-            if product is None or type(price) is not int or not 0<=price<=100000000:
-                raise ValueError("Giá phải là số nguyên từ 0 đến 100 triệu đồng.")
+            if product is None or type(price) is not int or not 99000<=price<=399000:
+                raise ValueError("Giá phải là số nguyên từ 99.000 đến 399.000 đồng.")
             previous = product["price"]
             if previous != price:
                 if data.get("previous", previous) != previous:

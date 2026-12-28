@@ -221,8 +221,7 @@ const templates = Array.from({ length: 50 }, (_, i) => {
     effectIndex,
     kicker: kickers[(group * 3 + variant * 7) % kickers.length],
     name: collections[group][variant],
-    effect: effectNames[effectIndex],
-    price: 99000 + (i % 4) * 30000
+    effect: effectNames[effectIndex]
   };
 });
 

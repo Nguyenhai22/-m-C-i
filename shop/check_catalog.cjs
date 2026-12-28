@@ -15,6 +15,13 @@ for (const file of ["../js/folio.js", "catalog.js", "experience.js", "collection
 const { templates, kinds, invitation, layouts, openingModes, weddingFrame } =
   vm.runInContext("({templates,kinds,invitation,layouts,openingModes,weddingFrame})", context);
 
+const listedPrices = JSON.parse(read("design-prices.json"));
+const pricedIds = Object.values(listedPrices).flat();
+assert.equal(pricedIds.length, templates.length);
+assert.equal(new Set(pricedIds).size, templates.length);
+for(const t of templates){
+  assert.ok(listedPrices[t.price]?.includes(t.id), "Price mismatch for NG-"+t.id);
+}
 function luminance(hex) {
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
     const x = parseInt(pair, 16) / 255;

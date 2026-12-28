@@ -58,7 +58,7 @@ window.Folio=(()=>{
       })[id]||dyes[palette];
       const painted=n!==2;
       const print=20+(n===1?[10,11,12,3,4,14,6,7,15,13][c]:c);
-      return {...base,id,collection,scene,photo:["vow-4","hanoi-6","hanoi-5","vow-1","hanoi-4","vow-3","vow-2","hanoi-2","vow-8","hanoi-7"][c],chapter:n,opening:n===0?opening:n===1?["bloom","book","curtain","envelope","doors"][c%5]:"camera",
+      return {...base,id,collection,scene,photo:["vow-4","hanoi-6","hanoi-5","vow-1","hanoi-4","vow-3","vow-2","hanoi-2","vow-8","hanoi-7"][c],chapter:n,opening:n===1?["bloom","book","curtain","envelope","doors"][c%5]:n===2?["fold","envelope","doors","book","bloom","fold","curtain","bloom","book","camera"][c]:opening,
         title:titles[n],form:formats[form],dye,ink:dye[0],metal:dye[1],paper:dye[2],silk:dye[3],
         hue:hues[palette],printedScene:c,print,painted,media:painted?"art":"photo",
         font:["roman","italic","quill","modern"][(c+n)%4],sequence:(c+n)%6};
@@ -133,6 +133,7 @@ window.Folio=(()=>{
     const edition=p.wedding&&["polaroid","instant"].includes(p.form)?'<span class="crestScene">'+painting(p.painted?{...p,print:(p.print+1)%4}:p)+'</span>':"";
     return '<span class="folio '+(live?"folioLive":"folioMini")+(p.painted?" illustrated":"")+'" data-model="'+p.id+'" data-cutout="'+p.form+'" data-face="'+p.font+'" data-trim="'+p.trim+'" data-scale="'+textSize+'" data-flip="'+(p.chapter%2)+'" style="'+vars(p)+'">'+
       '<span class="inkBorder"></span>'+edition+main+
+      (live&&[256,259,280].includes(p.id)?'<span aria-hidden="true" class="coverFinish"><i></i><i></i><i></i><i></i></span>':"")+
       '<span class="imprint">'+insignia(p)+'<span class="folioLabel">'+esc(title)+'</span><b class="folioName">'+esc(name)+'</b><span class="folioLine"></span>'+(p.form==="press"?"":when)+'</span>'+(p.form==="press"?when:"")+
       '<span class="folioCorner" aria-hidden="true">'+insignia(p)+'</span></span>';
   }

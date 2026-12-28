@@ -184,8 +184,9 @@ Tất cả mở đầu|All openings
 Tất cả bố cục|All layouts
 Tất cả hiệu ứng|All effects
 Mọi mức giá|Any price
-Dưới 120.000đ|Under ₫120,000
-Trên 160.000đ|Over ₫160,000
+Dưới 199.000đ|Under ₫199,000
+Từ 299.000đ|From ₫299,000
+199.000đ – dưới 299.000đ|₫199,000 to under ₫299,000
 Tiệm chọn lọc|Featured
 Giá tăng dần|Lowest price
 Giá giảm dần|Highest price
@@ -428,7 +429,7 @@ Có ảnh|With photos
 THIỆP CƯỚI & SỰ KIỆN|WEDDINGS & CELEBRATIONS
 Ngày mình|The day we
 thành đôi|say I do
-Chọn một trong 280 mẫu thiệp, thêm ảnh và gửi lời mời mang tên từng vị khách.|Choose from 280 designs, add your photos and send a personal invitation to every guest.
+280 mẫu thiệp từ 99.000đ đến 399.000đ. Mở thử để chọn kiểu chuyển cảnh bạn thích.|280 invitations from ₫99,000 to ₫399,000. Open a design to preview its entrance.
 Tắt hiệu ứng|Disable effects
 Bật hiệu ứng|Enable effects
 Đường dẫn riêng|Custom invitation link
