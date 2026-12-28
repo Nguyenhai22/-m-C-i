@@ -238,6 +238,7 @@
     return a;
   }
   function updateControls(){
+    gate.querySelector(".breakSeal").textContent=moving?lang(...Folio.openingAction(body.dataset.opening))+" ↑":lang("Mở thiệp mời","Open invitation");
     gate.querySelector(".upHint").textContent=moving?lang("Hoặc vuốt lên để mở ↑","Or swipe up to open ↑"):lang("Đang tắt chuyển động","Motion is off");
     motion.querySelector("span").textContent=moving?"":lang("Bật hiệu ứng","Enable motion");
     replay.hidden=!preview || opening || (!opened && moving);
@@ -344,7 +345,7 @@
     });
   }
   function resetGate(){
-    gate.querySelectorAll(".gatePanel,.bloomPetal,.paperPocket,.lensScene").forEach(node=>node.remove());
+    gate.querySelectorAll(".gatePanel,.bloomPetal,.paperPocket,.lensScene,.paperOpening").forEach(node=>node.remove());
     gate.classList.remove("split","blossom");
     // Completed fill animations must not mask a subsequent opening of another type.
     for(const a of gate.getAnimations({subtree:true}))if(!a.animationName)a.cancel();
@@ -380,7 +381,9 @@
         }
         if(moving){
           const mode=body.dataset.opening;
-          if(mode==="camera"||mode==="book"){
+          if(InviteEditions.paperOpening(gate,mode,template.paper,album.map(slot=>prefix+slot))){
+            animate(gate,[{opacity:1},{opacity:0}],330,1520,{fill:"both"});
+          }else if(mode==="camera"||mode==="book"){
             InviteEditions.lens(gate,mode,heroSource||gate.querySelector(".eventPainting"),name);
             animate(gate,[{opacity:1},{opacity:0}],480,1300,{fill:"both"});
           }else if(mode==="bloom")bloom();
@@ -427,6 +430,7 @@
     if(d?.type==="nep-wishes") d.wishes.slice().reverse().forEach(greet);
     if(d?.type==="nep-set-opening"&&openingModes.includes(d.opening)){
       body.dataset.opening=d.opening;
+      updateControls();
       if(preview&&moving)open(true);
     }
     if(d?.type==="nep-custom-photo"&&typeof d.dataUrl==="string"&&(!d.dataUrl||d.dataUrl.startsWith("data:image/"))){

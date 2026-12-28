@@ -33,9 +33,8 @@ Object.entries(kinds).forEach(([kind,meta],k)=>{
     const id=templates.length+1;
     const effectIndex=(i+3*k+2)%effectNames.length;
     const name=editions[k][i%10]+" · "+["Lụa","Gấm","Giấy","Ren","Nhung"][Math.floor(i/10)]+" "+palette[3];
-    const openingMode=openingModes[(i+k)%5];
     templates.push({...base,id,kind,name,palette,kicker:k===0?base.kicker:meta.label.toUpperCase(),
-      openingMode,openingLabel:openingLabels[openingMode],effectIndex,effect:effectNames[effectIndex],
+      effectIndex,effect:effectNames[effectIndex],
       motif:i%5,editionIndex:i});
   }
 });
@@ -54,10 +53,9 @@ seriesKeys.forEach((key,i)=>{layouts.push(key);layoutLabels[key]=seriesNames[i]}
 for(let n=0;n<30;n++){
   const part=n%6, volume=Math.floor(n/6),id=221+n;
   const base=original[(part*7+volume*11)%50];
-  const mode=openingModes[([6,4,5,2,0,1][part]+volume*2)%7];
   const effectIndex=([5,3,7,4,0,9][part]+volume*3)%10;
   templates.push({...base,id,name:seriesTitles[volume][part],series:seriesKeys[part],
-    layout:seriesKeys[part],layoutLabel:seriesNames[part],openingMode:mode,openingLabel:openingLabels[mode],
+    layout:seriesKeys[part],layoutLabel:seriesNames[part],
     effectIndex,effect:effectNames[effectIndex],backdrop:scenery[(part+volume)%5],
     palette:colorways[([7,2,9,0,1,6][part]+volume*3)%10]});
 }
@@ -65,13 +63,15 @@ for(let id=251;id<=280;id++){
   const p=Folio.plan(id),base=original[(id*7)%50];
   const effectIndex=([4,8,0,3,0,3,6,8,7,2][p.printedScene]+p.chapter)%10;
   templates.push({...base,id,kind:"wedding",collection:p.collection,name:p.collection+" · "+p.title,
-    backdrop:scenery[p.scene],openingMode:p.opening,openingLabel:openingLabels[p.opening],
+    backdrop:scenery[p.scene],
     effectIndex,effect:effectNames[effectIndex]});
 }
 // Publish the same palette and format in the filters, admin, preview and guest view.
 for(const design of templates){
   const p=Folio.plan(design.id);
   design.paper=p;
+  design.openingMode=Folio.openingFor(p);
+  design.openingLabel=openingLabels[design.openingMode];
   design.price=Folio.finish(p).price;
   if(design.id>50&&design.id<=220){
     design.name=design.name.replace(/ [^ ]+$/, " "+p.shade);

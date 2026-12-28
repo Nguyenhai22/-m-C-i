@@ -42,14 +42,8 @@ const layoutLabels = {
   duotone: "Mảng màu"
 };
 
-const openingModes = ["envelope", "curtain", "doors", "fold", "bloom", "camera", "book"];
-const openingLabels = {
-  envelope: "Phong bì sáp",
-  curtain: "Rèm lụa đôi",
-  doors: "Cánh cửa vòm",
-  fold: "Thư gấp 3 cánh",
-  bloom: "Hoa nở tâm", camera:"Ảnh lấy liền", book:"Lật trang"
-};
+const openingModes = Object.keys(Folio.openingNames);
+const openingLabels = Object.fromEntries(openingModes.map(mode=>[mode,Folio.openingNames[mode][0]]));
 
 const coverModes = ["split", "reverse", "floating", "stacked", "arched"];
 const coverLabels = {
@@ -184,7 +178,7 @@ const templates = Array.from({ length: 50 }, (_, i) => {
   const layoutIndex = (group * 2 + variant * 3) % layouts.length;
   const layout = layouts[layoutIndex];
   const effectIndex = (group * 2 + variant * 7) % effectNames.length;
-  const openingMode = openingModes[(group + variant * 2) % 5];
+  const openingMode = Folio.openingFor(Folio.plan(i+1));
   const coverMode = coverModes[(group * 2 + variant * 3) % coverModes.length];
   const heroMode = heroModes[(group * 3 + variant) % heroModes.length];
   const flowMode = flowModes[(group + variant * 4) % flowModes.length];

@@ -183,6 +183,14 @@ Ví dụ: Minh Anh & Đức Huy|e.g. Anna & James
 Tất cả mở đầu|All openings
 Tất cả bố cục|All layouts
 Tất cả hiệu ứng|All effects
+Rút bưu thiếp|Postcard sleeve
+Tháo dải lụa|Silk ribbon
+Bóc ấn nổi|Embossed seal
+Lật từng nan ảnh|Picture blinds
+Xòe quạt giấy|Paper fan
+Thắp đèn hoa đăng|Floating lanterns
+Mở cổng hoa|Garden gate
+Tráng dải ảnh|Film contact sheet
 Mọi mức giá|Any price
 Dưới 199.000đ|Under ₫199,000
 Từ 299.000đ|From ₫299,000

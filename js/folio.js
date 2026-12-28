@@ -39,9 +39,9 @@ window.Folio=(()=>{
     ["Đông Dương",8,3,"envelope",[0,9,5],["Hiên ngọc","Hồ sen","Nếp nhà"]],
     ["Royal Garden",5,2,"doors",[14,3,0],["Vườn hoàng gia","Đài phun nước","Lối hồng"]],
     ["Tuscan Romance",3,1,"curtain",[5,4,8],["Dưới nắng Ý","Chiều Toscana","Miền nắng"]],
-    ["Sakura",10,0,"bloom",[2,14,12],["Mùa anh đào","Cầu son","Hẹn tháng tư"]],
+    ["Sakura",10,0,"fan",[2,14,12],["Mùa anh đào","Cầu son","Hẹn tháng tư"]],
     ["Hội An",15,3,"envelope",[15,0,13],["Đêm phố Hội","Bến Hoài","Hoa đăng"]],
-    ["Ocean Love",12,1,"curtain",[9,11,1],["Lời của biển","Bờ cát","Mùa sóng"]],
+    ["Ocean Love",12,1,"ribbon",[9,11,1],["Lời của biển","Bờ cát","Mùa sóng"]],
     ["Lavender",2,2,"bloom",[8,5,3],["Sắc Provence","Đồi tím","Hương chiều"]],
     ["Cổ Tích",14,0,"book",[11,2,7],["Lâu đài mây","Ánh sao","Trang sách"]],
     ["Luxury Editorial",13,4,"book",[10,6,4],["Nàng thơ","Khung lụa","Tình ca"]]
@@ -51,6 +51,8 @@ window.Folio=(()=>{
       const c=Math.floor((id-251)/3),n=(id-251)%3;
       const [collection,palette,scene,opening,cuts,titles]=atelier[c];
       const form=cuts[n], base=plan(1+c*10+n);
+      const secondCut=["bloom","book","curtain","envelope","doors","fold","book","curtain","envelope","doors"];
+      const portraitCut=["seal","fan","trellis","book","bloom","lantern","curtain","ribbon","blinds","contact"];
       const dye=({
         259:["#284334","#b9995c","#f5ead1","#9aa98b"],
         280:["#742837","#bb8f51","#fae6db","#d79e99"],
@@ -58,7 +60,7 @@ window.Folio=(()=>{
       })[id]||dyes[palette];
       const painted=n!==2;
       const print=20+(n===1?[10,11,12,3,4,14,6,7,15,13][c]:c);
-      return {...base,id,collection,scene,photo:["vow-4","hanoi-6","hanoi-5","vow-1","hanoi-4","vow-3","vow-2","hanoi-2","vow-8","hanoi-7"][c],chapter:n,opening:n===1?["bloom","book","curtain","envelope","doors"][c%5]:n===2?["fold","envelope","doors","book","bloom","fold","curtain","bloom","book","camera"][c]:opening,
+      return {...base,id,collection,scene,photo:["vow-4","hanoi-6","hanoi-5","vow-1","hanoi-4","vow-3","vow-2","hanoi-2","vow-8","hanoi-7"][c],chapter:n,opening:[opening,secondCut[c],portraitCut[c]][n],
         title:titles[n],form:formats[form],dye,ink:dye[0],metal:dye[1],paper:dye[2],silk:dye[3],
         hue:hues[palette],printedScene:c,print,painted,media:painted?"art":"photo",
         font:["roman","italic","quill","modern"][(c+n)%4],sequence:(c+n)%6};
@@ -146,6 +148,36 @@ window.Folio=(()=>{
     const [price,vi,en]=finishes[surface];
     return {surface,price,label:document.documentElement.lang==="en"?en:vi};
   }
+  const openingNames={
+    envelope:["Phong bì sáp","Wax envelope"],curtain:["Rèm lụa đôi","Silk curtains"],
+    doors:["Cánh cửa vòm","Arched doors"],fold:["Thư gấp 3 cánh","Folded letter"],
+    bloom:["Hoa nở tâm","Flower bloom"],camera:["Ảnh lấy liền","Instant print"],
+    book:["Lật trang","Page turn"],slip:["Rút bưu thiếp","Postcard sleeve"],
+    ribbon:["Tháo dải lụa","Silk ribbon"],seal:["Bóc ấn nổi","Embossed seal"],
+    blinds:["Lật từng nan ảnh","Picture blinds"],fan:["Xòe quạt giấy","Paper fan"],
+    lantern:["Thắp đèn hoa đăng","Floating lanterns"],trellis:["Mở cổng hoa","Garden gate"],
+    contact:["Tráng dải ảnh","Film contact sheet"]
+  };
+  const byFormat={
+    arch:["envelope","slip"],minimal:["slip","fold"],poster:["slip","envelope"],
+    split:["ribbon","doors"],duotone:["fold","ribbon"],medallion:["bloom","ribbon"],
+    champagne:["seal","curtain"],magazine:["book","blinds"],heirloom:["seal","envelope"],
+    polaroid:["camera","blinds"],press:["book","fold"],orbit:["fan","blinds"],
+    instant:["camera","blinds"],silk:["fan","ribbon"],garden:["bloom","curtain"],cinema:["blinds","curtain"]
+  };
+  function openingFor(p){
+    if(p.collection)return p.opening;
+    const choices=byFormat[p.form];
+    return choices[(p.chapter + Math.max(p.kind,0)) % choices.length];
+  }
+  function openingAction(mode){
+    const actions={
+      envelope:["Mở phong bì","Open envelope"],curtain:["Vén rèm lụa","Draw curtains"],
+      doors:["Mở cửa vòm","Open doors"],fold:["Mở thư gấp","Unfold letter"],
+      bloom:["Chạm để hoa nở","Tap to bloom"],camera:["In ảnh lấy liền","Print photo"]
+    };
+    return actions[mode] || openingNames[mode];
+  }
   function paperDetail(p,surface){
     switch(surface){
       case "ink": return '<span class="paperDetail inkStroke" aria-hidden="true"></span>';
@@ -181,5 +213,5 @@ window.Folio=(()=>{
     html.dataset.trim=p.trim;
     for(const [key,value] of Object.entries({pen:p.ink,plate:p.metal,vellum:p.paper,silk:p.silk}))html.style.setProperty("--"+key,value);
   }
-  return {plan,design,finish,painting,theme,insignia,formats,storyArt,atelier};
+  return {plan,design,finish,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
 })();

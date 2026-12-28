@@ -17,7 +17,7 @@
   const fields = new URLSearchParams(params);
   const config = window.DEFAULT_WEDDING_CONFIG;
 
-  const openingModes = ["envelope", "curtain", "doors", "fold", "bloom", "camera", "book"];
+  const openingModes = Object.keys(Folio.openingNames);
   const coverModes = ["split", "reverse", "floating", "stacked", "arched"];
   const heroModes = ["centered", "left-editorial", "right-editorial", "arch-frame", "pastel-card"];
   const flowModes = ["classic", "photo-first", "story-lead", "event-first", "modern-mix"];
@@ -50,7 +50,7 @@
 
   const pick = (list, val, fallbackIdx) => list.includes(val) ? val : list[fallbackIdx % list.length];
   const layout = paper.form;
-  const opening = pick(openingModes, fields.get("opening"), group + variant * 2);
+  const opening = openingModes.includes(fields.get("opening")) ? fields.get("opening") : Folio.openingFor(paper);
   const cover = pick(coverModes, fields.get("cover"), group * 2 + variant * 3);
   const hero = pick(heroModes, fields.get("hero"), group * 3 + variant);
   const flow = pick(flowModes, fields.get("flow"), group + variant * 4);
@@ -112,6 +112,9 @@
     root.dataset.tone=["warm","film","mono"].includes(settings.tone)?settings.tone:"natural";
   }
   photoSettings({});
+  function replayLatest(){
+    if(window.weddingMotion.enabled)document.querySelector(".repeatEdition")?.click();
+  }
   // Same-origin postMessage bridge: live local cover photo preview + instant opening switcher
   window.addEventListener("message", e => {
     if (e.source !== parent || e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
@@ -131,10 +134,16 @@
       if(!inviteKey && window.weddingMotion?.enabled && !config.shop.teaser){
         const gate=document.getElementById("guestGateScreen");
         if(!gate.classList.contains("is-hidden")) document.getElementById("skipGuest").click();
-        else if(document.getElementById("envelopeScreen").classList.contains("is-hidden")) document.querySelector(".repeatEdition")?.click();
+        else {
+          const screen=document.getElementById("envelopeScreen");
+          if(screen.classList.contains("is-hidden"))replayLatest();
+          else {
+            screen.addEventListener("openingfinished",replayLatest,{once:true});
+          }
+        }
       }
       const envHint = document.querySelector(".envelope-hint");
-      if (envHint && openHints[e.data.opening]) envHint.textContent = openHints[e.data.opening];
+      if (envHint) envHint.textContent = openHints[e.data.opening];
     }
   });
 
@@ -167,7 +176,11 @@
     fold: "Chạm để mở lá thư gấp 3 cánh",
     bloom: "Chạm để đón khoảnh khắc nở hoa",
     camera:"Chạm để in ảnh kỷ niệm",
-    book:"Chạm để lật trang đầu tiên"
+    book:"Chạm để lật trang đầu tiên",
+    slip:"Chạm để rút tấm thiệp khỏi bao giấy",ribbon:"Chạm để tháo dải lụa",
+    seal:"Chạm để bóc ấn nổi",blinds:"Chạm để lật từng nan ảnh",
+    fan:"Chạm để xòe quạt giấy",lantern:"Chạm để thắp đèn hoa đăng",
+    trellis:"Chạm để mở cổng hoa",contact:"Chạm để tráng dải ảnh"
   };
   const envHint = document.querySelector(".envelope-hint");
   if (envHint) envHint.textContent = openHints[opening] || openHints.envelope;

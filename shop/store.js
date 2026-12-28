@@ -130,7 +130,7 @@ const seasonalGroups={
   summer:t=>t.backdrop.key==="coast"||t.series==="instant",
   autumn:t=>t.group===3||t.series==="press",
   winter:t=>t.kind==="gala"||t.series==="orbit"||t.backdrop.key==="silk",
-  film:t=>t.series==="cinema"||t.openingMode==="camera"||t.layout==="polaroid"
+  film:t=>t.series==="cinema"||["camera","contact","blinds"].includes(t.openingMode)||t.layout==="polaroid"
 };
 let kindFilter = "wedding",seasonFilter="";
 document.querySelector(".seasons").onclick=e=>{

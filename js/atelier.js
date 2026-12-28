@@ -151,14 +151,22 @@ window.Atelier=(()=>{
     const layer=add(host,"div","ceremony show-"+mode);
     layer.setAttribute("aria-hidden","true");
     const p=Folio.plan(shop.id);
-    const art=()=>Folio.painting({print:p.printedScene!=null?p.print:({doors:22,book:35,curtain:32,envelope:30,bloom:24})[mode]});
+    function mountCover(target){
+      if(p.painted&&!shop.customPhoto){
+        target.innerHTML=Folio.painting(p);
+        return;
+      }
+      const portrait=add(target,"img","ceremonyPortrait");
+      portrait.alt="";
+      portrait.src=$("#coverPhoto").src||cfg.hero.backgroundImage;
+    }
     if(mode==="doors"||mode==="curtain"||mode==="book"){
       const stage=add(layer,"div","sceneStage");
-      stage.innerHTML=art();
+      mountCover(stage);
       for(const side of ["left","right"]){
         const leaf=add(stage,"div","wing "+side);
         if(mode==="book"){
-          if(side==="left")leaf.innerHTML=art();
+          if(side==="left")mountCover(leaf);
           else add(leaf,"strong","",cfg.hero.coupleNames);
         }else if(mode==="doors"){
           add(leaf,"span","doorRose","❖");
@@ -179,7 +187,6 @@ window.Atelier=(()=>{
       const seal=add(env,"i","sealGold","HN");
       for(let i=0;i<30;i++)add(seal,"b","").style.setProperty("--n",i);
     }
-    setTimeout(()=>layer.remove(),1900);
   }
   function setup(shop,form){
     if(!form)return;

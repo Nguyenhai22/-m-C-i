@@ -688,24 +688,33 @@
     openBtn.addEventListener("click", () => {
       if (wrapper.classList.contains("is-opening")) return;
       wrapper.classList.add("is-opening");
+      if(state.shop)screen.dataset.playing=state.shop.opening;
       changeGuestBtn.disabled = true;
       playSfx("open");
       const seal = openBtn.getBoundingClientRect();
       weddingMotion.burst(seal.left + seal.width/2, seal.top + seal.height/2);
       playMusic();
 
-      setTimeout(() => {
+      const finishOpening=()=>{
+        clearTimeout(timer);
+        document.removeEventListener("motionchange",motionChanged);
+        screen.querySelectorAll(".paperOpening,.lensScene,.ceremony").forEach(layer=>layer.remove());
         screen.classList.add("is-hidden");
         changeGuestBtn.disabled = false;
         lockPage(false);
         if(!state.shop?.teaser)$("#siteHeader a").focus({ preventScroll: true });
         document.body.classList.add("hero-ready");
-      }, weddingMotion.enabled ? 1850 : 0);
+        screen.dispatchEvent(new Event("openingfinished"));
+      };
+      const motionChanged=e=>{if(!e.detail)finishOpening();};
+      const timer=setTimeout(finishOpening,weddingMotion.enabled?1850:0);
+      document.addEventListener("motionchange",motionChanged);
     });
 
     reopenBtn.addEventListener("click", () => {
       applyGuestPersonalization();
       wrapper.classList.remove("is-opening");
+      delete screen.dataset.playing;
       screen.classList.remove("is-hidden");
       lockPage(true);
       openBtn.focus();

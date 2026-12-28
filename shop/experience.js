@@ -39,7 +39,8 @@ function sampleCode(id) { return "NG–" + String(id).padStart(2, "0"); }
 function weddingFrame(template, personal = {}, edition = "preview") {
   const url = new URL(template.kind==="wedding"?"/index.html":"/shop/event.html", location.href);
   url.searchParams.set("design", template.id);
-  url.searchParams.set("v","8");
+  url.searchParams.set("v","9");
+  const selectedOpening=personal.openingOverride || personal.extra?.opening;
   const fields = new URLSearchParams({
     lang:personal.extra?.language || document.documentElement.lang,
     ink: finish(template),
@@ -47,7 +48,7 @@ function weddingFrame(template, personal = {}, edition = "preview") {
     accent: accentFor(template),
     ground: groundFor(template),
     layout: template.layout || "arch",
-    opening: personal.openingOverride || personal.extra?.opening || template.openingMode || "envelope",
+    opening: openingModes.includes(selectedOpening) ? selectedOpening : template.openingMode,
     cover: template.coverMode || "split",
     hero: template.heroMode || "centered",
     flow: template.flowMode || "classic",

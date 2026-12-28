@@ -89,8 +89,19 @@ for (const house of houses) {
   const line=templates.filter(t=>t.collection===house);
   assert.equal(line.length,3);
   assert.equal(new Set(line.map(t=>t.layout)).size,3);
+  assert.equal(new Set(line.map(t=>t.openingMode)).size,3,house+" repeated opening");
   assert.equal(new Set(line.map(t=>t.paper.media)).size,2);
 }
+assert.equal(new Set(templates.map(t=>t.openingMode)).size,openingModes.length);
+for(const t of templates){
+  assert.equal(t.openingMode,context.Folio.openingFor(t.paper));
+  assert.equal(t.openingLabel,context.Folio.openingNames[t.openingMode][0]);
+}
+for(const [id,mode] of [[1,"envelope"],[256,"fan"],[259,"trellis"],[268,"lantern"],[280,"contact"]]){
+  assert.equal(templates[id-1].openingMode,mode);
+}
+const savedOpening = weddingFrame(templates[258],{extra:{opening:"book"}},"review");
+assert.equal(new URLSearchParams(new URL(savedOpening.match(/src="([^"]+)"/)[1].replaceAll("&amp;","&")).hash.slice(1)).get("opening"),"book");
 const personalized = weddingFrame(templates[250],{guest:"Mỹ & Anh",side:"bride",note:"Hẹn gặp"},"invite-test");
 assert.ok(personalized.includes("#embedded") && !personalized.includes("Mỹ"));
 const invitationFields = new URLSearchParams(context.currentCardFields);

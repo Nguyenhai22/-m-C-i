@@ -51,6 +51,93 @@ window.InviteEditions=(()=>{
       if(pulled)action();
     });
   }
+  // Use the image or illustration already visible on this invitation, including uploaded covers.
+  const paperModes = new Set(["slip","ribbon","seal","blinds","fan","lantern","trellis","contact"]);
+  function paperOpening(host,mode,paper,photos=[]){
+    const cover=document.querySelector(".atelierSheet .folioLive");
+    if(!cover || !paperModes.has(mode))return false;
+    host.querySelector(".paperOpening")?.remove();
+    const stage=el("div","paperOpening",host);
+    stage.dataset.mode=mode;
+    stage.setAttribute("aria-hidden","true");
+    const block=el("div","openingPrint",stage);
+    const image=cover.querySelector(".miniPicture");
+    function mountPrint(parent){
+      const frame=el("div","openingArt",parent);
+      frame.classList.toggle("illustrated",cover.classList.contains("illustrated"));
+      const copy=image.cloneNode(true);
+      if(copy.querySelector(".folioImg")&&!cover.classList.contains("illustrated")){
+        copy.querySelector(".eventPainting")?.remove();
+      }
+      frame.append(copy);
+    }
+    function mark(parent){
+      const seal=el("span","stampMark",parent);
+      seal.innerHTML=Folio.insignia(paper);
+    }
+    function pieces(parent,css,count,draw){
+      for(let i=0;i<count;i++){
+        const part=el("i",css,parent);
+        part.style.setProperty("--i",i);
+        draw?.(part,i);
+      }
+    }
+    if(mode==="blinds"){
+      pieces(block,"pictureSlat",7,(strip,i)=>{
+        mountPrint(strip);
+        strip.firstChild.style.left=(-100*i)+"%";
+      });
+    }else if(mode==="contact"){
+      // One large frame and two side frames. Fall back to the cover when there is no album.
+      const film=el("div","filmRun",block);
+      pieces(film,"filmCell",3,(cell,i)=>{
+        if(i!==1 && photos.length){
+          const img=el("img","",cell);
+          img.alt="";
+          img.src=photos[i===0?0:photos.length-1];
+        }else mountPrint(cell);
+      });
+    }else{
+      mountPrint(block);
+    }
+    const caption=el("div","openingCaption",block);
+    const title=cover.querySelector(".folioName").textContent;
+    block.dataset.type=title.length>56?"long":title.length>26?"compact":"regular";
+    el("strong","",caption,title);
+    el("span","",caption,cover.querySelector("time")?.textContent);
+    switch(mode){
+      case "slip":
+        mark(el("div","paperSleeve",stage));
+        break;
+      case "ribbon":
+        pieces(stage,"silkTie",2);
+        mark(el("div","knotCenter",stage));
+        break;
+      case "seal":
+        pieces(stage,"sealPanel",2);
+        mark(el("div","peelSeal",stage));
+        break;
+      case "fan":
+        pieces(stage,"fanPleat",13,(pleat,i)=>{
+          pleat.style.setProperty("--angle",(i-6)*13+"deg");
+          if(i%2===0)mark(pleat);
+        });
+        break;
+      case "lantern":
+        pieces(stage,"glowLantern",8,(light,i)=>{
+          light.style.left=[3,78,18,88,9,64,29,83][i]+"%";
+          light.style.setProperty("--rise",-(58+i*6)+"vh");
+        });
+        break;
+      case "trellis":
+        pieces(stage,"gardenDoor",2,door=>{
+          pieces(door,"gardenRose",6);
+          mark(door);
+        });
+        break;
+    }
+    return true;
+  }
   function lens(host,mode,src,caption){
     const layer=el("div","lensScene "+mode,host);
     layer.setAttribute("aria-hidden","true");
@@ -324,9 +411,12 @@ window.InviteEditions=(()=>{
     const actions=el("div","atelierButtons",front);
     const open=el("button","openEdition",actions,lang("Mở thiệp  ↑","Open invitation  ↑"));
     const updateHint=()=>{
-      open.textContent=shop.opening==="envelope"?lang("Kéo lên hoặc chạm ↑","Pull up or tap ↑"):lang("Mở thiệp  ↑","Open invitation  ↑");
+      const action=Folio.openingAction(shop.opening);
+      open.textContent=motion()?lang(...action)+" ↑":lang("Mở thiệp","Open invitation");
+      open.setAttribute("aria-label",lang("Mở thiệp","Open invitation")+" · "+lang(...action));
     };
     updateHint();
+    document.addEventListener("motionchange",updateHint);
     new MutationObserver(updateHint).observe(document.documentElement,{attributes:true,attributeFilter:["data-opening"]});
     open.onclick=()=>get("skipGuest").click();
     dragHandle(open,open.onclick);
@@ -349,7 +439,12 @@ window.InviteEditions=(()=>{
     }
     seal.addEventListener("click",()=>{
       if(!motion())return;
-      if(shop.opening==="camera")lens(get("envelopeScreen"),shop.opening,cfg.hero.backgroundImage,names);
+      const host=get("envelopeScreen");
+      if(paperOpening(host,shop.opening,paper,photos))return;
+      if(shop.opening==="camera"){
+        lens(host,shop.opening,cfg.hero.backgroundImage,names);
+        return;
+      }
       if(shop.opening==="bloom")scatter(seal,"petal",50);
       else scatter(seal,"wax");
     });
@@ -381,5 +476,5 @@ window.InviteEditions=(()=>{
     }
   }
   document.addEventListener("DOMContentLoaded",wedding);
-  return {scatter,lens,chapters,celebrate,dragHandle,followAudio};
+  return {scatter,lens,paperOpening,chapters,celebrate,dragHandle,followAudio};
 })();
