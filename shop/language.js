@@ -191,6 +191,18 @@ Xòe quạt giấy|Paper fan
 Thắp đèn hoa đăng|Floating lanterns
 Mở cổng hoa|Garden gate
 Tráng dải ảnh|Film contact sheet
+Cổng sắt dinh thự|Estate iron gate
+Vén mạng voan lụa|Silk veil reveal
+Ánh kim dập nổi|Foil shimmer
+Đổi ảnh|Replace photo
+Đổi video|Replace video
+Xóa video|Remove video
+Đổi nhạc|Replace audio
+Xóa nhạc|Remove audio
+Xác nhận xóa?|Confirm remove?
+Ảnh chính & thông tin|Cover, portraits & QR
+Video & nhạc nền|Video & music
+Mở khóa từ gói|Unlocked from plan
 Mọi mức giá|Any price
 Dưới 199.000đ|Under ₫199,000
 Từ 299.000đ|From ₫299,000

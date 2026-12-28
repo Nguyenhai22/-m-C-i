@@ -83,11 +83,30 @@ function planFeatures(tier){
     tier.mp3?planText("MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music"),
     tier.intro?planText("MP4 + phim mở đầu","MP4 + intro"):tier.video?"MP4":planText("Không video","No video"),
     tier.chapters?planText("Album theo chương","Story chapters"):"",
-    tier.album&&!tier.legacy?planText("Lật trang","Flip album"):""
+    tier.album&&!tier.legacy?planText("Lật trang","Flip album"):"",
+    tier.signature&&!tier.legacy?planText("Bộ ba ảnh & ép kim","Triptych & foil"):""
   ].filter(Boolean).join(" · ");
 }
+function planChip(label,on){
+  return `<span class="tierChip ${on?"is-on":"is-off"}">${on?"✓":"—"} ${label}</span>`;
+}
 function planNote(tier){
-  return `<div class="planNote" data-level="${tier.level}"><b>${tier.name}</b> · ${tier.detail}<small>${planFeatures(tier)}</small></div>`;
+  const next = tier.level < Folio.packages.length - 1 ? Folio.packageFor(Folio.packages[tier.level+1][0]) : null;
+  const pct = Math.min(100, Math.round(tier.photos / 24 * 100));
+  return `<div class="planNote" data-level="${tier.level}">
+    <div class="planNoteHead"><b>${tier.name}</b> · ${tier.detail}</div>
+    <div class="planChips">
+      <span class="tierChip is-on">${tier.photos}/24 ${planText("ảnh","photos")}</span>
+      ${planChip("MP3",tier.mp3)}
+      ${planChip("MP4",tier.video)}
+      ${planChip(planText("Phim mở đầu","Film intro"),tier.intro)}
+      ${planChip(planText("Theo chương","Chapters"),tier.chapters)}
+      ${planChip(planText("Lật trang","Flip album"),tier.album&&!tier.legacy)}
+      ${planChip(planText("Dấu ấn","Signature"),tier.signature&&!tier.legacy)}
+    </div>
+    <div class="planMeter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    ${next&&!tier.legacy?`<small class="planUpgrade">${planText("Lên gói","Next tier")} <strong>${next.name} (${money(next.base)})</strong>: ${next.detail}</small>`:""}
+  </div>`;
 }
 function selectTier(value){
   priceSelect.value=value;
@@ -114,21 +133,51 @@ byId("planTabs").onclick=e=>{
   }
 };
 byId("heroPlans").onclick=byId("comparePlans").onclick=()=>{
+  const mark=on=>on?`<span class="cmpYes" aria-label="${planText("Có","Yes")}">✓</span>`:`<span class="cmpNo" aria-label="${planText("Không","No")}">—</span>`;
   show(`<div class="planCompare"><h2>${planText("So sánh 7 gói thiệp","Compare all seven plans")}</h2>
-    <p>${planText("Mỗi gói cao hơn bao gồm quyền lợi của các gói trước. Số ảnh tính riêng cho album. Giảm giá không làm thay đổi quyền lợi.","Each tier includes the previous benefits. Photo limits apply to the album only. Coupons do not change your plan.")}</p>
-    ${Folio.packages.map(([price])=>{
-      const tier=Folio.packageFor(price);
-      return `<button type="button" data-price="${price}"><strong>${money(price)}</strong>${planNote(tier)}<span aria-hidden="true">→</span></button>`;
-    }).join("")}</div>`);
-  dialog.querySelector(".planCompare").onclick=e=>{
-    const button=e.target.closest("[data-price]");
-    if(!button)return;
+    <p>${planText("Mỗi gói cao hơn bao gồm toàn bộ quyền lợi của gói trước và khác biệt rõ cả về giao diện, hiệu ứng lẫn dung lượng ảnh/video. Bấm vào gói bất kỳ để lọc mẫu.","Each higher tier includes all previous benefits with clearer visual finishes, effects and media limits. Select any tier to filter designs.")}</p>
+    <div class="planMatrixWrap">
+      <table class="planMatrix">
+        <thead><tr>
+          <th>${planText("Gói & giá","Tier & price")}</th>
+          <th>${planText("Ảnh album","Album")}</th>
+          <th>MP3</th>
+          <th>MP4</th>
+          <th>${planText("Phim mở đầu","Film intro")}</th>
+          <th>${planText("Theo chương","Chapters")}</th>
+          <th>${planText("Lật trang","Flip album")}</th>
+          <th>${planText("Dấu ấn","Signature")}</th>
+        </tr></thead>
+        <tbody>
+        ${Folio.packages.map(([price])=>{
+          const tier=Folio.packageFor(price);
+          return `<tr data-price="${price}" data-level="${tier.level}" tabindex="0" role="button">
+            <td><strong>${tier.name}</strong><small>${money(price)}</small><em>${tier.detail}</em></td>
+            <td><b>${tier.photos}</b> ${planText("ảnh","photos")}</td>
+            <td>${mark(tier.mp3)}</td>
+            <td>${mark(tier.video)}</td>
+            <td>${mark(tier.intro)}</td>
+            <td>${mark(tier.chapters)}</td>
+            <td>${mark(tier.album)}</td>
+            <td>${mark(tier.signature)}</td>
+          </tr>`;
+        }).join("")}
+        </tbody>
+      </table>
+    </div>
+    <p class="planMatrixHint">${planText("Tất cả gói đều dễ dàng chỉnh sửa, đổi ảnh, đổi/xóa video và nhạc nền bất kỳ lúc nào sau khi kích hoạt.","Every plan lets you easily replace photos, swap or remove videos and music anytime after activation.")}</p>
+    </div>`);
+  const matrix=dialog.querySelector(".planCompare");
+  const choose=tr=>{
+    if(!tr)return;
     dialog.close();
     clearFilters();
     savedOnly=false;
-    selectTier(button.dataset.price);
+    selectTier(tr.dataset.price);
     byId("priceGuide").scrollIntoView({block:"start"});
   };
+  matrix.onclick=e=>choose(e.target.closest("tr[data-price]"));
+  matrix.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")choose(e.target.closest("tr[data-price]"));};
 };
 
 let quiet=false;
@@ -396,7 +445,7 @@ function render() {
           </span>
         </span>
         <span class="row"><strong>${escapeText(t.name)}</strong><b>${money(t.price)}</b></span>
-        <span class="planLine" data-level="${tier.level}"><b>${tier.name}</b> ${tier.photos} ${planText("ảnh","photos")} · ${tier.album?planText("Lật trang","Flip album"):tier.chapters?planText("Theo chương","Chapters"):tier.intro?planText("Phim mở đầu","Film intro"):tier.video?"MP4":planText("Không video","No video")}</span>
+        <span class="planLine" data-level="${tier.level}"><b>${tier.name}</b> ${tier.photos} ${planText("ảnh","photos")} · ${tier.signature?planText("Bộ ba ảnh & ép kim","Triptych & foil"):tier.album?planText("Lật trang","Flip album"):tier.chapters?planText("Theo chương","Chapters"):tier.intro?planText("Phim mở đầu","Film intro"):tier.video?planText("Video MP4","MP4 video"):tier.mp3?planText("MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music")}</span>
         <span class="card-recipe" aria-label="Thông số mẫu">
           <i>${escapeText(Folio.finish(t.paper).label)}</i>
           <i>${escapeText(t.openingLabel || "")}</i>
@@ -874,7 +923,7 @@ function customize(rental = null) {
       form.elements[!raw.names.trim() ? "names" : "venue"].focus();
       return;
     }
-    const extraFields = {music: raw.music, occasion: raw.occasion,language:raw.language,mode:raw.mode,intro:raw.intro,effect:raw.effect,photoFx:raw.photoFx,tone:raw.tone};
+    const extraFields = {music: raw.music === "localPreview" ? "piano" : raw.music, occasion: raw.occasion,language:raw.language,mode:raw.mode,intro:raw.intro,effect:raw.effect,photoFx:raw.photoFx,tone:raw.tone};
     ["groomParents", "brideParents", "contactPhone", "groomBank", "groomAccount", "groomOwner", "brideBank", "brideAccount", "brideOwner", "customNote"].forEach(k => {
       if (raw[k]?.trim()) extraFields[k] = raw[k].trim();
     });

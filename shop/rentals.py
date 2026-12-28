@@ -24,7 +24,7 @@ def check_slot(price,slot):
     if slot=="film" and price<199000:
         raise Problem(403,"Video MP4 dành cho gói từ 199.000đ.")
     if slot=="music" and price<149000:
-        raise Problem(403,"Nhạc MP3 riêng dành cho gói từ 149.000đ.")
+        raise Problem(403,"Tự tải nhạc riêng (MP3/M4A/WAV/OGG) dành cho gói từ 149.000đ.")
     if slot.startswith("photo") and int(slot[5:])>album_limit(price):
         raise Problem(403,f"Gói này cho phép tối đa {album_limit(price)} ảnh album.")
 
@@ -148,8 +148,16 @@ def image_or_media(slot, raw):
         raise ValueError("Tệp không hợp lệ.")
     if slot=="film" and raw[4:8]==b"ftyp" and len(raw)<=40*1024*1024:
         return "video/mp4"
-    if slot=="music" and len(raw)<=12*1024*1024 and (raw.startswith(b"ID3") or raw[:2] in (b"\xff\xfb",b"\xff\xf3",b"\xff\xf2")):
-        return "audio/mpeg"
+    if slot=="music" and len(raw)<=12*1024*1024:
+        if raw.startswith(b"ID3") or (len(raw)>=2 and raw[0]==0xFF and (raw[1]&0xE0)==0xE0):
+            return "audio/mpeg"
+        if len(raw)>=12 and raw[4:8]==b"ftyp":
+            return "audio/mp4"
+        if len(raw)>=12 and raw[:4]==b"RIFF" and raw[8:12]==b"WAVE":
+            return "audio/wav"
+        if raw.startswith(b"OggS"):
+            return "audio/ogg"
+        raise ValueError("Chỉ hỗ trợ nhạc MP3, M4A, WAV hoặc OGG (tối đa 12 MB).")
     if slot not in ("film","music") and len(raw)<=2*1024*1024 and raw.startswith(b"\xff\xd8\xff") and raw.endswith(b"\xff\xd9"):
         return "image/jpeg"
     raise ValueError("Kiểm tra định dạng hoặc dung lượng tệp.")

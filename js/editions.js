@@ -52,7 +52,7 @@ window.InviteEditions=(()=>{
     });
   }
   // Use the image or illustration already visible on this invitation, including uploaded covers.
-  const paperModes = new Set(["slip","ribbon","seal","blinds","fan","lantern","trellis","contact"]);
+  const paperModes = new Set(["slip","ribbon","seal","blinds","fan","lantern","trellis","contact","gate","veil","foil"]);
   function paperOpening(host,mode,paper,photos=[]){
     const cover=document.querySelector(".atelierSheet .folioLive");
     if(!cover || !paperModes.has(mode))return false;
@@ -134,6 +134,27 @@ window.InviteEditions=(()=>{
           pieces(door,"gardenRose",6);
           mark(door);
         });
+        break;
+      case "gate":
+        pieces(stage,"ironGate",2,leaf=>{
+          const bars=el("span","gateBars",leaf);
+          pieces(bars,"gateBar",5);
+          el("i","gateArch",leaf);
+          mark(leaf);
+        });
+        el("div","gateCrest",stage).innerHTML=Folio.insignia(paper);
+        break;
+      case "veil":
+        pieces(stage,"silkVeil",2,drape=>{
+          el("i","veilLace",drape);
+          el("i","veilSheen",drape);
+        });
+        el("div","veilHalo",stage);
+        break;
+      case "foil":
+        el("div","foilBackdrop",stage);
+        el("div","foilSweep",stage);
+        mark(el("div","foilCrest",stage));
         break;
     }
     return true;

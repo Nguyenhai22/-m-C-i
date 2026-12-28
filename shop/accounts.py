@@ -1,10 +1,13 @@
 """Customer identity, verified by Supabase Auth. Sessions live only in this server process."""
+import hashlib
+import hmac
 import json
 import os
 import secrets
 import threading
 import time
 from http.cookies import SimpleCookie, CookieError
+from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -71,10 +74,37 @@ def current_user(handler):
         return identity
 
 
+def local_test_login(handler, identifier, password):
+    local = handler.server.server_address[0] in ("127.0.0.1", "::1")
+    if not local or os.getenv("NEP_HTTPS"):
+        return None
+    data_dir = Path(os.getenv("NEP_DATA", Path.home() / ".nep-giay"))
+    cfg_path = data_dir / "test-account.json"
+    if not cfg_path.is_file():
+        return None
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if not cfg.get("enabled"):
+            return None
+        salt = bytes.fromhex(cfg["salt"])
+        expected = bytes.fromhex(cfg["hash"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    ident = identifier.strip().lower()
+    allowed = {str(cfg.get("username", "")).strip().lower(), str(cfg.get("email", "")).strip().lower()}
+    allowed.discard("")
+    if not ident or ident not in allowed:
+        return None
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, int(cfg.get("iterations", 200000)))
+    if not hmac.compare_digest(digest, expected):
+        raise Problem(401, "Sai mật khẩu tài khoản test.")
+    return {"id": cfg["uid"], "email": cfg["email"], "local_test": True}
+
+
 def authenticate(handler, action, data):
     if action == "session" and data is None:
         user = current_user(handler)
-        return {"email": user["email"] if user else None}
+        return {"email": user["email"] if user else None, "local_test": bool(user and user.get("local_test"))}
     if action == "logout" and data is not None:
         with lock:
             sessions.pop(session_id(handler), None)
@@ -84,7 +114,22 @@ def authenticate(handler, action, data):
         raise Problem(404, "Không tìm thấy thao tác.")
     throttle(handler.client_address[0], "auth")
     email, password = data.get("email"), data.get("password")
-    if not isinstance(email,str) or "@" not in email or not isinstance(password,str) or not password:
+    if not isinstance(email,str) or not email.strip() or not isinstance(password,str) or not password:
+        raise Problem(400, "Nhập email và mật khẩu.")
+    if action == "login":
+        test_user = local_test_login(handler, email, password)
+        if test_user:
+            handler.signed_in(test_user)
+            sid = secrets.token_urlsafe(32)
+            ttl = 86400
+            with lock:
+                sessions.pop(session_id(handler), None)
+                for old in [k for k,v in sessions.items() if v["expires"] <= time.time()]:
+                    sessions.pop(old)
+                sessions[sid] = {"id": test_user["id"], "email": test_user["email"], "expires": time.time()+ttl, "local_test": True}
+            handler.session_cookie = f"nep_session={sid}; Path=/shop/; Max-Age={ttl}; HttpOnly; SameSite=Strict"
+            return {"email": test_user["email"], "local_test": True}
+    if "@" not in email:
         raise Problem(400, "Nhập email và mật khẩu.")
     if action == "signup" and len(password) < 10:
         raise Problem(400, "Mật khẩu cần ít nhất 10 ký tự.")

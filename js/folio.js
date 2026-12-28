@@ -182,12 +182,14 @@ window.Folio=(()=>{
     ribbon:["Tháo dải lụa","Silk ribbon"],seal:["Bóc ấn nổi","Embossed seal"],
     blinds:["Lật từng nan ảnh","Picture blinds"],fan:["Xòe quạt giấy","Paper fan"],
     lantern:["Thắp đèn hoa đăng","Floating lanterns"],trellis:["Mở cổng hoa","Garden gate"],
-    contact:["Tráng dải ảnh","Film contact sheet"]
+    contact:["Tráng dải ảnh","Film contact sheet"],
+    gate:["Cổng sắt dinh thự","Estate iron gate"],veil:["Vén mạng voan lụa","Silk veil reveal"],
+    foil:["Ánh kim dập nổi","Foil shimmer"]
   };
   const byFormat={
-    arch:["envelope","slip"],minimal:["slip","fold"],poster:["slip","envelope"],
+    arch:["envelope","slip"],minimal:["foil","fold"],poster:["slip","envelope"],
     split:["ribbon","doors"],duotone:["fold","ribbon"],medallion:["bloom","ribbon"],
-    champagne:["seal","curtain"],magazine:["book","blinds"],heirloom:["seal","envelope"],
+    champagne:["veil","curtain"],magazine:["book","blinds"],heirloom:["seal","gate"],
     polaroid:["camera","blinds"],press:["book","fold"],orbit:["fan","blinds"],
     instant:["camera","blinds"],silk:["fan","ribbon"],garden:["bloom","curtain"],cinema:["blinds","curtain"]
   };
@@ -200,7 +202,9 @@ window.Folio=(()=>{
     const actions={
       envelope:["Mở phong bì","Open envelope"],curtain:["Vén rèm lụa","Draw curtains"],
       doors:["Mở cửa vòm","Open doors"],fold:["Mở thư gấp","Unfold letter"],
-      bloom:["Chạm để hoa nở","Tap to bloom"],camera:["In ảnh lấy liền","Print photo"]
+      bloom:["Chạm để hoa nở","Tap to bloom"],camera:["In ảnh lấy liền","Print photo"],
+      gate:["Mở cổng dinh thự","Open estate gate"],veil:["Vén mạng voan","Part silk veil"],
+      foil:["Đón ánh ép kim","Reveal foil press"]
     };
     return actions[mode] || openingNames[mode];
   }

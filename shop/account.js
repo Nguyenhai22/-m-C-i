@@ -1,7 +1,13 @@
 const stateLabels = {pending:"Chờ thanh toán",active:"Đang chia sẻ",draft:"Bản nháp",paused:"Tạm dừng",expired:"Hết hạn"};
 const until = seconds => seconds ? new Date(seconds*1000).toLocaleString("vi-VN",{dateStyle:"medium",timeStyle:"short"}) : "";
 const songs = {piano:"Piano",box:"Hộp nhạc",acoustic:"Acoustic dịu",off:"Không nhạc nền"};
-let sampleAudio;
+let sampleAudio, localMusicUrl = "";
+const AUDIO_ACCEPT = ".mp3,.m4a,.wav,.ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg";
+const isAudioFile = file => {
+  const name = (file?.name || "").toLowerCase();
+  const type = (file?.type || "").toLowerCase();
+  return /\.(mp3|m4a|wav|ogg)$/.test(name) || ["audio/mpeg","audio/mp3","audio/mp4","audio/x-m4a","audio/aac","audio/wav","audio/x-wav","audio/ogg"].includes(type);
+};
 
 function stopSampleMusic() {
   sampleAudio?.pause();
@@ -9,12 +15,27 @@ function stopSampleMusic() {
 }
 function songPicker(selected, rental) {
   const tracks = {...songs};
-  if (rental?.slots.includes("music")) tracks.upload = "MP3 của tôi";
-  byId("songs").innerHTML = `<label class="field">Nhạc khi mở thiệp<select name="music" id="song">
-    ${Object.entries(tracks).map(([id,name])=>`<option value="${id}">${name}</option>`).join("")}</select></label>
-    <button type="button" id="listen" class="textBtn">▷ Nghe thử</button>`;
+  const tier = Folio.packageFor(rental ? rental.package_price : chosen?.price);
+  const hasUploaded = Boolean(tier.mp3 && rental?.slots.includes("music"));
+  if (hasUploaded) tracks.upload = "Nhạc của tôi";
+  else if (tier.mp3 && !rental && localMusicUrl) tracks.localPreview = "Nhạc nghe thử";
+  const quickBtn = tier.mp3
+    ? (rental
+        ? `<button type="button" id="quickMusicUpload" class="assetBtn is-primary">${hasUploaded?"Đổi nhạc riêng":"+ Tải nhạc riêng"}</button>`
+        : `<label class="assetBtn is-primary quickMusicPick">${localMusicUrl?"Đổi nhạc thử":"+ Tải nhạc thử"}<input type="file" id="tryMusicInput" accept="${AUDIO_ACCEPT}" hidden></label>`)
+    : "";
+  const note = tier.mp3
+    ? (rental
+        ? `<small class="musicHint">Hỗ trợ MP3, M4A, WAV, OGG · tối đa 12 MB.${hasUploaded?" Đã có nhạc riêng trên thiệp.":""}</small>`
+        : `<small class="musicHint">Nghe thử trực tiếp trước khi đặt (MP3, M4A, WAV, OGG · tối đa 12 MB). Vào <b>Thiệp của tôi</b> sau khi mua để tải lên.</small>`)
+    : `<small class="musicHint is-locked">🔒 Tự tải nhạc riêng mở khóa từ gói <b>Thanh nhã (149.000đ)</b>. Gói Tinh khôi (99.000đ) dùng nhạc có sẵn.</small>`;
+  byId("songs").innerHTML = `<div class="songRow">
+    <label class="field">Nhạc khi mở thiệp<select name="music" id="song">
+      ${Object.entries(tracks).map(([id,name])=>`<option value="${id}">${name}</option>`).join("")}</select></label>
+    <div class="songActions"><button type="button" id="listen" class="textBtn">▷ Nghe thử</button>${quickBtn}</div>
+  </div>${note}`;
   const select = byId("song"), play = byId("listen");
-  select.value = tracks[selected] ? selected : "piano";
+  select.value = tracks[selected] ? selected : (tracks.localPreview ? "localPreview" : "piano");
   let playing = false;
   select.onchange = () => {
     stopSampleMusic();
@@ -26,12 +47,34 @@ function songPicker(selected, rental) {
   play.onclick = () => {
     if (playing) return select.onchange();
     if (select.value==="upload") {
-      sampleAudio = new Audio("api/personal/"+rental.token+"/music");
+      sampleAudio = new Audio(`api/personal/${rental.token}/music?v=${rental.version||0}`);
       sampleAudio.onended = select.onchange;
-      sampleAudio.play().catch(()=>{ select.onchange(); toast("Chưa phát được MP3."); });
+      sampleAudio.play().catch(()=>{ select.onchange(); toast("Chưa phát được tệp nhạc này."); });
+    } else if (select.value==="localPreview" && localMusicUrl) {
+      sampleAudio = new Audio(localMusicUrl);
+      sampleAudio.onended = select.onchange;
+      sampleAudio.play().catch(()=>{ select.onchange(); toast("Chưa phát được tệp nhạc này."); });
     } else weddingPlayer.start(select.value);
     playing = true;
     play.textContent = "Ⅱ Dừng";
+  };
+  const qBtn = byId("quickMusicUpload");
+  if (qBtn) qBtn.onclick = () => {
+    const input = document.querySelector('#fileList input[data-slot="music"]');
+    if (input) input.click();
+    else toast("Không tìm thấy ô tải nhạc.");
+  };
+  const tryInput = byId("tryMusicInput");
+  if (tryInput) tryInput.onchange = () => {
+    const file = tryInput.files?.[0];
+    tryInput.value = "";
+    if (!file) return;
+    if (file.size > 12*1024*1024) return toast("Tệp nhạc vượt quá 12 MB.");
+    if (!isAudioFile(file)) return toast("Chỉ hỗ trợ nhạc MP3, M4A, WAV hoặc OGG.");
+    if (localMusicUrl) URL.revokeObjectURL(localMusicUrl);
+    localMusicUrl = URL.createObjectURL(file);
+    songPicker("localPreview", null);
+    toast("Đã nạp nhạc nghe thử. Bấm ▷ Nghe thử để phát.");
   };
 }
 function accountLabel(email) {
@@ -42,7 +85,7 @@ function authForm(next = myOrders, signup = false, email = "", verify = false) {
     <h2>${signup?"Tạo tài khoản":"Đăng nhập"}</h2>
     <p>${verify?"Mở email để xác nhận tài khoản rồi quay lại đăng nhập.":"Lưu đơn, chỉnh thiệp và theo dõi khách tham dự ở cùng một nơi."}</p>
     <form id="accountForm">
-      <label class="field">Email<input name="email" type="email" autocomplete="email" required value="${escapeText(email)}"></label>
+      <label class="field">${signup?"Email":"Email hoặc tài khoản"}<input name="email" type="${signup?"email":"text"}" autocomplete="username" required value="${escapeText(email)}"></label>
       <label class="field">Mật khẩu ${signup?"· ít nhất 10 ký tự":""}<input name="password" required type="password" autocomplete="${signup?"new":"current"}-password" minlength="${signup?10:1}"></label>
       <p role="alert" id="loginError"></p>
       <div class="actions"><button class="primary">${signup?"Đăng ký":"Đăng nhập"}</button>
@@ -362,46 +405,110 @@ function rentalEditor(form,o){
   slugPreview();
   function readForm(){
     const {names,date,venue,published,slug,shareCover,...extra}=Object.fromEntries(new FormData(form));
+    if (extra.music==="localPreview") delete extra.music;
     return {names,date,venue,slug:slug.replace(/^-|-$/g,""),shareCover:!!shareCover,published:!!published,extra:{...extra,album:album.join(","),opening:extra.opening||template.openingMode},version:o.version};
   }
   let busy=false;
-  async function change(fn){
+  async function change(fn,doneMsg="Đã lưu."){
     if(busy) return;
     busy=true;
     const buttons=[...form.querySelectorAll("button,input[type=file]")].filter(el=>!el.disabled);
     buttons.forEach(el=>el.disabled=true);
-    const message=form.querySelector("#fileStatus");
-    message.textContent="Đang lưu…";
-    try{ await fn(); message.textContent="Đã lưu."; }
-    catch(err){message.textContent=err.message;toast(err.message);}
+    setStatus("Đang lưu…","busy");
+    try{ await fn(); setStatus(doneMsg,"ok"); toast(doneMsg); }
+    catch(err){setStatus(err.message,"error");toast(err.message);}
     finally{busy=false;buttons.forEach(el=>el.disabled=false);assets.querySelectorAll("button,input").forEach(el=>el.disabled=false);}
   }
-  const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"MP3 · 12 MB",film:"MP4 · 40 MB"};
+  const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"Nhạc riêng (MP3/M4A/WAV) · 12 MB",film:"Video MP4 · tối đa 40 MB"};
   if(template.kind!=="wedding") for(const k of ["groom","bride","groomQR","brideQR"]) delete labels[k];
-  if(!tier.mp3)delete labels.music;
-  if(!tier.video)delete labels.film;
+  const photoSlots=Object.keys(labels).filter(k=>!["music","film"].includes(k));
+  const mediaLabels={music:"nhạc nền",film:"video",cover:"ảnh bìa",groom:"ảnh chú rể",bride:"ảnh cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu"};
+  let pendingRemove="",removeTimer;
+  function clearConfirm(){
+    pendingRemove="";
+    clearTimeout(removeTimer);
+  }
+  function setStatus(text,kind=""){
+    const message=form.querySelector("#fileStatus");
+    if(!message)return;
+    message.textContent=text;
+    message.dataset.kind=kind;
+  }
+  function fileActionText(slot,present){
+    if(slot==="film") return present?"Đổi video":"+ Tải video";
+    if(slot==="music") return present?"Đổi nhạc":"+ Tải nhạc";
+    return present?"Đổi ảnh":"+ Thêm";
+  }
+  function removeActionText(slot){
+    if(pendingRemove===slot) return "Xác nhận xóa?";
+    if(slot==="film") return "Xóa video";
+    if(slot==="music") return "Xóa nhạc";
+    return "Xóa";
+  }
+  function mediaTile(slot){
+    const allowed=slot==="film"?tier.video:tier.mp3;
+    if(!allowed){
+      const req=slot==="film"?"Ánh kim · 199.000đ":"Thanh nhã · 149.000đ";
+      return `<div class="asset assetLocked" data-drop="${slot}">
+        <strong class="assetTitle">${labels[slot]}</strong>
+        <span class="lockNote">Mở khóa từ gói ${req}</span>
+      </div>`;
+    }
+    const present=o.slots.includes(slot);
+    const accept=slot==="film"?"video/mp4":AUDIO_ACCEPT;
+    const src=`${slotURL(slot)}?v=${o.version}`;
+    const preview=present
+      ?(slot==="film"
+        ?`<video class="assetVideo" controls playsinline preload="metadata" src="${src}"></video>`
+        :`<audio class="assetAudio" controls preload="metadata" src="${src}"></audio>`)
+      :`<div class="assetEmpty">${slot==="film"?"Chưa có video MP4":"Chưa có nhạc riêng (MP3/M4A/WAV/OGG)"}</div>`;
+    return `<div class="asset assetMedia ${present?"hasFile":""}" data-drop="${slot}">
+      <strong class="assetTitle">${labels[slot]}</strong>
+      ${preview}
+      <div class="assetActions">
+        <button type="button" class="assetBtn is-primary" data-replace="${slot}">${fileActionText(slot,present)}</button>
+        ${present?`<button type="button" class="assetBtn is-danger ${pendingRemove===slot?"is-confirm":""}" data-remove="${slot}">${removeActionText(slot)}</button>`:""}
+      </div>
+      <input type="file" class="slotFileInput" data-slot="${slot}" accept="${accept}" hidden>
+      <small class="dropHint">Kéo thả tệp vào ô này hoặc bấm nút để đổi</small>
+    </div>`;
+  }
   function tile(slot,index){
     const present=o.slots.includes(slot)||(slot==="cover"&&o.has_cover);
-    const format=slot==="music"?"audio/mpeg":slot==="film"?"video/mp4":"image/jpeg,image/png,image/webp";
-    const photo=format.startsWith("image");
-    return `<div class="asset">
-    ${present&&photo?`<img alt="" src="${slotURL(slot)}?v=${o.version}">`:""}
-    <label>${labels[slot]||"Ảnh "+(index+1)}<input type="file" data-slot="${slot}" accept="${format}"><span>${present?"Thay tệp":"+ Thêm"}</span></label>
-    <div>${present&&index>0?`<button type="button" data-move="-1" data-pos="${index}" aria-label="Đưa lên trước">←</button>`:""}
-    ${index>=0&&index<album.length-1?`<button type="button" data-move="1" data-pos="${index}" aria-label="Chuyển ra sau">→</button>`:""}
-    ${present?`<button type="button" data-remove="${slot}">Xóa</button>`:""}</div></div>`;
+    const isAlbum=typeof index==="number";
+    const src=`${slotURL(slot)}?v=${o.version}`;
+    return `<div class="asset ${present?"hasFile":""}" data-drop="${slot}">
+      ${isAlbum?`<span class="assetIndex">#${index+1}</span>`:""}
+      <strong class="assetTitle">${labels[slot]||"Ảnh album "+(index+1)}</strong>
+      ${present?`<img alt="" src="${src}">`:`<div class="assetEmpty">Chưa có ảnh</div>`}
+      <div class="assetActions">
+        <button type="button" class="assetBtn is-primary" data-replace="${slot}">${fileActionText(slot,present)}</button>
+        ${isAlbum&&present&&index>0?`<button type="button" class="assetBtn" data-move="-1" data-pos="${index}" aria-label="Đưa lên trước" title="Đưa lên trước">←</button>`:""}
+        ${isAlbum&&present&&index<album.length-1?`<button type="button" class="assetBtn" data-move="1" data-pos="${index}" aria-label="Chuyển ra sau" title="Chuyển ra sau">→</button>`:""}
+        ${present?`<button type="button" class="assetBtn is-danger ${pendingRemove===slot?"is-confirm":""}" data-remove="${slot}">${removeActionText(slot)}</button>`:""}
+      </div>
+      <input type="file" class="slotFileInput" data-slot="${slot}" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>`;
   }
   function files(){
     const free=Array.from({length:tier.photos},(_,i)=>"photo"+(i+1)).find(s=>!album.includes(s));
-    form.querySelector(".albumBatch").hidden=!free;
-    form.querySelector("#fileList").innerHTML=`<div class="assetGrid">${Object.keys(labels).map(slot=>tile(slot)).join("")}</div>
-    <h3>Album · ${album.length}/${tier.photos}</h3><div class="assetGrid">${album.map(tile).join("")}${free?tile(free,album.length):""}</div>`;
+    const batchLabel=form.querySelector(".albumBatch");
+    batchLabel.hidden=!free;
+    batchLabel.classList.add("albumDrop");
+    form.querySelector("#fileList").innerHTML=`
+      <h3 class="assetHeading">Ảnh chính &amp; thông tin</h3>
+      <div class="assetGrid">${photoSlots.map(slot=>tile(slot)).join("")}</div>
+      <h3 class="assetHeading">Video &amp; nhạc nền</h3>
+      <div class="assetMediaGrid">${mediaTile("film")}${mediaTile("music")}</div>
+      <h3 class="assetHeading">Album ảnh · ${album.length}/${tier.photos} ảnh</h3>
+      <div class="assetGrid">${album.map(tile).join("")}${free?tile(free,album.length):""}</div>`;
   }
   files();
   const crop=byId("crop");
   const assets=byId("fileList");
   function update(slot,removed){
     if (!form.isConnected) return;
+    clearConfirm();
     if (removed) {
       o.slots=o.slots.filter(s=>s!==slot);
       if(album.includes(slot)) album.splice(album.indexOf(slot),1);
@@ -416,18 +523,77 @@ function rentalEditor(form,o){
     files();
     if(busy) assets.querySelectorAll("button,input").forEach(el=>el.disabled=true);
   }
+  function slotFriendly(slot){
+    return mediaLabels[slot] || (slot.startsWith("photo")?"ảnh album":"tệp");
+  }
+  function handleFile(slot,file){
+    if(!file||!slot) return;
+    const cap=slot==="film"?40:slot==="music"?12:20;
+    if(file.size>cap*1024*1024) return toast("Tệp vượt quá "+cap+" MB.");
+    const upload=blob=>change(()=>storeAsset(slot,blob),`Đã cập nhật ${slotFriendly(slot)}.`);
+    if(slot==="film"){
+      if(file.type && file.type!=="video/mp4") return toast("Vui lòng chọn video định dạng MP4.");
+      return upload(file);
+    }
+    if(slot==="music"){
+      if(!isAudioFile(file)) return toast("Chỉ hỗ trợ nhạc định dạng MP3, M4A, WAV hoặc OGG.");
+      return upload(file);
+    }
+    cropPhoto(crop,file,upload).catch(()=>toast("Không đọc được ảnh này."));
+  }
   assets.onclick=e=>{
-    const {move,pos,remove}=e.target.dataset;
-    if(move){
-      const i=Number(pos),j=i+Number(move);
+    const replaceBtn=e.target.closest("button[data-replace]");
+    if(replaceBtn){
+      clearConfirm();
+      const input=assets.querySelector(`input[data-slot="${replaceBtn.dataset.replace}"]`);
+      if(input) input.click();
+      return;
+    }
+    const moveBtn=e.target.closest("button[data-move]");
+    if(moveBtn){
+      clearConfirm();
+      const i=Number(moveBtn.dataset.pos),j=i+Number(moveBtn.dataset.move);
       [album[i],album[j]]=[album[j],album[i]];
       files();
+      setStatus("Đã đổi vị trí ảnh · Bấm Lưu thiệp để lưu thứ tự.","ok");
+      return;
     }
-    if(remove&&confirm("Xóa tệp này khỏi thiệp ngay?")) change(async()=>{
-      o.version=(await request("edit/"+o.token,{remove,version:o.version})).version;
-      update(remove,true);
-    });
+    const removeBtn=e.target.closest("button[data-remove]");
+    if(removeBtn){
+      const slot=removeBtn.dataset.remove;
+      if(pendingRemove!==slot){
+        clearConfirm();
+        pendingRemove=slot;
+        files();
+        setStatus(`Bấm "Xác nhận xóa?" một lần nữa để xóa ${slotFriendly(slot)}.`,"warn");
+        removeTimer=setTimeout(()=>{pendingRemove="";files();setStatus("");},4500);
+        return;
+      }
+      clearConfirm();
+      change(async()=>{
+        o.version=(await request("edit/"+o.token,{remove:slot,version:o.version})).version;
+        update(slot,true);
+      },`Đã xóa ${slotFriendly(slot)} khỏi thiệp.`);
+    }
   };
+  assets.addEventListener("dragover",e=>{
+    const card=e.target.closest("[data-drop]:not(.assetLocked)");
+    if(!card)return;
+    e.preventDefault();
+    card.classList.add("is-dragover");
+  });
+  assets.addEventListener("dragleave",e=>{
+    const card=e.target.closest("[data-drop]");
+    if(card && !card.contains(e.relatedTarget)) card.classList.remove("is-dragover");
+  });
+  assets.addEventListener("drop",e=>{
+    const card=e.target.closest("[data-drop]:not(.assetLocked)");
+    if(!card)return;
+    e.preventDefault();
+    card.classList.remove("is-dragover");
+    const file=e.dataTransfer?.files?.[0];
+    if(file) handleFile(card.dataset.drop,file);
+  });
   async function storeAsset(slot,blob){
     if(!blob||(!["music","film"].includes(slot)&&blob.size>2097152)) throw Error("Ảnh quá lớn, vui lòng cắt nhỏ hơn.");
     const res=await fetch("api/upload/"+o.token+"/"+slot,{method:"POST",headers:{"X-Version":String(o.version)},body:blob});
@@ -435,10 +601,9 @@ function rentalEditor(form,o){
     o.version=(await res.json()).version;
     if(form.isConnected) update(slot,false);
   }
-  const batch=byId("albumUpload"),progress=byId("batchProgress");
-  batch.onchange=()=>{
-    const list=Array.from(batch.files);
-    batch.value="";
+  const batch=byId("albumUpload"),progress=byId("batchProgress"),batchBox=form.querySelector(".albumBatch");
+  function handleBatch(filesInput){
+    const list=Array.from(filesInput||[]);
     if(!list.length)return;
     const available=Array.from({length:tier.photos},(_,i)=>"photo"+(i+1)).filter(s=>!album.includes(s));
     if(list.length>available.length) return toast("Album còn chỗ cho "+available.length+" ảnh.");
@@ -461,17 +626,25 @@ function rentalEditor(form,o){
         progress.textContent=`Đã tải ${count}/${list.length} ảnh. Dừng ở ${list[count]?.name||"ảnh tiếp theo"}.`;
         throw err;
       }
-    });
+    },`Đã thêm ${list.length} ảnh vào album.`);
+  }
+  batch.onchange=()=>{
+    const list=Array.from(batch.files);
+    batch.value="";
+    handleBatch(list);
   };
-  assets.onchange=async e=>{
+  batchBox.addEventListener("dragover",e=>{e.preventDefault();batchBox.classList.add("is-dragover");});
+  batchBox.addEventListener("dragleave",()=>batchBox.classList.remove("is-dragover"));
+  batchBox.addEventListener("drop",e=>{
+    e.preventDefault();
+    batchBox.classList.remove("is-dragover");
+    handleBatch(e.dataTransfer?.files);
+  });
+  assets.onchange=e=>{
     const file=e.target.files?.[0],slot=e.target.dataset.slot;
     if(!file) return;
     e.target.value="";
-    const cap=slot==="film"?40:slot==="music"?12:20;
-    if(file.size>cap*1024*1024) return toast("Tệp vượt quá "+cap+" MB.");
-    const upload=blob=>change(()=>storeAsset(slot,blob));
-    if(["music","film"].includes(slot)) return upload(file);
-    try { await cropPhoto(crop,file,upload); } catch {toast("Không đọc được ảnh này.");}
+    handleFile(slot,file);
   };
   byId("back").onclick=route;
   byId("tryCard").onclick=()=>{

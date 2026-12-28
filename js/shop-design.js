@@ -189,7 +189,9 @@
     slip:"Chạm để rút tấm thiệp khỏi bao giấy",ribbon:"Chạm để tháo dải lụa",
     seal:"Chạm để bóc ấn nổi",blinds:"Chạm để lật từng nan ảnh",
     fan:"Chạm để xòe quạt giấy",lantern:"Chạm để thắp đèn hoa đăng",
-    trellis:"Chạm để mở cổng hoa",contact:"Chạm để tráng dải ảnh"
+    trellis:"Chạm để mở cổng hoa",contact:"Chạm để tráng dải ảnh",
+    gate:"Chạm để mở cổng sắt dinh thự",veil:"Chạm để vén mạng voan lụa",
+    foil:"Chạm để đón ánh đèn ép kim"
   };
   const envHint = document.querySelector(".envelope-hint");
   if (envHint) envHint.textContent = openHints[opening] || openHints.envelope;

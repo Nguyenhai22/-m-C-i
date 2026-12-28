@@ -173,12 +173,15 @@ window.Atelier=(()=>{
           add(leaf,"i","doorPull");
         }
       }
+      if(mode==="curtain")add(stage,"div","curtainSpotlight");
+      if(mode==="doors")add(stage,"div","doorGlow");
     }else if(mode==="bloom"){
       const center=add(layer,"div","bloomCenter");
       for(let i=0;i<14;i++)add(center,"i","").style.setProperty("--n",i);
       burst(innerWidth/2,innerHeight/2);
     }else{
       const env=add(layer,"div","letter3D");
+      add(env,"div","envLiner");
       add(env,"div","flap");
       const card=add(env,"div","insert");
       add(card,"strong","",cfg.hero.coupleNames);
@@ -210,6 +213,12 @@ window.Atelier=(()=>{
       }
     }
     if(level>=2)add(trim,"span","printGleam");
+    if(level>=5)add(trim,"span","tierRibbonFrame");
+    if(level===6){
+      const crest=add(trim,"span","signatureCrest");
+      crest.innerHTML=Folio.insignia(paper);
+      add(trim,"span","signatureHalo");
+    }
   }
 
   function arrangeWedding(shop,hero,paper){
