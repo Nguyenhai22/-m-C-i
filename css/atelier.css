@@ -227,3 +227,386 @@ html[data-design] #envelopeScreen[data-playing]:not(.is-hidden){transition:none}
 .paperOpening[data-mode=blinds] .openingCaption strong{line-height:1}
 .paperOpening[data-mode=blinds] .openingCaption span{font-size:clamp(9px,2.4vmin,13px)}
 @media(prefers-reduced-motion:reduce){.paperOpening *{animation-duration:.55s!important;animation-delay:0s!important}}
+
+/* Interior spreads use the ink, paper and foil of each invitation. */
+html[data-interior]{
+  --paperLight:color-mix(in srgb,var(--vellum) 36%,#fffdf7);
+  --paperShade:color-mix(in srgb,var(--vellum) 77%,var(--silk));
+  --detailInk:color-mix(in srgb,var(--pen) 80%,#372519);
+  --fineLine:color-mix(in srgb,var(--plate) 60%,transparent);
+  --titleFont:PaperRoman,Georgia,serif;
+  --panelRadius:5px;
+  --portraitRadius:2px;
+  --titleWeight:600;
+  --heroInk:var(--pen);
+  --heroPaper:var(--vellum);
+  --heroDetail:color-mix(in srgb,var(--plate) 42%,var(--pen))
+}
+html[data-interior=grove]{
+  --portraitRadius:50% 50% 3px 3px / 42% 42% 3px 3px;
+  --panelRadius:44px 4px;
+  --titleFont:PaperScript,cursive;
+  --titleWeight:400;
+  --heroPaper:var(--pen);--heroInk:var(--vellum);--heroDetail:#f2d49c
+}
+html[data-interior=editorial]{
+  --heroPaper:var(--pen);--heroInk:var(--vellum);--heroDetail:#ffe4bf;
+  --panelRadius:0px;--portraitRadius:0px
+}
+html[data-interior=jade]{--portraitRadius:26% 0;--panelRadius:3px 38px}
+html[data-interior=petal]{--portraitRadius:49%;--panelRadius:38px;--titleFont:PaperScript,cursive;--titleWeight:400}
+html[data-interior=keepsake]{--panelRadius:2px;--portraitRadius:1px}
+html[data-interior=tide]{--portraitRadius:4px 45% 4px 45% / 4px 32% 4px 32%;--panelRadius:40px 40px 3px 3px}
+html[data-interior=silk]{--heroPaper:var(--pen);--heroInk:var(--vellum);--heroDetail:#ffe1a6;--panelRadius:3px}
+html[data-interior=celestial]{--portraitRadius:50%;--panelRadius:25px;--heroPaper:var(--pen);--heroInk:var(--vellum);--heroDetail:#fae7b5}
+
+html[data-interior] #hero{
+  position:relative;display:grid;isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:clamp(32px,6vw,100px);min-height:96svh;align-items:center!important;
+  padding:clamp(108px,12vh,152px) 7% 7svh!important;
+  color:var(--heroInk);border:none;background:var(--heroPaper);
+  background-image:radial-gradient(ellipse at 85% 90%,color-mix(in srgb,var(--plate) 16%,transparent),transparent 55%)
+}
+html[data-interior] #hero::after,html[data-interior] #hero>.hero-overlay,
+html[data-interior] #hero .scroll-indicator{display:none}
+.weddingPortrait{
+  position:relative;isolation:isolate;overflow:hidden;
+  width:100%;height:clamp(430px,73svh,900px);border-radius:var(--portraitRadius);
+  outline:1px solid var(--plate);outline-offset:7px;background:var(--silk)
+}
+#hero .weddingPortrait :is(.hero-bg,.hero-video-bg){width:100%;height:100%;inset:0;object-position:center 38%;background-position:center 38%}
+#hero .weddingPortrait .landscapeArt:after{background:linear-gradient(transparent 80%,#5e281225)}
+#hero .landscapeArt .eventPainting{background-position:var(--paintX) var(--paintY);background-repeat:no-repeat}
+#hero .landscapeArt .silkPrint{background-image:url(../images/silk-stories.png);background-size:400% 400%}
+#hero .landscapeArt .gardenPrint{background-image:url(../images/gardens.webp);background-size:200% 200%}
+#hero .landscapeArt .fashionPortrait{background:url(../images/wedding-4-small.jpg) center/cover}
+#hero .weddingPortrait .sceneDepth{opacity:.55}
+html[data-interior] #hero .hero-content{
+  width:100%;min-width:0;max-width:650px;align-items:center;text-align:center;
+  background:none;box-shadow:none;border:0;backdrop-filter:none;margin:0 auto;padding:0;gap:0;
+  overflow-wrap:anywhere;color:var(--heroInk)
+}
+html[data-interior] #hero .hero-content :is(.hero-kicker,.hero-summary,.hero-names){
+  color:inherit!important;text-shadow:none;max-width:100%;text-wrap:balance
+}
+html[data-interior] #hero .hero-content .hero-kicker{
+  font:600 11px/1.6 Arial,sans-serif;letter-spacing:.27em;margin:0 auto 22px!important;color:var(--heroDetail)!important
+}
+html[data-interior] #hero .hero-content .hero-names{
+  font:var(--titleWeight) clamp(48px,5.7vw,94px)/1.03 var(--titleFont)!important;
+  letter-spacing:-.025em;margin:0;text-transform:none
+}
+html[data-interior] #hero .hero-content .hero-names[data-length=medium]{font-size:clamp(36px,4.7vw,72px)!important}
+html[data-interior] #hero .hero-content .hero-names[data-length=long]{font-size:clamp(27px,3.6vw,56px)!important}
+html[data-interior] #hero .hero-content .hero-ornament{justify-content:center;margin:14px auto!important;gap:12px;width:min(190px,58%);color:var(--heroDetail)}
+html[data-interior] #hero .hero-ornament span{background:var(--fineLine)}
+html[data-interior] :is(.hero-ornament,.section-divider) .insignia{width:32px;height:32px;flex:none}
+html[data-interior] #hero .hero-content .hero-summary{font:600 clamp(18px,1.65vw,26px)/1.4 PaperRoman,Georgia,serif;letter-spacing:.015em;margin:0;max-width:460px}
+html[data-interior] #hero .hero-summary span{display:block;margin-top:5px;font:italic 400 .87em/1.4 Georgia,serif}
+html[data-interior] #hero .hero-content .privateGreeting{background:none;color:var(--heroInk);border:none;box-shadow:none;margin:12px 0 0;padding:0}
+html[data-interior] #hero #countdownBox{
+  width:min(100%,385px);max-width:100%;margin:clamp(18px,3.5vh,42px) auto 23px;
+  border:0;border-block:1px solid var(--fineLine);padding:18px 0!important;
+  gap:0;justify-content:center;box-shadow:none;background:none!important;backdrop-filter:none;border-radius:0
+}
+html[data-interior] #hero #countdownBox .countdown-item{
+  min-width:0;width:25%;height:auto;display:flex;justify-content:center;padding:0;
+  background:none;box-shadow:none;border:none;border-radius:0
+}
+html[data-interior] #hero #countdownBox :is(.cd-num,.cd-label){color:var(--heroInk)!important;text-shadow:none}
+html[data-interior] #hero #countdownBox .cd-num{font:600 clamp(27px,2.7vw,42px)/1 PaperRoman,serif;font-variant-numeric:tabular-nums}
+html[data-interior] #hero #countdownBox .cd-label{font:500 10px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;margin:6px 0 0}
+html[data-interior] #hero #countdownBox .countdown-sep{font:400 18px Georgia;display:block;color:var(--heroDetail)}
+html[data-interior] #hero .hero-actions{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:10px 16px;width:100%}
+html[data-interior] #hero .hero-actions .btn-primary{
+  min-height:46px;padding:13px 24px;background:var(--heroInk);color:var(--heroPaper);border:1px solid var(--heroInk);box-shadow:none
+}
+html[data-interior] #hero .hero-content #downloadCardBtn{
+  color:var(--heroInk)!important;background:none!important;border:0;border-bottom:1px solid var(--fineLine);
+  border-radius:0;padding:9px 0;font-size:13px;box-shadow:none
+}
+html[data-interior] #hero .hero-actions .sendHeart{margin:0;width:42px;height:42px;background:transparent;border-color:var(--fineLine);color:var(--heroInk)}
+html[data-interior=editorial] #hero{padding:0!important;gap:0;grid-template-columns:52% 48%}
+html[data-interior=editorial] #hero .weddingPortrait{grid-column:2;grid-row:1;height:100%;min-height:96svh;outline:0}
+html[data-interior=editorial] #hero .hero-content{grid-column:1;grid-row:1;padding:105px 8% 72px;align-items:start;text-align:left}
+html[data-interior=editorial] #hero .hero-content .hero-kicker{margin-inline:0!important}
+html[data-interior=editorial] #hero .hero-content .hero-names{font-style:italic!important;letter-spacing:-.045em}
+html[data-interior=editorial] #hero .hero-content .hero-ornament{margin:18px 0!important;width:116px;justify-content:start}
+html[data-interior=editorial] #hero #countdownBox{margin-inline:0}
+html[data-interior=editorial] #hero .hero-actions{justify-content:start}
+html[data-interior=jade] #hero .weddingPortrait{box-shadow:15px 14px 0 var(--silk);outline-offset:-12px}
+html[data-interior=silk] #hero .weddingPortrait{outline:4px double var(--plate);outline-offset:10px}
+html[data-interior=keepsake] #hero .weddingPortrait{border:14px solid var(--paperLight);border-bottom-width:48px;rotate:-4deg;box-shadow:7px 22px 35px #3c281729;outline:none}
+html[data-interior=keepsake] #hero .weddingPortrait:after{content:"";position:absolute;left:36%;top:-10px;width:28%;height:42px;background:#f7e5baad;rotate:6deg}
+html:is([data-interior=petal],[data-interior=celestial]) #hero .weddingPortrait{height:auto;aspect-ratio:1;max-height:78svh;outline:3px double var(--plate)}
+html[data-interior=celestial] #hero .weddingPortrait{box-shadow:0 0 0 19px #ffe7ba0f,0 0 0 38px #ffe7ba0a}
+html[data-interior=linen] #hero .weddingPortrait{outline:1px solid var(--fineLine);outline-offset:-14px;border:9px solid var(--paperLight)}
+html:is([data-interior=petal],[data-interior=tide],[data-interior=linen]) #hero .weddingPortrait{order:2}
+@media(max-width:800px){
+  html[data-interior] #hero{grid-template-columns:100%;padding:88px 7% 78px!important;gap:35px;min-height:auto;align-content:start}
+  html[data-interior] #hero .weddingPortrait{height:clamp(260px,45svh,560px);width:100%;max-width:540px;order:0;margin:auto}
+  html[data-interior] #hero .hero-content .hero-names{font-size:clamp(40px,11vw,62px)!important;line-height:1.12!important}
+  html[data-interior] #hero .hero-content .hero-names[data-length=medium]{font-size:clamp(32px,8vw,50px)!important}
+  html[data-interior] #hero .hero-content .hero-names[data-length=long]{font-size:clamp(24px,6.4vw,39px)!important}
+  html[data-interior] #hero .hero-content .hero-ornament{margin:10px auto!important}
+  html[data-interior] #hero .hero-content .hero-kicker{margin-bottom:10px!important}
+  html[data-interior] #hero .hero-content .hero-summary{font-size:18px}
+  html[data-interior] #hero #countdownBox{padding:12px 0!important;margin:20px auto}
+  html[data-interior=editorial] #hero .weddingPortrait{grid-column:auto;grid-row:auto;min-height:0;max-width:none;height:51svh}
+  html[data-interior=editorial] #hero .hero-content{grid-column:auto;grid-row:auto;padding:0 7% 75px}
+  html[data-interior=editorial] #hero .hero-content .hero-ornament{margin:10px 0!important}
+  html[data-interior=editorial] #hero #countdownBox{margin-inline:0}
+  html[data-interior=keepsake] #hero .weddingPortrait{width:90%;rotate:-3deg}
+  html:is([data-interior=petal],[data-interior=celestial]) #hero .weddingPortrait{height:auto;width:min(90%,46svh)}
+}
+
+/* Alternate the reading order without duplicating a personalized name or date. */
+@media(max-width:800px){
+  html:is([data-interior=silk],[data-interior=tide],[data-interior=petal],[data-interior=jade]) #hero{
+    gap:0;justify-items:center;text-align:center
+  }
+  html:is([data-interior=silk],[data-interior=tide],[data-interior=petal],[data-interior=jade]) #hero .hero-content{display:contents}
+  html:is([data-interior=silk],[data-interior=tide],[data-interior=petal],[data-interior=jade]) #hero .hero-kicker{order:-3}
+  html:is([data-interior=silk],[data-interior=petal]) #hero .hero-names{order:-2}
+  html[data-interior=silk] #hero .weddingPortrait{margin:32px auto 14px;width:min(79%,358px);height:auto;aspect-ratio:1}
+  html[data-interior=silk] #hero .hero-content .hero-kicker{letter-spacing:.32em}
+  html[data-interior=petal] #hero .weddingPortrait{margin:26px auto 10px;box-shadow:0 0 0 15px var(--paperLight)}
+  html[data-interior=jade] #hero .weddingPortrait{margin:12px auto 38px;height:clamp(260px,39svh,450px)}
+  html[data-interior=jade] #hero .hero-content .hero-ornament{order:-2;margin:0 auto 6px!important}
+  html[data-interior=tide] #hero .hero-summary{order:-2}
+  html[data-interior=tide] #hero .weddingPortrait{margin:28px auto 27px;height:clamp(235px,37svh,430px)}
+  html[data-interior=tide] #hero #countdownBox{margin-top:0}
+}
+
+/* Typography and layouts from the welcome letter through to the guest response. */
+html[data-interior] #hero .bloomRail{opacity:.4}
+html[data-interior] #hero .bloomRail i{width:15px;height:15px}
+html[data-interior] #hero .bloomRail i::before{font-size:14px}
+html[data-interior].motion-off #hero .bloomRail{display:none}
+html[data-interior] #mainContent .section{padding-block:clamp(55px,7vw,106px);background:var(--paperLight);color:var(--detailInk);scroll-margin-top:60px}
+html[data-interior] #mainContent .section:before{display:none}
+html[data-interior] #mainContent :is(#story,#gallery,#gifts,#events){background:linear-gradient(120deg,var(--vellum),var(--paperLight))}
+html[data-interior] #mainContent .section-header{max-width:740px;margin:0 auto clamp(25px,4vw,47px)}
+html[data-interior] #mainContent .section-title{
+  color:var(--pen);font:600 clamp(28px,4vw,52px)/1.12 PaperRoman,Georgia,serif;
+  letter-spacing:.036em;text-wrap:balance;margin:0;overflow-wrap:anywhere
+}
+html[data-interior] #mainContent :is(.section-eyebrow,.section-desc){
+  color:var(--detailInk);font:400 clamp(15px,1.3vw,18px)/1.65 Georgia,serif;letter-spacing:0;text-wrap:balance
+}
+html[data-interior] #mainContent .section-eyebrow{font-style:italic;margin:0 auto 12px}
+html[data-interior] #mainContent .section-divider{margin:18px auto 0;width:166px;color:var(--plate)}
+html[data-interior] #mainContent .section-divider:before,html[data-interior] #mainContent .section-divider:after{background:var(--fineLine)}
+html[data-interior] #invitation .letter-card{padding:clamp(28px,5vw,63px);margin:0 auto;box-shadow:none;color:var(--detailInk);max-width:820px}
+html[data-interior] #invitation .letter-card:before{opacity:.3}
+html[data-interior] #invitation .letter-greeting{font:italic 600 clamp(23px,2.8vw,34px)/1.28 PaperRoman,serif;color:var(--pen);text-wrap:balance}
+html[data-interior] #invitation .letter-body{color:inherit;line-height:1.85;font-size:clamp(15px,1.25vw,18px);text-wrap:pretty}
+html[data-interior] #invitation .hero-quote{
+  display:block;color:var(--pen);margin:30px auto 50px!important;max-width:660px;text-align:center;
+  font:italic 500 clamp(21px,2.4vw,32px)/1.3 PaperRoman,Georgia,serif!important;text-wrap:balance
+}
+html[data-interior] #mainContent :is(.family-card,.event-card,.concierge-card,.gift-card,.rsvp-form-card,.wishes-card){
+  background:var(--paperLight);border:1px solid var(--fineLine);border-radius:var(--panelRadius);box-shadow:0 12px 36px #673e170a;
+  overflow-wrap:anywhere;min-width:0;color:var(--detailInk)
+}
+html[data-interior] #mainContent :is(.person-name,.event-card h3,.timeline-content h3,.wishes-card h3,.gift-card h3){
+  font:600 clamp(25px,2.7vw,36px)/1.18 PaperRoman,Georgia,serif;color:var(--pen);letter-spacing:0;text-wrap:balance
+}
+html[data-interior] #mainContent :is(.event-badge,.family-badge,.gift-badge,.timeline-date){
+  color:var(--pen);background:none;letter-spacing:.13em;text-transform:uppercase;font:600 12px/1.45 Arial,sans-serif;padding:0 0 5px;border-radius:0;border-bottom:1px solid var(--plate)
+}
+html[data-interior] #mainContent :is(.portrait-frame,.timeline-media){border-radius:var(--portraitRadius);box-shadow:none}
+html[data-interior] #mainContent .timeline-content{background:transparent;border:0;box-shadow:none;color:var(--detailInk);padding-inline:clamp(6px,2vw,26px)}
+html[data-interior] #mainContent .timeline-content p{color:var(--detailInk);line-height:1.7}
+html[data-interior] #mainContent .event-card{padding:clamp(24px,4vw,44px)}
+html[data-interior] #events .event-card:before{background:none}
+html[data-interior] #events .event-actions{display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:auto}
+html[data-interior] #events .event-actions .btn{font-size:13px;line-height:1.4;padding:11px 14px;min-height:42px;max-width:100%;white-space:normal}
+html[data-interior] #events .event-actions .btn-primary{flex:1 0 100%}
+html[data-interior] #events .event-actions .btn-outline{border:0;border-radius:0;border-bottom:1px solid var(--fineLine);padding:6px 2px;min-height:38px;background:none;color:var(--pen);box-shadow:none}
+html[data-interior] #mainContent .section .btn-primary{background:var(--pen);border-color:var(--pen);color:var(--vellum);box-shadow:none}
+html[data-interior] #mainContent .section .btn:hover{filter:brightness(1.15)}
+html[data-interior] #events .event-time{font-weight:600;font-size:16px;color:var(--pen)}
+html[data-interior] #events .event-location{color:var(--detailInk);line-height:1.6}
+html[data-interior] #events .events-grid:has(>.event-card:only-child){grid-template-columns:1fr;max-width:730px;margin:auto}
+html[data-interior] #gallery .gallery-item{min-width:0;cursor:zoom-in}
+html[data-interior] #gallery .gallery-item img{object-position:center 36%;box-shadow:none}
+html[data-interior] #gallery .gallery-caption{font:italic 500 19px/1.25 PaperRoman,Georgia,serif;color:var(--pen)}
+html[data-interior] #rsvp{background-image:linear-gradient(145deg,var(--paperShade),var(--paperLight))}
+html[data-interior] #rsvp .rsvp-layout{gap:clamp(18px,3vw,40px);align-items:start}
+html[data-interior] #rsvp :is(.rsvp-form-card,.wishes-card){padding:clamp(19px,3.3vw,42px)}
+html[data-interior] :is(#rsvpForm,#eventReply) :is(input:not([type=radio],[type=file]),textarea,select){
+  background:#fffcf7;color:#402d25;font-size:16px;line-height:1.4;min-height:46px;
+  border:1px solid color-mix(in srgb,var(--pen) 28%,var(--vellum));border-radius:7px
+}
+html[data-interior] :is(#rsvpForm,#eventReply) :is(input,textarea,select):focus-visible,
+html[data-interior] #rsvpForm .pill-option input:focus-visible+span{outline:2px solid var(--pen);outline-offset:3px}
+html[data-interior] #rsvpForm .pill-option span{color:var(--pen);background:var(--vellum);border:1px solid var(--fineLine);border-radius:7px;min-height:42px}
+html[data-interior] #rsvpForm .pill-option input:checked+span{background:var(--pen);color:var(--vellum);border-color:var(--pen);box-shadow:none}
+html[data-interior] #rsvpForm .form-group>label,html[data-interior] .wishPicture label{font-size:14px;color:var(--detailInk)}
+html[data-interior] #mainContent :is(.gift-card,.family-card,.event-card)::after{display:none}
+html[data-interior] #mainContent .family-card .portrait-frame img{object-position:50% 35%}
+html[data-interior] #mainContent .family-card .portrait-frame{background:var(--vellum)}
+html[data-interior=grove] #mainContent .family-card{padding:18px;border:0;background:none}
+html[data-interior=grove] #mainContent :is(.family-card .portrait-frame,.timeline-media){outline:1px solid var(--plate);outline-offset:5px}
+html[data-interior=grove] #mainContent #events .event-card{border:3px double var(--plate);border-radius:90px 90px 4px 4px;padding-top:48px}
+html[data-interior=grove] #mainContent :is(#events,#rsvp){background:linear-gradient(150deg,var(--pen),color-mix(in srgb,var(--pen) 85%,var(--silk)))}
+html[data-interior=grove] #mainContent :is(#events,#rsvp) .section-header :is(.section-eyebrow,.section-title,.section-desc){color:var(--vellum)}
+html[data-interior=editorial] #mainContent :is(.section-header,.section-title,.section-desc){text-align:left}
+html[data-interior=editorial] #mainContent .section-header{margin-inline:0;max-width:100%;border-bottom:1px solid var(--plate);padding:0 0 22px}
+html[data-interior=editorial] #mainContent .section-title{letter-spacing:-.025em;font-style:italic}
+html[data-interior=editorial] #mainContent .section-divider{display:none}
+html[data-interior=editorial] #mainContent :is(.timeline-media,.portrait-frame,.gallery-item img){border-radius:0!important}
+html[data-interior=editorial] #mainContent .event-card{border:0;border-top:3px solid var(--pen);text-align:left}
+html[data-interior=editorial] #mainContent .event-icon{display:none}
+html[data-interior=editorial] #mainContent .event-card h3{margin-top:18px;font-style:italic}
+html[data-interior=jade] #mainContent :is(.event-card,.letter-card,.rsvp-form-card){border:4px double var(--plate);border-radius:4px 42px}
+html[data-interior=jade] #mainContent :is(.family-card,.timeline-media){box-shadow:7px 7px var(--silk)}
+html[data-interior=silk] #mainContent :is(.event-card,.gift-card,.wishes-card,.rsvp-form-card){outline:1px solid var(--plate);outline-offset:-8px}
+html[data-interior=silk] #mainContent .section-title{letter-spacing:.09em}
+html[data-interior=keepsake] #mainContent .timeline-media{border:10px solid var(--paperLight);border-bottom-width:30px;box-shadow:0 10px 20px #5224091f}
+html[data-interior=keepsake] #mainContent .timeline-item:nth-child(odd) .timeline-media{rotate:-2deg}
+html[data-interior=keepsake] #mainContent .timeline-item:nth-child(even) .timeline-media{rotate:2deg}
+html[data-interior=tide] #mainContent .event-card{border-top:4px solid var(--silk)}
+html[data-interior=linen] #mainContent :is(.family-card,.event-card){background:none;box-shadow:none;border-width:1px 0}
+html[data-interior=celestial] #mainContent :is(.family-card,.event-card){border:1px solid var(--plate);outline:1px solid var(--fineLine);outline-offset:5px}
+@media(max-width:760px){
+  html[data-interior] #mainContent .timeline-item{gap:19px}
+  html[data-interior] #mainContent .timeline-content{text-align:center}
+  html[data-interior] #mainContent .event-actions .btn-primary{flex-basis:100%}
+  html[data-interior] #mainContent .section .container{width:90%}
+  html[data-interior] #rsvp :is(.form-row,.form-group){min-width:0}
+  html[data-interior] #rsvp .form-row{grid-template-columns:minmax(0,1fr)}
+}
+html[data-interior] .eventPage #eventBody{
+  background:linear-gradient(155deg,var(--vellum),var(--paperLight) 54%,var(--paperShade));color:var(--pen);padding-bottom:60px
+}
+html[data-interior] .eventPage #eventBody .eventHero{background:linear-gradient(120deg,var(--heroPaper),color-mix(in srgb,var(--heroPaper) 90%,var(--plate)));color:var(--heroInk)}
+html[data-interior] .eventPage #eventBody .eventFrame{color:var(--heroInk)}
+html[data-interior] .eventPage #eventBody .eventFrame h1{font:var(--titleWeight) clamp(48px,7vw,98px)/1.15 var(--titleFont);color:inherit;overflow-wrap:anywhere}
+html[data-interior] .eventPage #eventBody .eventFrame .rsvpJump{color:var(--heroPaper);background:var(--heroInk)}
+html[data-interior] .eventPage #eventBody .portrait{border-radius:var(--portraitRadius);outline:1px solid var(--plate);outline-offset:6px}
+html[data-interior] .eventPage #eventBody :is(.eventLetter,#eventReply,#greetings){border-radius:var(--panelRadius);border:1px solid var(--fineLine);color:var(--pen);background:var(--paperLight)}
+html[data-interior] .eventPage #eventBody :is(.eventLinks a,#eventReply button){background:var(--pen);color:var(--vellum)}
+html[data-interior] .eventPage #eventBody :is(.eventLetter,#eventReply) h2{font:600 clamp(32px,4vw,56px)/1.15 PaperRoman,Georgia,serif;color:var(--pen)}
+html[data-interior=editorial] .eventPage #eventBody .eventFrame h1{font-style:italic}
+html[data-interior=keepsake] .eventPage #eventBody .portrait{border:10px solid var(--vellum);border-bottom-width:32px;rotate:4deg}
+
+/* Keep the guest actions reachable without covering the form. */
+html[data-design] #siteHeader{color:var(--pen);background:var(--paperLight);border-bottom:1px solid var(--fineLine);padding:12px 0}
+html[data-design] #siteHeader .header-inner{background:none;box-shadow:none;border:0;padding-block:0}
+html[data-design] #siteHeader :is(.brand-mark,.mobile-menu-btn,.main-nav a){color:var(--pen);text-shadow:none}
+html[data-design] #siteHeader .brand-monogram{border-color:var(--fineLine);background:var(--pen);color:var(--vellum);opacity:1;text-shadow:none}
+html[data-design] #siteHeader .brand-mark{min-width:0}
+html[data-design] #siteHeader .brand-text{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:28vw}
+html[data-design] #hero:focus{outline:none}
+html[data-interior] .eventPage #eventBody .eventFrame .rsvpJump{padding:12px 20px;border:1px solid transparent;border-radius:40px;vertical-align:middle}
+html[data-interior] .eventPage .eventFrame .sendHeart{vertical-align:middle;margin-left:9px}
+html[data-design] #mainContent .timeline-item{box-shadow:none;background:transparent;border:0;border-radius:0}
+html[data-design] #mainContent .timeline-content{min-width:0;overflow-wrap:anywhere}
+html[data-design] #gallery .albumSpread{grid-template-rows:minmax(0,1fr);touch-action:pan-y pinch-zoom}
+html[data-design] #gallery .albumSpread button{min-height:0}
+html:is([data-surface=garden],[data-surface=editorial]) #gallery .printAlbum{background:var(--pen);color:var(--vellum)}
+html[data-surface=editorial] #gallery .albumSpread button{background:color-mix(in srgb,var(--pen) 88%,#49242b)}
+html[data-surface=editorial] #gallery .albumSpread.paired{height:clamp(200px,65vw,555px)}
+html[data-surface=editorial] #gallery .albumSpread.paired img{object-fit:cover;object-position:50% 38%}
+html[data-surface=editorial] #gallery .albumSpread.paired button:first-child{height:89%}
+html[data-surface=editorial] #gallery .albumSpread.paired button:last-child{align-self:end;height:89%}
+html[data-design] #gallery #printAlbum+#galleryGrid{
+  display:flex;gap:10px;justify-content:safe center;overflow-x:auto;max-width:920px;
+  margin:-12px auto 0;padding:5px;scrollbar-width:thin;scroll-snap-type:x proximity
+}
+html[data-design] #gallery #printAlbum+#galleryGrid .gallery-item{
+  flex:0 0 clamp(64px,11vw,108px);display:block;grid-column:auto;height:auto;aspect-ratio:1;
+  border-radius:3px;scroll-snap-align:center;padding:0;background:none;box-shadow:none;transform:none
+}
+html[data-design] #gallery #printAlbum+#galleryGrid .gallery-item.onSpread{outline:2px solid var(--pen);outline-offset:2px}
+html[data-design] #gallery .gallery-item:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+html[data-design] #gallery #printAlbum+#galleryGrid .gallery-item img{width:100%;height:100%;object-fit:cover;border-radius:3px!important}
+html[data-design] #gallery #printAlbum+#galleryGrid .gallery-caption{display:none}
+@media(max-width:960px){
+  html[data-design] #siteHeader .brand-text{display:none}
+  html[data-design] #siteHeader #mainNav{max-height:calc(100dvh - 86px);overflow:auto}
+  html[data-design] #siteHeader .brand-mark{padding-left:1px}
+  html[data-design] #siteHeader .mobile-menu-btn{min-width:36px;height:38px}
+  html[data-design] #rsvpForm .choice-pills:has([name=attendance]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-design] #rsvpForm .choice-pills:has([name=attendance]) span{height:100%;font-size:13px;white-space:normal}
+}
+@media(min-width:961px) and (max-width:1180px){
+  html[data-design] #siteHeader .brand-text{max-width:17vw;font-size:20px}
+}
+html[data-design] #floatingDock{flex-direction:row;gap:6px}
+html[data-design] #floatingDock .dock-btn{width:40px;height:40px;background:var(--paperLight);border:1px solid var(--fineLine);color:var(--pen)}
+html[data-design] #floatingDock .moreTools{font-size:15px;letter-spacing:1px}
+.guestTools{position:absolute;right:0;bottom:50px;display:flex;gap:6px;padding:8px;border-radius:32px;background:var(--paperLight);box-shadow:0 6px 30px #36231629;align-items:center}
+.guestTools[hidden]{display:none}
+#floatingDock .guestTools .repeatEdition{position:static;color:var(--pen);white-space:nowrap;box-shadow:none}
+#floatingDock .guestTools .theme-popover{right:0;bottom:65px}
+@media(max-width:960px){
+  html[data-design] #siteHeader{height:62px;display:flex;align-items:center}
+  html[data-design] #siteHeader .header-inner{display:flex;justify-content:space-between;width:92%;margin:auto;padding:0}
+  html[data-design] #siteHeader .brand-mark{max-width:calc(100% - 202px);overflow:hidden}
+  html[data-design] #siteHeader .brand-monogram{white-space:nowrap}
+  html[data-design] #siteHeader .mobile-menu-btn{display:grid;place-items:center;margin-left:auto}
+  html[data-design] body:not(.envelope-locked) #floatingDock{top:11px;bottom:auto;right:calc(4% + 48px)}
+  html[data-design] body:not(.envelope-locked) #motionToggle{top:11px!important;bottom:auto!important;right:calc(4% + 140px);left:auto!important;background:var(--paperLight);color:var(--pen);border:1px solid var(--fineLine);box-shadow:none}
+  html[data-design] body:has(#toggleMusicBtn[hidden]):not(.envelope-locked) #motionToggle{right:calc(4% + 94px)}
+  html[data-design] #floatingDock .dock-btn{box-shadow:none}
+  html[data-design] #floatingDock .guestTools{top:48px;bottom:auto;right:-40px}
+  html[data-design] #floatingDock .guestTools .theme-popover{top:64px;bottom:auto}
+}
+
+/* Put the ink and signature on the same stock as the cover. */
+html[data-design] .site-footer{
+  padding:clamp(48px,7vw,100px) 0;background:var(--heroPaper);color:var(--heroInk);border-top:1px solid var(--fineLine)
+}
+html[data-design] .site-footer .footer-inner{
+  display:flex;align-items:center;justify-content:center;gap:clamp(36px,6vw,90px);
+  width:min(90%,990px);margin:auto;text-align:center
+}
+.site-footer .closingNote{max-width:500px;min-width:0;overflow-wrap:anywhere}
+.site-footer .closingNote .insignia{width:42px;height:42px;margin:auto;color:var(--heroDetail)}
+.site-footer .closingNote .footer-monogram{color:inherit;font:400 clamp(44px,6vw,80px)/1.25 PaperScript,cursive;margin:14px 0}
+html[data-design] .site-footer .closingNote .footer-thanks{color:inherit;font:italic 500 clamp(22px,2.6vw,34px)/1.35 PaperRoman,Georgia,serif;text-wrap:balance}
+html[data-design] .site-footer .closingNote .footer-signature{color:inherit;letter-spacing:.08em;font:600 16px/1.6 PaperRoman,Georgia,serif;margin-top:20px}
+html[data-design] .site-footer .closingLink{display:inline-block;color:inherit;margin-top:16px;border-bottom:1px solid var(--fineLine);padding:12px 0 6px;font-size:14px}
+.site-footer .closingPortrait{width:38%;aspect-ratio:4/5;object-fit:cover;object-position:50% 35%;border-radius:var(--portraitRadius);outline:1px solid var(--plate);outline-offset:7px}
+html[data-surface=garden] .site-footer .closingPortrait{order:-1}
+html[data-interior=editorial] .closingNote{text-align:left;border-top:1px solid var(--heroDetail);padding-top:18px}
+html[data-interior=editorial] .closingNote .insignia{display:none}
+html[data-interior=keepsake] .closingPortrait{transform:rotate(-3deg);border:8px solid var(--paperLight);border-bottom-width:34px}
+html:is([data-interior=petal],[data-interior=celestial]) .closingPortrait{aspect-ratio:1}
+@media(max-width:700px){
+  html[data-design] .site-footer .footer-inner{flex-direction:column}
+  .site-footer .closingPortrait{order:-1;width:min(65%,245px)}
+}
+html[data-design] #themePopover{max-height:calc(100dvh - 160px);max-width:86vw;overflow:auto}
+html[data-design] #themePopover [hidden]{display:none}
+.swatch-original{background:linear-gradient(135deg,var(--design-ink) 50%,var(--design-ground) 50%)}
+
+/* Keep the controls outside the photograph, including in landscape. */
+html:has(#lightboxModal[open]){overflow:hidden}
+dialog#lightboxModal:not([open]),#lightboxModal .lightbox-nav[hidden]{display:none}
+dialog#lightboxModal{
+  width:100%;height:100%;max-height:none;max-width:none;margin:0;border:0;
+  padding:68px 84px;overscroll-behavior:contain;overflow:hidden
+}
+dialog#lightboxModal::backdrop{background:transparent}
+html[data-interior] #lightboxModal{background:color-mix(in srgb,var(--pen) 90%,transparent);color:var(--vellum)}
+#lightboxModal .lightbox-figure{touch-action:pan-y pinch-zoom;min-width:0;max-width:100%;margin:0}
+#lightboxModal .lightbox-figure img{object-fit:contain;max-height:calc(100dvh - 196px);max-width:100%;border-radius:4px}
+#lightboxModal .lightbox-figure figcaption{overflow:auto;max-height:44px;line-height:1.4}
+#lightboxModal .photoCount{position:absolute;top:26px;left:24px;font:500 16px/2 Georgia,serif;color:white;letter-spacing:.14em}
+#lightboxModal .lightbox-close{top:16px;right:16px}
+@media(max-width:700px) and (orientation:portrait){
+  dialog#lightboxModal{padding:68px 14px 92px}
+  #lightboxModal .lightbox-nav{top:auto;bottom:max(18px,env(safe-area-inset-bottom));transform:none}
+  #lightboxModal .lightbox-prev{left:calc(50% - 66px)}
+  #lightboxModal .lightbox-next{right:calc(50% - 66px)}
+  #lightboxModal .lightbox-figure img{max-height:calc(100dvh - 232px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+  dialog#lightboxModal{padding-block:8px}
+  #lightboxModal .lightbox-figure img{max-height:calc(100dvh - 80px)}
+  #lightboxModal .photoCount{left:12px;top:5px;font-size:13px}
+}

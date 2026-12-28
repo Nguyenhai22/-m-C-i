@@ -205,13 +205,26 @@ window.Folio=(()=>{
       '<span class="imprint">'+insignia(p)+'<span class="folioLabel">'+esc(title)+'</span><b class="folioName">'+esc(name)+'</b><span class="folioLine"></span>'+(p.form==="press"?"":when)+'</span>'+(p.form==="press"?when:"")+
       '<span class="folioCorner" aria-hidden="true">'+insignia(p)+'</span></span>';
   }
+  function interior(p){
+    if(p.collection){
+      return ["silk","jade","grove","keepsake","petal","silk","tide","petal","celestial","editorial"][p.printedScene];
+    }
+    const byCut={
+      arch:"grove",minimal:"linen",medallion:"petal",champagne:"linen",
+      poster:"editorial",split:"jade",magazine:"editorial",heirloom:"silk",
+      polaroid:"keepsake",duotone:"tide",press:"editorial",orbit:"celestial",
+      instant:"keepsake",silk:"silk",garden:"grove",cinema:"editorial"
+    };
+    return byCut[p.form];
+  }
   function theme(p){
     const html=document.documentElement;
+    html.dataset.interior=interior(p);
     html.dataset.surface=finish(p).surface;
     html.dataset.cutout=p.form;
     html.dataset.procession=p.sequence;
     html.dataset.trim=p.trim;
     for(const [key,value] of Object.entries({pen:p.ink,plate:p.metal,vellum:p.paper,silk:p.silk}))html.style.setProperty("--"+key,value);
   }
-  return {plan,design,finish,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
+  return {plan,design,finish,interior,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
 })();

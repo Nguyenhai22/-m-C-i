@@ -17,6 +17,13 @@ const { templates, kinds, invitation, layouts, openingModes, weddingFrame } =
 
 const listedPrices = JSON.parse(read("design-prices.json"));
 const pricedIds = Object.values(listedPrices).flat();
+const interiors = new Set(templates.map(t=>context.Folio.interior(t.paper)));
+assert.ok(!interiors.has(undefined));
+assert.equal(interiors.size,9);
+const interiorStyles=read("../css/atelier.css");
+for(const interior of interiors){
+  assert.ok(interiorStyles.includes("[data-interior="+interior+"]"),"Missing styles for "+interior);
+}
 assert.equal(pricedIds.length, templates.length);
 assert.equal(new Set(pricedIds).size, templates.length);
 for(const t of templates){

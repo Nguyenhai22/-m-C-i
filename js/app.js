@@ -274,8 +274,17 @@
   // ------------------------------------------------------------------------
   function applyTheme(themeName, notify = false) {
     document.documentElement.setAttribute("data-theme", themeName);
+    if(state.shop){
+      const paper=Folio.plan(state.shop.id);
+      const palette=themeName==="shop"
+        ? {pen:paper.ink,plate:paper.metal,vellum:paper.paper,silk:paper.silk}
+        : {pen:"var(--primary-dark)",plate:"var(--accent)",vellum:"var(--bg-alt)",silk:"var(--accent-soft)"};
+      for(const [key,value] of Object.entries(palette))document.documentElement.style.setProperty("--"+key,value);
+    }
     $$(".theme-option").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.setTheme === themeName);
+      const selected=btn.dataset.setTheme===themeName;
+      btn.classList.toggle("active",selected);
+      btn.setAttribute("aria-pressed",String(selected));
     });
     if (notify) {
       playSfx("chime");
@@ -291,6 +300,12 @@
       const val = getByPath(state, el.dataset.field);
       if (val !== undefined) el.textContent = val;
     });
+    if(state.shop && state.hero.summary.includes(" | ")){
+      const [date,...extra]=state.hero.summary.split(" | ");
+      const detail=document.createElement("span");
+      detail.textContent=extra.join(" · ");
+      $("#hero .hero-summary").replaceChildren(date,detail);
+    }
     document.title = `${state.hero.coupleNames} • Thiệp Cưới ${state.envelope.dateText.replace(/\s*•\s*/g, ".")}`;
   }
 
@@ -436,6 +451,23 @@
     observeReveals();
   }
 
+  function swipePhotos(surface,turn){
+    let touch=null;
+    surface.addEventListener("touchstart",event=>{
+      touch=event.touches.length===1?event.touches[0]:null;
+    },{passive:true});
+    surface.addEventListener("touchend",event=>{
+      if(!touch)return;
+      const dx=event.changedTouches[0].clientX-touch.clientX;
+      const dy=event.changedTouches[0].clientY-touch.clientY;
+      touch=null;
+      if(Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.4)return;
+      if(event.cancelable)event.preventDefault();
+      turn(dx<0?1:-1);
+    },{passive:false});
+    surface.addEventListener("touchcancel",()=>{touch=null;});
+  }
+
   function renderPrintAlbum(grid) {
     document.getElementById("printAlbum")?.remove();
     const surface=document.documentElement.dataset.surface;
@@ -455,9 +487,11 @@
     back.setAttribute("aria-label",en?"Previous page":"Trang trước");
     next.setAttribute("aria-label",en?"Next page":"Trang sau");
     function showPage(index) {
+      if(index<0 || index>=pageCount)return;
       page=index;
       const start=page*stride;
       const visible=galleryPhotos.slice(start,start+stride);
+      const restoreFocus=spread.contains(document.activeElement);
       spread.replaceChildren();
       spread.classList.toggle("paired",visible.length===2);
       visible.forEach((photo,offset)=>{
@@ -473,11 +507,26 @@
         spread.append(frame);
       });
       album.querySelector(".albumPage").textContent=(en?"Page ":"Trang ")+(page+1)+" / "+pageCount;
+      for(const [i,thumbnail] of [...grid.children].entries()){
+        thumbnail.classList.toggle("onSpread",Math.floor(i/stride)===page);
+      }
+      const current=grid.children[start];
+      if(current && grid.scrollWidth>grid.clientWidth){
+        const x=current.getBoundingClientRect().left-grid.getBoundingClientRect().left;
+        grid.scrollTo({left:grid.scrollLeft+x-(grid.clientWidth-current.clientWidth)/2,
+          behavior:weddingMotion.enabled?"smooth":"instant"});
+      }
+      if(restoreFocus)spread.firstElementChild.focus({preventScroll:true});
       back.disabled=page===0;
       next.disabled=page===pageCount-1;
     }
     back.onclick=()=>showPage(page-1);
     next.onclick=()=>showPage(page+1);
+    swipePhotos(spread,step=>showPage(page+step));
+    album.addEventListener("keydown",event=>{
+      if(event.key==="ArrowLeft")showPage(page-1);
+      if(event.key==="ArrowRight")showPage(page+1);
+    });
     grid.before(album);
     showPage(0);
   }
@@ -497,7 +546,20 @@
       .join("");
 
     renderPrintAlbum(grid);
+    const closing=$("#closingPortrait");
+    if(closing && galleryPhotos.length){
+      closing.src=galleryPhotos[galleryPhotos.length-1].src;
+      closing.onerror=()=>closing.remove();
+    }
     $$(".gallery-item", grid).forEach((item) => {
+      item.tabIndex=0;
+      item.setAttribute("role","button");
+      item.addEventListener("keydown",event=>{
+        if(event.key==="Enter"||event.key===" "){
+          event.preventDefault();
+          item.click();
+        }
+      });
       item.addEventListener("click", () => openLightbox(Number(item.dataset.galleryIdx)));
     });
 
@@ -702,7 +764,11 @@
         screen.classList.add("is-hidden");
         changeGuestBtn.disabled = false;
         lockPage(false);
-        if(!state.shop?.teaser)$("#siteHeader a").focus({ preventScroll: true });
+        if(!state.shop?.teaser){
+          const hero=$("#hero");
+          hero.tabIndex=-1;
+          hero.focus({preventScroll:true});
+        }
         document.body.classList.add("hero-ready");
         screen.dispatchEvent(new Event("openingfinished"));
       };
@@ -1099,27 +1165,38 @@
     const p = galleryPhotos[currentLightboxIndex];
     const image = $("#lightboxImg");
     image.src = p.src;
+    const modal=$("#lightboxModal");
+    image.alt=p.caption || (document.documentElement.lang==="en"?"Wedding photo":"Ảnh cưới");
+    modal.querySelector(".photoCount").textContent=(currentLightboxIndex+1)+" / "+galleryPhotos.length;
+    for(const arrow of $$(".lightbox-nav",modal))arrow.hidden=galleryPhotos.length<2;
     if (weddingMotion.enabled) image.animate([
       {opacity:0,transform:"scale(.91) translateY(16px)"},
       {opacity:1,transform:"scale(1) translateY(0)"}
     ],{duration:500,easing:"ease-out"});
     $("#lightboxCaption").textContent = p.caption || "";
-    $("#lightboxModal").hidden = false;
+    if(!modal.open){
+      modal.hidden=false;
+      modal.showModal();
+    }
   }
 
   function initLightbox() {
     const modal = $("#lightboxModal");
-    $("#lightboxClose").addEventListener("click", () => (modal.hidden = true));
-    $("#lightboxPrev").addEventListener("click", () => openLightbox(currentLightboxIndex - 1));
-    $("#lightboxNext").addEventListener("click", () => openLightbox(currentLightboxIndex + 1));
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.hidden = true;
+    const move=step=>openLightbox(currentLightboxIndex+step);
+    $("#lightboxClose").onclick=()=>modal.close();
+    $("#lightboxPrev").onclick=()=>move(-1);
+    $("#lightboxNext").onclick=()=>move(1);
+    swipePhotos(modal.querySelector(".lightbox-figure"),move);
+    modal.addEventListener("close",()=>{if(!modal.open)modal.hidden=true;});
+    modal.addEventListener("click",event=>{
+      if(event.target===modal)modal.close();
     });
-    document.addEventListener("keydown", (e) => {
-      if (modal.hidden) return;
-      if (e.key === "Escape") modal.hidden = true;
-      if (e.key === "ArrowLeft") openLightbox(currentLightboxIndex - 1);
-      if (e.key === "ArrowRight") openLightbox(currentLightboxIndex + 1);
+    modal.addEventListener("keydown",event=>{
+      if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+        event.preventDefault();
+        event.stopPropagation();
+        move(event.key==="ArrowLeft"?-1:1);
+      }
     });
   }
 
@@ -1176,11 +1253,16 @@
       header.classList.toggle("scrolled", y > 50);
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (progressBar && docHeight > 0) progressBar.style.width = `${Math.min(100, (y / docHeight) * 100)}%`;
-      if (heroBg && y < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${y * 0.22}px) scale(1.06)`;
+      if (heroBg && !state.shop && y < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${y * 0.22}px) scale(1.06)`;
       let currentId = "";
-      sections.forEach((sec) => {
-        if (y >= sec.offsetTop - 180) currentId = sec.id;
-      });
+      let nearest = -Infinity;
+      for (const section of sections) {
+        const rect=section.getBoundingClientRect();
+        if(rect.height && rect.top<=150 && rect.top>nearest){
+          nearest=rect.top;
+          currentId=section.id;
+        }
+      }
       navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${currentId}`));
     };
 

@@ -1,11 +1,13 @@
 // Shared invitation enhancements, also used by non-wedding events.
 window.InviteScene=(()=>{
-  function calendar(name,date,venue){
+  function calendar(name,date,venue,interval){
     const found=venue.match(/\b([01]?\d|2[0-3])\s*[:h]\s*([0-5]\d)\b/i);
     const start=new Date(date+"T"+(found?found[1].padStart(2,"0")+":"+found[2]:"00:00")+":00+07:00");
     if(isNaN(start)) return "#";
     const iso=d=>d.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-    const dates=found?iso(start)+"/"+iso(new Date(+start+2*3600000)):
+    const dates=interval?.isoStart && interval.isoEnd
+      ? interval.isoStart+"/"+interval.isoEnd
+      : found?iso(start)+"/"+iso(new Date(+start+2*3600000)):
       date.replaceAll("-","")+"/"+new Date(+start+36*3600000).toISOString().slice(0,10).replaceAll("-","");
     return "https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:name,dates,location:venue,ctz:"Asia/Ho_Chi_Minh"});
   }
@@ -122,15 +124,16 @@ document.addEventListener("DOMContentLoaded",()=>{
       setTimeout(()=>InviteScene.movie(shop.film?cfg.film.videoFile:null,cfg.hero.coupleNames,cfg.hero.backgroundImage,en),weddingMotion.enabled?1850:0);
     }
   });
-  const item=cfg.events.items[0];
-  if(item?.isoStart){
+  for(const button of document.querySelectorAll(".add-calendar-btn")){
+    const item=cfg.events.items[button.dataset.eventIndex];
+    if(!item?.isoStart)continue;
     const date=item.isoStart.slice(0,8).replace(/(\d{4})(\d\d)(\d\d)/,"$1-$2-$3");
     const link=document.createElement("a");
     link.className="btn btn-outline btn-sm calendarOnline";
     link.target="_blank";link.rel="noopener noreferrer";
-    link.href=InviteScene.calendar(item.title+" · "+cfg.hero.coupleNames,date,item.location);
+    link.href=InviteScene.calendar(item.title+" · "+cfg.hero.coupleNames,date,item.location,item);
     link.textContent=en?"Add to Google Calendar":"+ Lưu vào Google Calendar";
-    document.querySelector(".add-calendar-btn")?.parentElement.append(link);
+    button.after(link);
   }
   const rings=document.createElement("div");
   rings.className="goldRings";

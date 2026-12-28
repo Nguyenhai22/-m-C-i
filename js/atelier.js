@@ -188,10 +188,98 @@ window.Atelier=(()=>{
       for(let i=0;i<30;i++)add(seal,"b","").style.setProperty("--n",i);
     }
   }
+  function arrangeWedding(shop,hero,paper){
+    const content=hero.querySelector(".hero-content");
+    const picture=add(hero,"div","weddingPortrait");
+    hero.prepend(picture);
+    for(const prop of [".hero-bg",".hero-video-bg",".hero-grain",".landscapeArt",".sceneDepth"]){
+      const part=hero.querySelector(prop);
+      if(part)picture.append(part);
+    }
+    const emblem=Folio.insignia(paper);
+    const nav=$("#mainNav");
+    const links=[...nav.querySelectorAll("a")];
+    const order=new Map(links.map(link=>{
+      const target=document.getElementById(link.hash.slice(1));
+      return [link,target?Number(getComputedStyle(target).order):Infinity];
+    }));
+    links.sort((a,b)=>order.get(a)-order.get(b));
+    nav.append(...links);
+    for(const divider of document.querySelectorAll(".section-divider,.hero-ornament")){
+      const holder=divider.querySelector("svg")||divider.querySelector("span");
+      if(holder)holder.outerHTML=emblem;
+      divider.setAttribute("aria-hidden","true");
+    }
+    const title=content.querySelector(".hero-names");
+    const name=window.DEFAULT_WEDDING_CONFIG.hero.coupleNames;
+    title.dataset.length=name.length>42?"long":name.length>25?"medium":"short";
+    const quote=content.querySelector(".hero-quote");
+    quote.classList.remove("reveal-on-load");
+    $("#invitation .letter-card").after(quote);
+    const heart=content.querySelector(".sendHeart");
+    if(heart)content.querySelector(".hero-actions").append(heart);
+    const greeting=content.querySelector(".privateGreeting");
+    if(greeting)content.querySelector(".hero-summary").after(greeting);
+    if(!shop.teaser){
+      const en=shop.language==="en";
+      compactTools(en);
+      const footer=$(".footer-inner");
+      const signature=add(footer,"div","closingNote");
+      signature.innerHTML=emblem;
+      signature.append(...footer.querySelectorAll(".footer-monogram,.footer-thanks,.footer-signature"));
+      const top=add(signature,"a","closingLink",en?"Back to top ↑":"Về đầu thiệp ↑");
+      top.href="#hero";
+      if(["portrait","garden","editorial"].includes(document.documentElement.dataset.surface)){
+        const photo=add(footer,"img","closingPortrait");
+        photo.id="closingPortrait";
+        photo.alt="";
+        photo.loading="lazy";
+      }
+    }
+  }
+
+  function compactTools(en){
+    const original=add($(".theme-options"),"button","theme-option",en?"Original colors":"Màu nguyên bản");
+    original.type="button";
+    original.dataset.setTheme="shop";
+    original.insertAdjacentHTML("afterbegin",'<span class="swatch swatch-original"></span>');
+    const dock=$("#floatingDock");
+    const more=add(dock,"button","dock-btn moreTools","•••");
+    more.type="button";
+    more.setAttribute("aria-label",en?"Invitation tools":"Công cụ thiệp");
+    more.setAttribute("aria-controls","guestTools");
+    const options=add(dock,"div","guestTools");
+    options.id="guestTools";
+    for(const id of ["themePopover","toggleThemeBtn","reopenEnvelopeBtn"]){
+      options.append(document.getElementById(id));
+    }
+    const replay=$(".repeatEdition");
+    if(replay)options.append(replay);
+    function show(open){
+      options.hidden=!open;
+      more.setAttribute("aria-expanded",String(open));
+      if(!open)$("#themePopover").classList.remove("is-open");
+    }
+    show(false);
+    more.onclick=()=>show(options.hidden);
+    options.addEventListener("click",e=>{
+      if(e.target.closest(".repeatEdition,#reopenEnvelopeBtn,[data-set-theme]"))show(false);
+    });
+    document.addEventListener("pointerdown",e=>{if(!dock.contains(e.target))show(false)});
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&!options.hidden){
+        show(false);
+        more.focus();
+      }
+    });
+  }
   function setup(shop,form){
     if(!form)return;
     if(shop.teaser){
-      if(form.id==="rsvpForm")$("#openEnvelopeBtn").addEventListener("click",()=>ceremony(shop,window.DEFAULT_WEDDING_CONFIG));
+      if(form.id==="rsvpForm"){
+        $("#openEnvelopeBtn").addEventListener("click",()=>ceremony(shop,window.DEFAULT_WEDDING_CONFIG));
+        arrangeWedding(shop,$("#hero"),Folio.plan(shop.id));
+      }
       return;
     }
     const wedding=form.id==="rsvpForm";
@@ -225,7 +313,7 @@ window.Atelier=(()=>{
       const cfg=window.DEFAULT_WEDDING_CONFIG;
       $("#openEnvelopeBtn").addEventListener("click",()=>ceremony(shop,cfg));
       const p=Folio.plan(shop.id);
-      if(p.collection){
+      if(p.painted){
         const frame=add(hero,"div","landscapeArt");
         frame.innerHTML=Folio.painting(p);
         function refresh(){
@@ -234,6 +322,7 @@ window.Atelier=(()=>{
         }
         refresh();document.addEventListener("coverchange",refresh);
       }
+      arrangeWedding(shop,hero,p);
     }
   }
   document.addEventListener("DOMContentLoaded",()=>{

@@ -710,15 +710,16 @@
   <!-- =================================================================
        LIGHTBOX XEM ẢNH ALBUM
   ================================================================== -->
-  <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Xem ảnh cưới" hidden>
+  <dialog id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Xem ảnh cưới" hidden>
     <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Đóng">×</button>
     <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Ảnh trước">‹</button>
+    <span class="photoCount" aria-live="polite"></span>
     <figure class="lightbox-figure">
       <img id="lightboxImg" src="" alt="" />
       <figcaption id="lightboxCaption"></figcaption>
     </figure>
     <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Ảnh tiếp theo">›</button>
-  </div>
+  </dialog>
 
   <!-- Toast thông báo -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
