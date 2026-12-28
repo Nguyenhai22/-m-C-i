@@ -20,6 +20,12 @@ const pricedIds = Object.values(listedPrices).flat();
 assert.equal(pricedIds.length, templates.length);
 assert.equal(new Set(pricedIds).size, templates.length);
 for(const t of templates){
+  const finish=context.Folio.finish(t.paper);
+  for(const live of [false,true]){
+    const markup=context.Folio.design(t.paper,{name:"Lan & Minh",title:"Thiệp",date:"18.04",live});
+    assert.ok(markup.includes('data-surface="'+finish.surface+'"'),"Missing finish for NG-"+t.id);
+    assert.ok(markup.includes("paperDetail") || markup.includes("coverFinish"),"Missing detail for NG-"+t.id);
+  }
   assert.ok(listedPrices[t.price]?.includes(t.id), "Price mismatch for NG-"+t.id);
 }
 function luminance(hex) {

@@ -123,7 +123,42 @@ window.Folio=(()=>{
   function insignia(p){
     return '<svg class="insignia" viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none">'+motifs[p.stamp]+'</svg>';
   }
+  const finishes = {
+    ink:      [99000, "Nét mực trên giấy", "Ink on paper"],
+    inlay:    [149000, "Góc giấy phối hai màu", "Two-tone folded corners"],
+    embossed: [199000, "Ấn nổi ánh kim", "Embossed foil seal"],
+    mounted:  [249000, "Khung giấy xếp lớp", "Layered paper mount"],
+    theatre:  [299000, "Khung họa tiết mở hai lớp", "Two-layer ornamental frame"],
+    portrait: [349000, "Bìa ảnh và album lật tay", "Portrait cover and flip album"],
+    garden:   [399000, "Vòm lá vàng và album vườn", "Gilded arch and garden album"],
+    editorial:[399000, "Khung lấy nét và album ảnh đôi", "Focus frame and photo spreads"]
+  };
+  const surfaceByForm = {
+    arch:"ink", minimal:"ink", poster:"ink", split:"inlay", duotone:"inlay", medallion:"inlay",
+    champagne:"embossed", magazine:"embossed", heirloom:"embossed", polaroid:"mounted",
+    press:"mounted", orbit:"mounted", instant:"theatre", silk:"theatre", garden:"theatre", cinema:"theatre"
+  };
+  function finish(p){
+    let surface=surfaceByForm[p.form];
+    if(p.collection)surface=p.chapter===2?"portrait":"theatre";
+    if(p.id===259)surface="garden";
+    if(p.id===280)surface="editorial";
+    const [price,vi,en]=finishes[surface];
+    return {surface,price,label:document.documentElement.lang==="en"?en:vi};
+  }
+  function paperDetail(p,surface){
+    switch(surface){
+      case "ink": return '<span class="paperDetail inkStroke" aria-hidden="true"></span>';
+      case "inlay": return '<span class="paperDetail foldedCorners" aria-hidden="true"><i></i><i></i></span>';
+      case "embossed": return '<span class="paperDetail pressedSeal" aria-hidden="true">'+insignia(p)+'</span>';
+      case "mounted": return '<span class="paperDetail mountCorners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+      case "theatre": return '<span class="paperDetail ornamentalWings" aria-hidden="true"><i>'+insignia(p)+'</i><i>'+insignia(p)+'</i></span>';
+      case "portrait": return '<span class="paperDetail portraitMount" aria-hidden="true"><i></i><i></i></span>';
+      default: return "";
+    }
+  }
   function design(p,{name,title,date,photo,live=false}){
+    const {surface}=finish(p);
     const titleLen=Array.from(name).length;
     const when='<time>'+esc(date)+'</time>';
     if(p.wedding&&p.form==="silk")title=document.documentElement.lang==="en"?"Double happiness":"Song hỷ";
@@ -131,18 +166,20 @@ window.Folio=(()=>{
     const textSize=titleLen>56?"long":titleLen>28?"medium":"";
     const main='<span class="miniPicture">'+(p.painted?painting(p):"")+image+'</span>';
     const edition=p.wedding&&["polaroid","instant"].includes(p.form)?'<span class="crestScene">'+painting(p.painted?{...p,print:(p.print+1)%4}:p)+'</span>':"";
-    return '<span class="folio '+(live?"folioLive":"folioMini")+(p.painted?" illustrated":"")+'" data-model="'+p.id+'" data-cutout="'+p.form+'" data-face="'+p.font+'" data-trim="'+p.trim+'" data-scale="'+textSize+'" data-flip="'+(p.chapter%2)+'" style="'+vars(p)+'">'+
+    return '<span class="folio '+(live?"folioLive":"folioMini")+(p.painted?" illustrated":"")+'" data-surface="'+surface+'" data-model="'+p.id+'" data-cutout="'+p.form+'" data-face="'+p.font+'" data-trim="'+p.trim+'" data-scale="'+textSize+'" data-flip="'+(p.chapter%2)+'" style="'+vars(p)+'">'+
       '<span class="inkBorder"></span>'+edition+main+
-      (live&&[256,259,280].includes(p.id)?'<span aria-hidden="true" class="coverFinish"><i></i><i></i><i></i><i></i></span>':"")+
+      paperDetail(p,surface)+
+      ([256,259,280].includes(p.id)?'<span aria-hidden="true" class="coverFinish"><i></i><i></i><i></i><i></i></span>':"")+
       '<span class="imprint">'+insignia(p)+'<span class="folioLabel">'+esc(title)+'</span><b class="folioName">'+esc(name)+'</b><span class="folioLine"></span>'+(p.form==="press"?"":when)+'</span>'+(p.form==="press"?when:"")+
       '<span class="folioCorner" aria-hidden="true">'+insignia(p)+'</span></span>';
   }
   function theme(p){
     const html=document.documentElement;
+    html.dataset.surface=finish(p).surface;
     html.dataset.cutout=p.form;
     html.dataset.procession=p.sequence;
     html.dataset.trim=p.trim;
     for(const [key,value] of Object.entries({pen:p.ink,plate:p.metal,vellum:p.paper,silk:p.silk}))html.style.setProperty("--"+key,value);
   }
-  return {plan,design,painting,theme,insignia,formats,storyArt,atelier};
+  return {plan,design,finish,painting,theme,insignia,formats,storyArt,atelier};
 })();

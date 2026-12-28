@@ -344,7 +344,7 @@ function render() {
         </span>
         <span class="row"><strong>${escapeText(t.name)}</strong><b>${money(t.price)}</b></span>
         <span class="card-recipe" aria-label="Thông số mẫu">
-          <i>${escapeText(t.layoutLabel)}</i>
+          <i>${escapeText(Folio.finish(t.paper).label)}</i>
           <i>${escapeText(t.openingLabel || "")}</i>
           <i>${escapeText(t.effect)}</i>
         </span>
@@ -442,6 +442,7 @@ function openCompare(idsToShow = compareIds, titleText = "") {
         <h3>${escapeText(t.name)}</h3>
         <div class="compare-meta">
           <div><span>Giá</span><strong>${money(t.price)}</strong></div>
+          <div><span>${document.documentElement.lang==="en"?"Finish":"Chất liệu & chi tiết"}</span><strong>${escapeText(Folio.finish(t.paper).label)}</strong></div>
           <div><span>Phong cách</span><strong>${escapeText(groups[t.group])}</strong></div>
           <div><span>Kiểu mở đầu</span><strong>${escapeText(t.openingLabel || "")}</strong></div>
           <div><span>Bố cục thẻ</span><strong>${escapeText(t.layoutLabel || "")}</strong></div>
@@ -553,6 +554,7 @@ function preview(id) {
         <h4>Thiết kế ${sampleCode(id)}</h4>
         <div class="spec-list">
           <div><span>Phong cách</span><strong>${escapeText(groups[chosen.group])}</strong></div>
+          <div><span>${say("Chất liệu & chi tiết","Finish")}</span><strong>${escapeText(Folio.finish(chosen.paper).label)}</strong></div>
           <div><span>Kiểu mở đầu</span><strong id="specOpening">${escapeText(openingLabels[currentOpening] || "")}</strong></div>
           ${isEvent?`<div><span>${say("Dịp","Occasion")}</span><strong>${en?kinds[chosen.kind].en:kinds[chosen.kind].label}</strong></div>
           <div><span>${say("Ảnh album","Album capacity")}</span><strong>24</strong></div>`:`<div><span>Màn chào</span><strong>${escapeText(chosen.layoutLabel || "")}</strong></div>

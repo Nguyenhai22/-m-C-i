@@ -410,3 +410,76 @@ html[data-cutout] .reelStage .reelPhoto .eventPainting{width:min(100cqw,100cqh);
 @keyframes jadeEtching{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 .folioLive:is([data-cutout=minimal],[data-cutout=arch]) .folioLine{transform-origin:center;animation:folioRule 1.1s .2s both}
 .motion-off .coverFinish{display:none}
+
+/* Paper details are printed on the miniature and animated on the guest cover. */
+.paperDetail{position:absolute;display:block;pointer-events:none;z-index:2;color:var(--plate)}
+.inkStroke{inset:auto 37% 2% 37%;height:1px;background:linear-gradient(90deg,transparent,var(--pen),transparent)}
+.folioLive .inkStroke{transform-origin:left;animation:inkDraw 1.1s ease-out both}
+@keyframes inkDraw{from{transform:scaleX(0)}}
+.foldedCorners,.ornamentalWings,.mountCorners,.portraitMount{inset:0;overflow:hidden}
+.foldedCorners i{position:absolute;top:0;left:0;width:12cqmin;height:12cqmin;clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,var(--plate) 0 22%,var(--vellum) 23% 28%,var(--silk) 29% 46%,var(--pen) 47%);transform-origin:top left}
+.foldedCorners i+i{inset:auto 0 0 auto;rotate:180deg}
+.folioLive .foldedCorners i{animation:cornerFold .95s ease-out both}
+@keyframes cornerFold{from{transform:perspective(100px) rotateX(-83deg)}}
+.pressedSeal{bottom:2.5%;right:2.5%;display:grid;place-items:center;width:10cqmin;aspect-ratio:1;border-radius:50%;border:1px solid var(--plate);outline:1px solid var(--plate);outline-offset:2px;background:radial-gradient(circle at 34% 25%,var(--vellum),var(--plate));box-shadow:1px 2px 4px #35201233;color:var(--pen)}
+.pressedSeal .insignia{width:72%;height:72%}
+.folioLive .pressedSeal{animation:sealSet .92s ease-out both}
+@keyframes sealSet{from{opacity:0;transform:translateY(-.9em) scale(1.2) rotate(-12deg)}}
+.mountCorners i{position:absolute;left:2.5%;top:2.5%;width:9cqmin;height:9cqmin;border:solid var(--plate);border-width:3px 0 0 3px;filter:drop-shadow(1px 2px 0 var(--vellum))}
+.mountCorners i:nth-child(2){left:auto;right:2.5%;rotate:90deg}
+.mountCorners i:nth-child(3){inset:auto 2.5% 2.5% auto;rotate:180deg}
+.mountCorners i:nth-child(4){inset:auto auto 2.5% 2.5%;rotate:270deg}
+.folioLive .mountCorners i{animation:mountSet 1.25s ease-out both}
+@keyframes mountSet{from{opacity:0;transform:translate(-20%,-20%)}}
+.ornamentalWings i{position:absolute;top:0;bottom:0;width:4%;left:0;display:grid;place-items:center;background:repeating-linear-gradient(90deg,var(--silk) 0 2px,var(--vellum) 3px,var(--silk) 6px);border-right:1px solid var(--plate);transform-origin:left;box-shadow:1px 0 8px #30191129}
+.ornamentalWings i+i{left:auto;right:0;scale:-1 1}
+.ornamentalWings .insignia{width:100%;color:var(--pen)}
+.folioLive .ornamentalWings i{animation:drawWings 1.4s cubic-bezier(.2,.72,.3,1) both}
+@keyframes drawWings{from{transform:scaleX(4);opacity:.8}}
+.portraitMount{inset:2%;border:1px solid color-mix(in srgb,var(--plate) 72%,transparent)}
+.portraitMount i{position:absolute;top:0;left:0;width:12cqmin;height:1cqmin;background:var(--plate)}
+.portraitMount i+i{inset:auto 0 0 auto}
+.folioLive .portraitMount i{animation:inkDraw 1.3s .1s both}
+.folioMini[data-model="259"] .coverFinish i:nth-child(-n+2){position:absolute;top:22%;left:7%;width:1.8cqmin;height:3.4cqmin;border-radius:75% 10% 75% 8%;background:var(--plate);rotate:-20deg}
+.folioMini[data-model="259"] .coverFinish i:nth-child(2){left:90%;top:52%;rotate:32deg}
+.folioMini[data-model="280"] .coverFinish{inset:6%;border:1px solid #f3d1ab6e}
+.folioMini[data-model="256"] .coverFinish{display:none}
+
+.printAlbum{max-width:920px;margin:0 auto clamp(24px,5vw,60px);padding:clamp(10px,2vw,22px);background:var(--vellum);border:1px solid var(--plate);color:var(--pen);box-shadow:0 12px 38px #412a1520}
+.albumSpread{display:grid;gap:clamp(5px,1.5vw,16px);height:clamp(270px,64svh,600px);overflow:hidden}
+.albumSpread.paired{grid-template-columns:repeat(2,minmax(0,1fr))}
+.albumSpread button{display:block;position:relative;min-width:0;height:100%;overflow:hidden;background:color-mix(in srgb,var(--vellum),var(--silk) 50%);padding:0;border:0;cursor:zoom-in}
+.albumSpread img{display:block;width:100%;height:100%;object-fit:contain}
+.albumSpread button{animation:albumLeaf .45s ease-out both}
+@keyframes albumLeaf{from{transform:perspective(700px) rotateY(-5deg);opacity:.65}}
+.albumPaging{display:flex;align-items:center;justify-content:space-between;padding-top:10px}
+.albumPaging button{width:44px;height:44px;font-size:20px;border:1px solid var(--plate);border-radius:50%;color:inherit;background:transparent;cursor:pointer}
+.albumPaging button:disabled{opacity:.32;cursor:default}
+.albumPage{font:600 14px/1.3 Georgia,serif}
+html[data-surface=garden] .printAlbum{max-width:700px;background:#244337;color:#fff2d3;border-radius:49% 49% 4px 4px;outline:1px solid #bc9a64;outline-offset:4px}
+html[data-surface=garden] .albumSpread{border-radius:50% 50% 2px 2px;isolation:isolate}
+html[data-surface=garden] .albumSpread img{object-fit:cover;object-position:50% 38%}
+html[data-surface=editorial] .printAlbum{background:#592630;color:#fff1dd}
+html[data-surface=editorial] .albumSpread button{background:#49242b}
+@media(max-width:600px){.albumSpread.paired{height:clamp(215px,86vw,390px)}}
+
+/* Repeat the print treatment on the invitation letter inside the cover. */
+html[data-surface=ink] :is(.letter-card,.eventLetter){border-block:1px solid var(--plate)}
+html[data-surface=inlay] :is(.letter-card,.eventLetter){
+ border-inline:5px solid var(--silk);border-block:1px solid var(--plate);
+ background-image:linear-gradient(135deg,var(--plate) 0 11px,transparent 12px),linear-gradient(315deg,var(--silk) 0 20px,transparent 21px)
+}
+html[data-surface=embossed] :is(.letter-card,.eventLetter){
+ outline:1px solid var(--plate);outline-offset:-8px;border:1px solid var(--plate);
+ box-shadow:inset 0 1px 2px #fff8,inset 0 -3px 5px #4c2d1921,0 6px 18px #56331614
+}
+html[data-surface=mounted] :is(.letter-card,.eventLetter){
+ border:1px solid var(--plate);border-radius:3px;
+ box-shadow:3px 3px 0 var(--vellum),4px 4px 0 var(--plate),7px 7px 0 var(--silk)
+}
+html[data-surface=theatre] :is(.letter-card,.eventLetter){
+ border-inline:double 6px var(--plate);background-color:var(--vellum);
+ background-image:linear-gradient(90deg,color-mix(in srgb,var(--silk) 46%,transparent),transparent 8%,transparent 92%,color-mix(in srgb,var(--silk) 46%,transparent))
+}
+html[data-surface=garden] .letter-card{background:#f5eedc;border:double 4px #a38a54;border-radius:clamp(25px,6vw,70px) 5px;color:#243c30}
+html[data-surface=editorial] .letter-card{background:#f9ede5;border-radius:1px;border-block:2px solid #723440}

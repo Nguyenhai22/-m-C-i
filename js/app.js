@@ -436,6 +436,52 @@
     observeReveals();
   }
 
+  function renderPrintAlbum(grid) {
+    document.getElementById("printAlbum")?.remove();
+    const surface=document.documentElement.dataset.surface;
+    if (!["portrait","garden","editorial"].includes(surface) || !galleryPhotos.length) return;
+    const en=document.documentElement.lang==="en";
+    const paired=surface==="editorial";
+    const stride=paired?2:1;
+    const pageCount=Math.ceil(galleryPhotos.length/stride);
+    let page=0;
+    const album=document.createElement("div");
+    album.id="printAlbum";
+    album.className="printAlbum";
+    album.innerHTML='<div class="albumSpread"></div><div class="albumPaging"><button type="button" class="pageBack">←</button><span aria-live="polite" class="albumPage"></span><button type="button" class="pageNext">→</button></div>';
+    const spread=album.querySelector(".albumSpread");
+    const back=album.querySelector(".pageBack");
+    const next=album.querySelector(".pageNext");
+    back.setAttribute("aria-label",en?"Previous page":"Trang trước");
+    next.setAttribute("aria-label",en?"Next page":"Trang sau");
+    function showPage(index) {
+      page=index;
+      const start=page*stride;
+      const visible=galleryPhotos.slice(start,start+stride);
+      spread.replaceChildren();
+      spread.classList.toggle("paired",visible.length===2);
+      visible.forEach((photo,offset)=>{
+        const frame=document.createElement("button");
+        frame.type="button";
+        frame.setAttribute("aria-label",(en?"Enlarge photo ":"Phóng to ảnh ")+(start+offset+1));
+        const img=document.createElement("img");
+        img.src=photo.src;
+        img.alt=photo.caption||"";
+        img.loading="lazy";
+        frame.append(img);
+        frame.onclick=()=>openLightbox(start+offset);
+        spread.append(frame);
+      });
+      album.querySelector(".albumPage").textContent=(en?"Page ":"Trang ")+(page+1)+" / "+pageCount;
+      back.disabled=page===0;
+      next.disabled=page===pageCount-1;
+    }
+    back.onclick=()=>showPage(page-1);
+    next.onclick=()=>showPage(page+1);
+    grid.before(album);
+    showPage(0);
+  }
+
   function renderGallery() {
     const grid = $("#galleryGrid");
     if (!grid) return;
@@ -450,6 +496,7 @@
       )
       .join("");
 
+    renderPrintAlbum(grid);
     $$(".gallery-item", grid).forEach((item) => {
       item.addEventListener("click", () => openLightbox(Number(item.dataset.galleryIdx)));
     });

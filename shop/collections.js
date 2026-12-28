@@ -68,25 +68,11 @@ for(let id=251;id<=280;id++){
     backdrop:scenery[p.scene],openingMode:p.opening,openingLabel:openingLabels[p.opening],
     effectIndex,effect:effectNames[effectIndex]});
 }
-// List prices reflect the construction of the cover and its opening sequence.
-function designListPrice(p){
-  if([259,280].includes(p.id))return 399000;
-  if(p.id===256)return 349000;
-  if(p.collection)return p.chapter===2?349000:299000;
-  const formats={
-    arch:99000, minimal:99000, poster:99000,
-    split:149000, duotone:149000, medallion:149000,
-    champagne:199000, magazine:199000, heirloom:199000,
-    polaroid:249000, press:249000, orbit:249000,
-    instant:299000, silk:299000, garden:299000, cinema:299000
-  };
-  return formats[p.form];
-}
 // Publish the same palette and format in the filters, admin, preview and guest view.
 for(const design of templates){
   const p=Folio.plan(design.id);
   design.paper=p;
-  design.price=designListPrice(p);
+  design.price=Folio.finish(p).price;
   if(design.id>50&&design.id<=220){
     design.name=design.name.replace(/ [^ ]+$/, " "+p.shade);
   }
