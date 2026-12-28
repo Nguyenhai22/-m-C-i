@@ -312,7 +312,8 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("Dung lượng tối đa 40 MB.")
         user = current_user(self)
         with closing(connect()) as db, db:
-            rentals.owner_order(db,token,user,True)
+            order=rentals.owner_order(db,token,user,True)
+            rentals.check_slot(order["package_price"],slot)
             if length > {"music":12,"film":40}.get(slot,2)*1024*1024:
                 raise ValueError("Tệp vượt giới hạn dung lượng.")
             raw=self.rfile.read(length)
@@ -434,7 +435,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not self.user:
                     raise Problem(401,"Vui lòng đăng nhập.")
                 rows=db.execute("""
-                    SELECT id,token,names,template,expires,paid,paused,published,price,
+                    SELECT id,token,names,template,expires,paid,paused,published,price,package_price,
                            (SELECT count(*) FROM rsvps WHERE invite=o.invite) AS replies,
                            (SELECT coalesce(sum(max(1,guests)),0) FROM rsvps
                             WHERE invite=o.invite AND attendance='Sẽ đến chung vui') AS attending
@@ -449,7 +450,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return {"changes": [dict(row) for row in rows]}
             if path == "admin/orders":
                 rows = db.execute("""
-                    SELECT o.id, o.names, o.template, o.price, o.paid,o.owner_email,o.expires,o.paused,o.published,o.duration,
+                    SELECT o.id, o.names, o.template, o.price, o.package_price, o.paid,o.owner_email,o.expires,o.paused,o.published,o.duration,
                            COALESCE(v.count, 0) AS views,
                            (SELECT COUNT(*) FROM rsvps r WHERE r.invite = o.invite) AS rsvp_count
                     FROM orders o
@@ -473,7 +474,7 @@ class Handler(SimpleHTTPRequestHandler):
             if kind == "invite" and key:
                 active=rentals.public_order(db,key)
                 row = db.execute(
-                    "SELECT names,date,venue,template,details_json,cover_jpeg IS NOT NULL AS has_cover FROM orders WHERE invite=? AND paid=1",
+                    "SELECT names,date,venue,template,package_price,details_json,cover_jpeg IS NOT NULL AS has_cover FROM orders WHERE invite=? AND paid=1",
                     (key,)
                 ).fetchone()
                 if row:
@@ -498,7 +499,7 @@ class Handler(SimpleHTTPRequestHandler):
             if kind == "order" and key:
                 owned=rentals.owner_order(db,key,self.user)
                 row = db.execute(
-                    "SELECT id,invite,paid,price,template,instructions,bank_code,bank_account,bank_owner FROM orders WHERE token=?",
+                    "SELECT id,invite,paid,price,template,package_price,instructions,bank_code,bank_account,bank_owner FROM orders WHERE token=?",
                     (key,)
                 ).fetchone()
                 if row:
@@ -543,6 +544,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError("Vui lòng kiểm tra tên và địa điểm.")
             date = datetime.date.fromisoformat(data["date"]).isoformat()
             extra = sanitize_extra(data.get("extra"))
+            rentals.check_options(deal["original"],extra)
             cover = None
             if data.get("cover"):
                 cover = base64.b64decode(data["cover"], validate=True)
@@ -552,10 +554,10 @@ class Handler(SimpleHTTPRequestHandler):
             ops.client(db,self.user,len(cover or b""))
             token = secrets.token_urlsafe(24)
             db.execute(
-                """INSERT INTO orders(token,invite,template,price,names,date,venue,instructions,details_json,bank_code,bank_account,bank_owner,cover_jpeg,owner_id,owner_email,discount,list_price)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                """INSERT INTO orders(token,invite,template,price,names,date,venue,instructions,details_json,bank_code,bank_account,bank_owner,cover_jpeg,owner_id,owner_email,discount,list_price,package_price)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (token,secrets.token_urlsafe(24),template,deal["price"],names,date,venue,settings,
-                 json.dumps(extra, ensure_ascii=False), bank_code, bank_account, bank_owner, cover,self.user["id"],self.user["email"],deal["code"],deal["original"])
+                 json.dumps(extra, ensure_ascii=False), bank_code, bank_account, bank_owner, cover,self.user["id"],self.user["email"],deal["code"],deal["original"],deal["original"])
             )
             db.execute("INSERT INTO requests VALUES(?,?)",(request_key,token))
             return {"token":token}

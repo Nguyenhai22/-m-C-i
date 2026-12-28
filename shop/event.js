@@ -13,10 +13,14 @@
   const extra=JSON.parse(fields.get("extra")||"{}")||{};
   const invite=(fields.get("edition")||"").match(/^invite-([a-zA-Z0-9_-]+)$/)?.[1];
   const owner=fields.get("personal");
-  const slots=(fields.get("slots")||"").split(",");
+  const offer=fields.get("offer");
+  template.paper.offer=offer==="legacy"?null:Number(offer)||template.price;
+  const tier=Folio.packageFor(template.paper.offer);
+  const slots=(fields.get("slots")||"").split(",").filter(s=>
+    (tier.video||s!=="film") && (tier.mp3||s!=="music"));
   const prefix=invite?"api/media/"+invite+"/":owner&&/^[a-zA-Z0-9_-]+$/.test(owner)?"api/personal/"+owner+"/":"";
   const has=slot=>prefix&&slots.includes(slot);
-  const album=[...new Set([...String(extra.album||"").split(","),...slots])].filter(s=>/^photo\d+$/.test(s)&&has(s));
+  const album=[...new Set([...String(extra.album||"").split(","),...slots])].filter(s=>/^photo\d+$/.test(s)&&has(s)).slice(0,tier.photos);
   const cover=has("cover")?prefix+"cover":"";
   const music=extra.music||"piano";
   const esc=escapeText;
@@ -142,6 +146,7 @@
   setCover(cover);
   let reel;
   buildReel=()=>{
+    if(!tier.chapters)return;
     const art=Folio.storyArt(template.paper);
     const list=[...new Set([heroSource,...photos].filter(Boolean))];
     const sources=list.length>1?list:list.length?[list[0],art[1],art[2]]:art;
@@ -170,6 +175,22 @@
     if(!viewerPhotos.length)return;
     slide(viewerPhotos.indexOf(url));
     viewer.showModal();
+  }
+  if(tier.album&&!tier.legacy&&photos.length){
+    const grid=document.querySelector(".eventPhotos");
+    grid.id="galleryGrid";
+    grid.closest(".albumBlock").id="gallery";
+    for(const child of grid.children)child.classList.add("gallery-item");
+    const images=photos.map(src=>({src}));
+    const enlarge=index=>viewPhoto(photos[index]);
+    Atelier.signatureSpread(grid,images,enlarge,day);
+    Atelier.renderPrintAlbum(grid,images,enlarge);
+    const closing=new Image();
+    closing.className="closingPortrait";
+    closing.alt="";
+    closing.src=photos.at(-1);
+    closing.loading="lazy";
+    get("eventBody").append(closing);
   }
   get("heroPhoto").onclick=()=>viewPhoto(heroSource);
   document.querySelectorAll("[data-pic]").forEach(btn=>btn.onclick=()=>viewPhoto(photos[+btn.dataset.pic]));
@@ -402,7 +423,7 @@
       opened=true;
       updateControls();
       if(moving)window.weddingMotion?.burst(innerWidth/2,innerHeight*.37,65);
-      if(!demo&&extra.intro==="movie") InviteScene.movie(has("film")?prefix+"film":null,name,heroSource||document.querySelector("#heroPhoto .eventPainting"),en);
+      if(!demo&&tier.intro&&extra.intro==="movie") InviteScene.movie(has("film")?prefix+"film":null,name,heroSource||document.querySelector("#heroPhoto .eventPainting"),en);
       if(replayPending&&moving){
         replayPending=false;
         open(true);

@@ -39,9 +39,10 @@ function sampleCode(id) { return "NG–" + String(id).padStart(2, "0"); }
 function weddingFrame(template, personal = {}, edition = "preview") {
   const url = new URL(template.kind==="wedding"?"/index.html":"/shop/event.html", location.href);
   url.searchParams.set("design", template.id);
-  url.searchParams.set("v","9");
+  url.searchParams.set("v","10");
   const selectedOpening=personal.openingOverride || personal.extra?.opening;
   const fields = new URLSearchParams({
+    offer:personal.package_price===null?"legacy":String(personal.package_price??template.price),
     lang:personal.extra?.language || document.documentElement.lang,
     ink: finish(template),
     backdrop: template.backdrop.key,

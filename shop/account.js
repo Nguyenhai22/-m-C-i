@@ -74,7 +74,7 @@ async function myOrders(){
     const {orders}=await request("mine");
     show(`<h2>Thiệp của tôi</h2><div class="accountHead"><span>${escapeText(email)}</span><button class="textBtn" id="signOut">Đăng xuất</button></div>
     ${orders.filter(o=>o.paid && o.expires*1000>Date.now() && o.expires*1000-Date.now()<=604800000).map(o=>`<p class="noticeBox">NG-${o.id} sắp hết hạn vào ${until(o.expires)}. Liên hệ cửa hàng để gia hạn.</p>`).join("")}
-    ${orders.map(o=>`<a class="mineRow" href="#order=${o.token}"><span><small>NG-${o.id} · ${escapeText(templates[o.template-1].name)}</small><strong>${escapeText(o.names)}</strong>
+    ${orders.map(o=>`<a class="mineRow" href="#order=${o.token}"><span><small>NG-${o.id} · ${escapeText(templates[o.template-1].name)} · ${Folio.packageFor(o.package_price).name}</small><strong>${escapeText(o.names)}</strong>
     ${o.paid?`<span class="mineGuests">${o.attending} người dự · ${o.replies} phản hồi</span>`:""}</span>
     <span>${stateLabels[o.status]}<small>${o.paid?"Hạn "+until(o.expires):money(o.price)}</small></span> ↗</a>`).join("")||'<p>Bạn chưa đặt thiệp. Hãy chọn một mẫu để bắt đầu.</p>'}
     <button class="primary" id="browseMore">Chọn mẫu thiệp</button>`);
@@ -137,6 +137,7 @@ function guestDashboard(data,token,url,template) {
   const canEdit=data.editable && ["active","draft"].includes(data.status);
   show(`<section class="guestBook">
     <button id="mine" class="textBtn">‹ Thiệp của tôi</button>
+    ${planNote(Folio.packageFor(data.package_price))}
     <div class="bookCover">
       <div class="bookMeta">${data.extra?.occasion?escapeText(data.extra.occasion)+" · ":""}NG-${data.id} &nbsp; / &nbsp; ${escapeText(template.name)} &nbsp; · &nbsp; ${money(data.price)}</div>
       <h2>${escapeText(data.names||"Đơn NG-"+data.id)}</h2>
@@ -322,12 +323,13 @@ function openRental(token,data){
   customize({...data,token,slots:data.slots.slice()});
 }
 function rentalEditor(form,o){
+  const tier=Folio.packageFor(o.package_price);
   const template = templates[o.template-1];
   form.className="rentalForm";
   const slotURL=slot=>"api/personal/"+o.token+"/"+slot;
   const album=Array.from(new Set([...(o.extra.album||"").split(","),...o.slots])).filter(s=>s.startsWith("photo")&&o.slots.includes(s));
   if(template.kind==="wedding") form.querySelector(".extra-grid").insertAdjacentHTML("beforeend",[1,2,3,4].map(i=>`<label class="field">Chuyện tình · Mốc ${i}<textarea rows="3" maxlength="360" name="story${i}"></textarea></label>`).join(""));
-  form.querySelector(".actions").outerHTML=`<fieldset id="assets"><legend>Ảnh, phim &amp; âm nhạc</legend>
+  form.querySelector(".actions").outerHTML=`<fieldset id="assets"><legend>${tier.name} · ${tier.video?"Ảnh, phim &amp; âm nhạc":tier.mp3?"Ảnh &amp; âm nhạc":"Ảnh"}</legend>
     <p>Tệp tải lên hoặc xóa có hiệu lực ngay. Để sửa riêng tư, bỏ chọn chia sẻ rồi lưu trước khi thay ảnh.</p>
     <label class="albumBatch">+ Thêm nhiều ảnh vào album<input type="file" id="albumUpload" accept="image/jpeg,image/png,image/webp" multiple></label>
     <span role="status" id="batchProgress"></span><div id="fileList"></div><div id="crop"></div>
@@ -376,6 +378,8 @@ function rentalEditor(form,o){
   }
   const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"MP3 · 12 MB",film:"MP4 · 40 MB"};
   if(template.kind!=="wedding") for(const k of ["groom","bride","groomQR","brideQR"]) delete labels[k];
+  if(!tier.mp3)delete labels.music;
+  if(!tier.video)delete labels.film;
   function tile(slot,index){
     const present=o.slots.includes(slot)||(slot==="cover"&&o.has_cover);
     const format=slot==="music"?"audio/mpeg":slot==="film"?"video/mp4":"image/jpeg,image/png,image/webp";
@@ -388,9 +392,10 @@ function rentalEditor(form,o){
     ${present?`<button type="button" data-remove="${slot}">Xóa</button>`:""}</div></div>`;
   }
   function files(){
-    const free=Array.from({length:24},(_,i)=>"photo"+(i+1)).find(s=>!album.includes(s));
+    const free=Array.from({length:tier.photos},(_,i)=>"photo"+(i+1)).find(s=>!album.includes(s));
+    form.querySelector(".albumBatch").hidden=!free;
     form.querySelector("#fileList").innerHTML=`<div class="assetGrid">${Object.keys(labels).map(slot=>tile(slot)).join("")}</div>
-    <h3>Album · ${album.length}/24</h3><div class="assetGrid">${album.map(tile).join("")}${free?tile(free,album.length):""}</div>`;
+    <h3>Album · ${album.length}/${tier.photos}</h3><div class="assetGrid">${album.map(tile).join("")}${free?tile(free,album.length):""}</div>`;
   }
   files();
   const crop=byId("crop");
@@ -435,7 +440,7 @@ function rentalEditor(form,o){
     const list=Array.from(batch.files);
     batch.value="";
     if(!list.length)return;
-    const available=Array.from({length:24},(_,i)=>"photo"+(i+1)).filter(s=>!album.includes(s));
+    const available=Array.from({length:tier.photos},(_,i)=>"photo"+(i+1)).filter(s=>!album.includes(s));
     if(list.length>available.length) return toast("Album còn chỗ cho "+available.length+" ảnh.");
     if(crop.childElementCount)return toast("Dùng ảnh hoặc hủy chỉnh ảnh trước khi thêm album.");
     change(async()=>{

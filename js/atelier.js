@@ -85,7 +85,7 @@ window.Atelier=(()=>{
     setTimeout(()=>fx.remove(),2100);
   }
   function depth(shop,gate,hero,en){
-    if(shop.effect==="off")return;
+    if(shop.effect==="off"||document.documentElement.dataset.tier==="0")return;
     const p=Folio.plan(shop.id);
     const scene=p.printedScene??shop.id%10;
     const mode=["gold","water","sun","sun","petal","water","water","cloud","cloud","gold"][scene];
@@ -188,6 +188,30 @@ window.Atelier=(()=>{
       for(let i=0;i<30;i++)add(seal,"b","").style.setProperty("--n",i);
     }
   }
+  function finishPortrait(picture,paper){
+    if(!picture)return;
+    const level=Number(document.documentElement.dataset.tier);
+    if(!level)return;
+    const trim=add(picture,"span","portraitTrim");
+    trim.setAttribute("aria-hidden","true");
+    if(level===2||level===5){
+      const pin=add(trim,"span","portraitPin");
+      pin.innerHTML=Folio.insignia(paper);
+    }
+    if(level===4||level===5||document.documentElement.dataset.surface==="garden"){
+      const stem=`<path d="M2 158 Q8 48 179 6 M8 147 Q24 79 77 60" stroke="currentColor" stroke-width="1.2" fill="none"/>`;
+      const leaves=[[8,127,-66],[16,108,-105],[29,88,-52],[43,72,-88],[59,59,-31],[78,46,-73],[99,34,-23],[119,24,-56],[140,16,-8],[55,72,12],[21,117,2]];
+      const twig=stem+leaves.map(([x,y,angle],i)=>`<g transform="translate(${x} ${y}) rotate(${angle})">
+        <path d="M0 0Q10 -13 34 -2Q22 9 0 0Z" fill="currentColor" opacity="${i%2?.88:.58}"/>
+        <path d="M0 0Q13 -3 29 -2" stroke="#785529" stroke-width=".6" fill="none"/>
+      </g>`).join("")+`<circle cx="50" cy="48" r="4"/><circle cx="34" cy="56" r="2.5"/><circle cx="70" cy="82" r="3"/>`;
+      for(const side of ["left","right"]){
+        add(trim,"span","giltLeaf "+side).innerHTML=`<svg viewBox="0 0 185 165" fill="currentColor">${twig}</svg>`;
+      }
+    }
+    if(level>=2)add(trim,"span","printGleam");
+  }
+
   function arrangeWedding(shop,hero,paper){
     const content=hero.querySelector(".hero-content");
     const picture=add(hero,"div","weddingPortrait");
@@ -196,6 +220,7 @@ window.Atelier=(()=>{
       const part=hero.querySelector(prop);
       if(part)picture.append(part);
     }
+    finishPortrait(picture,paper);
     const emblem=Folio.insignia(paper);
     const nav=$("#mainNav");
     const links=[...nav.querySelectorAll("a")];
@@ -286,6 +311,7 @@ window.Atelier=(()=>{
     const gate=$(wedding?"#guestGateScreen":"#paperGate");
     const hero=$(wedding?"#hero":".eventHero");
     const en=shop.language==="en";
+    if(!wedding)finishPortrait($("#heroPhoto"),Folio.plan(shop.id));
     pictureInput(form,en);
     if(shop.guest){
       const text=(en?"For ":"Kính mời ")+shop.guest;
@@ -329,5 +355,111 @@ window.Atelier=(()=>{
     const shop=window.DEFAULT_WEDDING_CONFIG?.shop;
     if(shop)setup(shop,$("#rsvpForm"));
   });
-  return {ready,setup};
+  function swipePhotos(surface,turn){
+    let touch=null;
+    surface.addEventListener("touchstart",event=>{
+      touch=event.touches.length===1?event.touches[0]:null;
+    },{passive:true});
+    surface.addEventListener("touchend",event=>{
+      if(!touch)return;
+      const dx=event.changedTouches[0].clientX-touch.clientX;
+      const dy=event.changedTouches[0].clientY-touch.clientY;
+      touch=null;
+      if(Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.4)return;
+      if(event.cancelable)event.preventDefault();
+      turn(dx<0?1:-1);
+    },{passive:false});
+    surface.addEventListener("touchcancel",()=>{touch=null;});
+  }
+
+  function renderPrintAlbum(grid,galleryPhotos,openLightbox) {
+    document.getElementById("printAlbum")?.remove();
+    const surface=document.documentElement.dataset.surface;
+    if (!["portrait","garden","editorial"].includes(surface) || !galleryPhotos.length) return;
+    const en=document.documentElement.lang==="en";
+    const paired=surface==="editorial";
+    const stride=paired?2:1;
+    const pageCount=Math.ceil(galleryPhotos.length/stride);
+    let page=0;
+    const album=document.createElement("div");
+    album.id="printAlbum";
+    album.className="printAlbum";
+    album.innerHTML='<div class="albumSpread"></div><div class="albumPaging"><button type="button" class="pageBack">←</button><span aria-live="polite" class="albumPage"></span><button type="button" class="pageNext">→</button></div>';
+    const spread=album.querySelector(".albumSpread");
+    const back=album.querySelector(".pageBack");
+    const next=album.querySelector(".pageNext");
+    back.setAttribute("aria-label",en?"Previous page":"Trang trước");
+    next.setAttribute("aria-label",en?"Next page":"Trang sau");
+    function showPage(index) {
+      if(index<0 || index>=pageCount)return;
+      page=index;
+      const start=page*stride;
+      const visible=galleryPhotos.slice(start,start+stride);
+      const restoreFocus=spread.contains(document.activeElement);
+      spread.replaceChildren();
+      spread.classList.toggle("paired",visible.length===2);
+      visible.forEach((photo,offset)=>{
+        const frame=document.createElement("button");
+        frame.type="button";
+        frame.setAttribute("aria-label",(en?"Enlarge photo ":"Phóng to ảnh ")+(start+offset+1));
+        const img=document.createElement("img");
+        img.src=photo.src;
+        img.alt=photo.caption||"";
+        img.loading="lazy";
+        frame.append(img);
+        frame.onclick=()=>openLightbox(start+offset);
+        spread.append(frame);
+      });
+      album.querySelector(".albumPage").textContent=(en?"Page ":"Trang ")+(page+1)+" / "+pageCount;
+      for(const [i,thumbnail] of [...grid.children].entries()){
+        thumbnail.classList.toggle("onSpread",Math.floor(i/stride)===page);
+      }
+      const current=grid.children[start];
+      if(current && grid.scrollWidth>grid.clientWidth){
+        const x=current.getBoundingClientRect().left-grid.getBoundingClientRect().left;
+        grid.scrollTo({left:grid.scrollLeft+x-(grid.clientWidth-current.clientWidth)/2,
+          behavior:weddingMotion.enabled?"smooth":"instant"});
+      }
+      if(restoreFocus)spread.firstElementChild.focus({preventScroll:true});
+      back.disabled=page===0;
+      next.disabled=page===pageCount-1;
+    }
+    back.onclick=()=>showPage(page-1);
+    next.onclick=()=>showPage(page+1);
+    swipePhotos(spread,step=>showPage(page+step));
+    album.addEventListener("keydown",event=>{
+      if(event.key==="ArrowLeft")showPage(page-1);
+      if(event.key==="ArrowRight")showPage(page+1);
+    });
+    grid.before(album);
+    showPage(0);
+  }
+
+  function signatureSpread(grid,galleryPhotos,openLightbox,dateText) {
+    $("#signatureSpread")?.remove();
+    if(document.documentElement.dataset.tier!=="6" || galleryPhotos.length<3)return;
+    const spread=document.createElement("div");
+    spread.id="signatureSpread";
+    spread.className=grid.closest(".albumBlock")?"is-visible":"reveal";
+    const heading=document.createElement("p");
+    heading.textContent=dateText;
+    const group=document.createElement("div");
+    const en=document.documentElement.lang==="en";
+    for(const i of [0,Math.floor(galleryPhotos.length/2),galleryPhotos.length-1]){
+      const frame=document.createElement("button");
+      frame.type="button";
+      frame.setAttribute("aria-label",(en?"Enlarge photo ":"Phóng to ảnh ")+(i+1));
+      const img=new Image();
+      img.alt="";
+      img.loading="lazy";
+      img.src=galleryPhotos[i].src;
+      frame.append(img);
+      frame.onclick=()=>openLightbox(i);
+      group.append(frame);
+    }
+    spread.append(group,heading);
+    grid.before(spread);
+  }
+
+  return {ready,setup,swipePhotos,signatureSpread,renderPrintAlbum};
 })();

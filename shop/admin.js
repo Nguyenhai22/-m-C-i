@@ -38,7 +38,7 @@ function drawOrders(){
   el("orders").innerHTML=shown.map(o=>`<article class="leaseRow" data-id="${o.id}">
     <div><small>NG-${o.id} · ${sampleCode(o.template)} · ${escapeText(templates[o.template-1].name)}</small>
       <h3>${escapeText(o.names)}</h3>${escapeText(o.owner_email||"Đơn cũ chưa có tài khoản")}
-      <p>${money(o.price)} · ${o.views} lượt xem · ${o.rsvp_count} phản hồi</p></div>
+      <p>${Folio.packageFor(o.package_price).name} · ${money(o.price)} · ${o.views} lượt xem · ${o.rsvp_count} phản hồi</p></div>
     <div><strong class="leaseState" data-status="${o.status}">${statuses[o.status]}</strong>
       <p>${o.expires?"Hạn "+dateLabel(o.expires):"Kích hoạt sau khi đối soát"}</p>
       <div class="leaseActions"><label><input type="number" min="1" max="3650" value="${o.duration}" aria-label="Số ngày"> ngày</label>
@@ -83,23 +83,29 @@ function historyList(items){
 }
 function listProducts(){
   const query=foldText(el("find").value);
+  for(const t of templates)t.paper.offer=prices[t.id];
   const updatedIds=new Set(changes.map(row=>row.template));
   el("productList").innerHTML=templates.filter(t=>(!el("productKind").value||t.kind===el("productKind").value) && (!el("changedOnly").checked || updatedIds.has(t.id)) && foldText(sampleCode(t.id)+t.name+groups[t.group]).includes(query)).map(t=>
     `<button class="templateRow" data-pick="${t.id}" aria-current="${selected===t.id}">${invitation(t)}
-      <span><b>${t.name}</b><small>${sampleCode(t.id)} · ${groups[t.group]}</small>${updatedIds.has(t.id)?'<small class="updated">Đã cập nhật giá</small>':""}</span><em>${money(prices[t.id])}</em></button>`
+      <span><b>${t.name}</b><small>${sampleCode(t.id)} · ${Folio.packageFor(prices[t.id]).name}</small>${updatedIds.has(t.id)?'<small class="updated">Đã cập nhật giá</small>':""}</span><em>${money(prices[t.id])}</em></button>`
   ).join("") || "<p>Không tìm thấy mẫu phù hợp.</p>";
 }
 function showDelta(){
   const valid=el("price").validity.valid;
   const changed=valid && el("price").valueAsNumber!==prices[selected];
   el("delta").textContent=changed?"Chưa lưu · "+money(prices[selected])+" → "+money(el("price").valueAsNumber):"";
+  const tier=Folio.packageFor(el("price").valueAsNumber);
+  el("tierImpact").textContent=el("price").validity.valid
+    ? `Đơn mới · ${tier.name} · ${tier.photos} ảnh · ${tier.video?"MP4":"Không video"} · ${tier.detail}. Đơn đã đặt giữ nguyên gói.`
+    : "Nhập giá từ 99.000đ đến 399.000đ.";
   el("savePrice").disabled=!changed;
 }
 function selectProduct(id){
   selected=id;
   const t=templates[id-1];
+  t.paper.offer=prices[id];
   el("picked").innerHTML=`${invitation(t)}<p class="label">${sampleCode(id)} · ${groups[t.group]}</p><h2>${t.name}</h2>
-    <p>Giá đang bán <b>${money(prices[id])}</b></p><a class="textBtn" href="./#sample=${id}" target="_blank" rel="noopener">Xem thử thiệp ↗</a>`;
+    <p id="tierImpact"></p><p>Giá đang bán <b>${money(prices[id])}</b></p><a class="textBtn" href="./#sample=${id}" target="_blank" rel="noopener">Xem thử thiệp ↗</a>`;
   el("price").value=prices[id];
   el("savePrice").textContent="Lưu giá "+sampleCode(id);
   el("recent").innerHTML=historyList(changes.filter(row=>row.template===id).slice(0,5));

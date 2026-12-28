@@ -16,6 +16,18 @@ const { templates, kinds, invitation, layouts, openingModes, weddingFrame } =
   vm.runInContext("({templates,kinds,invitation,layouts,openingModes,weddingFrame})", context);
 
 const listedPrices = JSON.parse(read("design-prices.json"));
+const tiers=context.Folio.packages;
+assert.deepEqual(Array.from(tiers,t=>t[0]),Object.keys(listedPrices).map(Number));
+for(const [i,[base]] of tiers.entries()){
+  const plan=context.Folio.packageFor(base);
+  assert.equal(plan.photos,[4,8,12,16,20,24,24][i]);
+  for(const [start,feature] of ["mp3","video","intro","chapters","album","signature"].entries()){
+    assert.equal(plan[feature],i>start);
+  }
+  if(i)assert.equal(context.Folio.packageFor(base-1).level,i-1);
+  assert.equal(context.Folio.finish({...templates[0].paper,offer:base}).price,base);
+}
+assert.equal(context.Folio.packageFor(null).photos,24);
 const pricedIds = Object.values(listedPrices).flat();
 const interiors = new Set(templates.map(t=>context.Folio.interior(t.paper)));
 assert.ok(!interiors.has(undefined));

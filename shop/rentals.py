@@ -11,9 +11,39 @@ SLOTS = {"cover","groom","bride","groomQR","brideQR","music","film"} | {f"photo{
 AUDIO = ("piano","box","acoustic","upload","off")
 
 
+# A null package price identifies orders sold before the limits existed.
+def album_limit(price):
+    if price is None:
+        return 24
+    return 4 + 4 * sum(price >= threshold for threshold in (149000,199000,249000,299000,349000))
+
+
+def check_slot(price,slot):
+    if price is None:
+        return
+    if slot=="film" and price<199000:
+        raise Problem(403,"Video MP4 dành cho gói từ 199.000đ.")
+    if slot=="music" and price<149000:
+        raise Problem(403,"Nhạc MP3 riêng dành cho gói từ 149.000đ.")
+    if slot.startswith("photo") and int(slot[5:])>album_limit(price):
+        raise Problem(403,f"Gói này cho phép tối đa {album_limit(price)} ảnh album.")
+
+
+def check_options(price,extra):
+    if price is None:
+        return
+    if extra.get("intro")=="movie" and price<249000:
+        raise Problem(403,"Phim mở đầu dành cho gói từ 249.000đ.")
+    if extra.get("music")=="upload":
+        check_slot(price,"music")
+    for slot in extra.get("album","").split(","):
+        if slot in SLOTS:
+            check_slot(price,slot)
+
+
 def initialize_rentals(db, ensure_column):
     for name, spec in [
-        ("owner_id","TEXT"), ("owner_email","TEXT"), ("expires","INTEGER"),
+        ("package_price","INTEGER"), ("owner_id","TEXT"), ("owner_email","TEXT"), ("expires","INTEGER"),
         ("paused","INTEGER NOT NULL DEFAULT 0"), ("published","INTEGER NOT NULL DEFAULT 1"),
         ("version","INTEGER NOT NULL DEFAULT 0"), ("duration","INTEGER NOT NULL DEFAULT 30")
     ]:
@@ -57,7 +87,7 @@ def public_order(db, invite):
 
 
 def owner_order(db, token, user, editable=False):
-    row = db.execute("""SELECT id,owner_id,paid,expires,paused,published,invite,version
+    row = db.execute("""SELECT id,owner_id,paid,expires,paused,published,invite,version,package_price
                         FROM orders WHERE token=?""",(token,)).fetchone()
     if not row:
         raise LookupError()
@@ -139,6 +169,7 @@ def edit(db, row, data, sanitize):
         if not all(isinstance(s,str) and s.strip() for s in (names,venue)) or len(names)>90 or len(venue)>240:
             raise ValueError("Vui lòng kiểm tra tên và địa điểm.")
         extra = sanitize(data["extra"])
+        check_options(row["package_price"],extra)
         date = datetime.date.fromisoformat(data["date"]).isoformat()
         db.execute("""UPDATE orders SET names=?,venue=?,date=?,details_json=?,published=? WHERE id=?""",
                    (names.strip(),venue.strip(),date,json.dumps(extra,ensure_ascii=False),int(data["published"] is True),order_id))

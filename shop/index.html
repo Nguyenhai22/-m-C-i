@@ -60,7 +60,7 @@
       <div class="intro">
         <p class="label"><i></i> THIỆP CƯỚI &amp; SỰ KIỆN</p>
         <h1>Ngày mình<br><em>thành đôi</em></h1>
-        <p class="lead">280 mẫu thiệp từ 99.000đ đến 399.000đ. Mở thử để chọn kiểu chuyển cảnh bạn thích.</p>
+        <p class="lead">280 mẫu thiệp từ 99.000đ đến 399.000đ. Nhạc nền và hiệu ứng có sẵn ở mọi gói. <button id="heroPlans" type="button">So sánh 7 gói ↗</button></p>
         <div class="heroActions">
           <a class="dark" href="#catalog">Chọn thiệp <span>↓</span></a>
           <button id="quizBtn" type="button" class="textBtn">Tìm mẫu hợp gu ↗</button>
@@ -154,9 +154,6 @@
           </select>
           <select id="priceFilter" aria-label="Lọc theo khoảng giá">
             <option value="">Mọi mức giá</option>
-            <option value="low">Dưới 199.000đ</option>
-            <option value="mid">199.000đ – dưới 299.000đ</option>
-            <option value="high">Từ 299.000đ</option>
           </select>
           <select id="sort" aria-label="Sắp xếp">
             <option value="default">Tiệm chọn lọc</option>
@@ -166,6 +163,11 @@
         </div>
       </div>
 
+      <section class="priceGuide" id="priceGuide" aria-label="Chọn theo giá">
+        <div class="priceHeading"><h3>Chọn theo giá</h3><button type="button" class="textBtn" id="comparePlans">So sánh 7 gói ↗</button></div>
+        <div id="planTabs" role="group" aria-label="Lọc theo gói"></div>
+        <div id="planSummary" aria-live="polite"></div>
+      </section>
       <div id="grid"></div>
       <button id="more" type="button">Xem thêm mẫu ↓</button>
     </section>
@@ -225,7 +227,7 @@
         </details>
         <details>
           <summary>Đổi ảnh và nhạc ở đâu?</summary>
-          <p>Vào Thiệp của tôi, mở đơn đã kích hoạt rồi chọn Chỉnh sửa thiệp. Bạn có thể thay ảnh bìa, chân dung, thêm tối đa 24 ảnh, chọn nhạc có sẵn hoặc tải MP3 mà bạn có quyền sử dụng.</p>
+          <p>Vào Thiệp của tôi, mở đơn đã kích hoạt rồi chọn Chỉnh sửa thiệp. Bạn có thể thay ảnh bìa, chân dung, thêm 4–24 ảnh tùy gói và chọn nhạc có sẵn. Từ 149.000đ bạn có thể tải MP3 riêng, từ 199.000đ có thể tải video MP4 tối đa 40 MB.</p>
         </details>
         <details>
           <summary>Tôi có xem trước thiệp trên điện thoại trước khi đặt không?</summary>

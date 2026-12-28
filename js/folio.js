@@ -140,11 +140,37 @@ window.Folio=(()=>{
     champagne:"embossed", magazine:"embossed", heirloom:"embossed", polaroid:"mounted",
     press:"mounted", orbit:"mounted", instant:"theatre", silk:"theatre", garden:"theatre", cinema:"theatre"
   };
+  // Each threshold includes the capabilities of the previous one.
+  const packages=[
+    [99000,4,"Tinh khôi","Essential","Nét mực thanh mảnh, nhạc có sẵn","Fine lettering and built-in music","ink"],
+    [149000,8,"Thanh nhã","Grace","Góc giấy phối màu, tải nhạc MP3 riêng","Two-tone corners and your MP3","inlay"],
+    [199000,12,"Ánh kim","Gilded","Ấn nổi ánh kim, video MP4 tối đa 40 MB","Foil seal and MP4 up to 40 MB","embossed"],
+    [249000,16,"Điện ảnh","Cinema","Khung xếp lớp, tùy chọn phim mở đầu","Layered frame and optional film intro","mounted"],
+    [299000,20,"Dạ tiệc","Gala","Sân khấu hai lớp, album kể chuyện theo chương","Layered stage and story chapters","theatre"],
+    [349000,24,"Chân dung","Portrait","Bìa chân dung, album lật tay và ảnh kết thiệp","Portrait cover, flip album and closing portrait","portrait"],
+    [399000,24,"Dấu ấn","Signature","Vòm lá vàng hoặc album ảnh đôi, khung cảnh riêng","Gilded arch or paired spreads and signature scenes","editorial"]
+  ];
+  function packageFor(price){
+    const en=document.documentElement.lang==="en";
+    const legacy=price===null;
+    const level=legacy?6:packages.reduce((n,[base],i)=>Number(price)>=base?i:n,0);
+    const [base,photos,vi,name,detail,description,surface]=packages[level];
+    return {level,base,photos,surface,legacy,
+      name:legacy?(en?"Original plan":"Gói cũ"):(en?name:vi),
+      detail:legacy?(en?"Previous benefits retained":"Giữ nguyên quyền lợi đã mua"):(en?description:detail),
+      mp3:level>=1,video:level>=2,intro:level>=3,chapters:level>=4,album:level>=5,signature:level===6};
+  }
   function finish(p){
     let surface=surfaceByForm[p.form];
     if(p.collection)surface=p.chapter===2?"portrait":"theatre";
     if(p.id===259)surface="garden";
     if(p.id===280)surface="editorial";
+    if(p.offer!=null){
+      const tier=packageFor(p.offer);
+      if(tier.base!==finishes[surface][0]){
+        surface=tier.signature && ["arch","garden","medallion"].includes(p.form)?"garden":tier.surface;
+      }
+    }
     const [price,vi,en]=finishes[surface];
     return {surface,price,label:document.documentElement.lang==="en"?en:vi};
   }
@@ -221,10 +247,11 @@ window.Folio=(()=>{
     const html=document.documentElement;
     html.dataset.interior=interior(p);
     html.dataset.surface=finish(p).surface;
+    html.dataset.tier=packageFor(finish(p).price).level;
     html.dataset.cutout=p.form;
     html.dataset.procession=p.sequence;
     html.dataset.trim=p.trim;
     for(const [key,value] of Object.entries({pen:p.ink,plate:p.metal,vellum:p.paper,silk:p.silk}))html.style.setProperty("--"+key,value);
   }
-  return {plan,design,finish,interior,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
+  return {plan,design,finish,interior,packages,packageFor,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
 })();

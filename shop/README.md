@@ -1,5 +1,21 @@
 # Hải Nguyễn
 
+## Quyền lợi theo giá niêm yết
+
+Giá tại thời điểm tạo đơn quyết định gói, trước khi áp dụng mã giảm giá. Đổi giá trong quản trị chỉ áp dụng cho đơn mới. Đơn cũ có `package_price` trống được giữ quyền tải tối đa 24 ảnh, MP3 và MP4. Ảnh bìa, hai chân dung và mã QR được tính riêng với album.
+
+| Giá từ | Gói | Ảnh album | Quyền lợi thêm |
+| --- | --- | ---: | --- |
+| 99.000đ | Tinh khôi | 4 | Hiệu ứng, nhạc có sẵn, xác nhận tham dự |
+| 149.000đ | Thanh nhã | 8 | MP3 riêng tối đa 12 MB |
+| 199.000đ | Ánh kim | 12 | MP4 tối đa 40 MB |
+| 249.000đ | Điện ảnh | 16 | Tùy chọn phim mở đầu |
+| 299.000đ | Dạ tiệc | 20 | Album kể chuyện theo chương |
+| 349.000đ | Chân dung | 24 | Album lật trang và ảnh kết thiệp |
+| 399.000đ | Dấu ấn | 24 | Bộ ba ảnh kỷ niệm và bố cục vòm lá vàng hoặc tạp chí |
+
+Khi thay đổi quyền lợi, cập nhật `js/folio.js` cùng `shop/rentals.py` và chạy `node shop/check_catalog.cjs`, `python -m unittest discover -s shop`.
+
 Chạy từ thư mục dự án với Python 3.10 trở lên.
 
 ```powershell

@@ -3,7 +3,7 @@
   if (!Number.isInteger(id) || id < 1 || (id > 100 && (id < 221 || id > 280))) return;
   const root = document.documentElement;
   const paper=Folio.plan(id);
-  Folio.theme(paper);
+
   const editionIndex=id-221;
   const series=editionIndex>=0&&id<=250?["press","orbit","instant","silk","garden","cinema"][editionIndex%6]:"";
   if(series)root.dataset.series=series;
@@ -16,6 +16,15 @@
   }
   const fields = new URLSearchParams(params);
   const config = window.DEFAULT_WEDDING_CONFIG;
+  const offer=fields.get("offer");
+  paper.offer=offer==="legacy"?null:Number(offer)||Folio.finish(paper).price;
+  const tier=Folio.packageFor(paper.offer);
+  Folio.theme(paper);
+  if(!tier.video){
+    document.getElementById("film").hidden=true;
+    document.querySelector('#mainNav a[href="#film"]')?.remove();
+  }
+  config.gallery.photos=config.gallery.photos.slice(0,tier.photos);
 
   const openingModes = Object.keys(Folio.openingNames);
   const coverModes = ["split", "reverse", "floating", "stacked", "arched"];
@@ -97,7 +106,7 @@
   const slots = prefix ? (fields.get("slots")||"").split(",") : [];
   config.shop = {
     guest:fields.get("guest"),note:fields.get("note"),side:fields.get("side"),
-    id, series, group, variant, ink, accent, ground, music:"piano", language:fields.get("lang"),
+    id, tier, offer:paper.offer, series, group, variant, ink, accent, ground, music:"piano", language:fields.get("lang"),
     layout, opening, cover, hero, flow, font,
     couple, events, countdown, header, gallery, story,
     effectIndex, scope: id + "-" + edition, inviteKey
@@ -270,10 +279,10 @@
     config.events.items[0].title=occasion;
     config.events.items[0].badge=occasion==="Lễ vu quy"?"Nhà gái":occasion==="Lễ tân hôn"?"Nhà trai":"Hai gia đình";
   }
-  Object.assign(config.shop,{mode:extra.mode,intro:extra.intro,effect:extra.effect});
+  Object.assign(config.shop,{mode:extra.mode,intro:tier.intro?extra.intro:"paper",effect:extra.effect});
   config.shop.music=extra.music||"piano";
-  if (config.shop.music==="upload" && slots.includes("music")) config.shop.mp3=prefix+"music";
-  if (slots.includes("film")) {
+  if (tier.mp3 && config.shop.music==="upload" && slots.includes("music")) config.shop.mp3=prefix+"music";
+  if (tier.video && slots.includes("film")) {
     config.film.useHeroVideo=true;
     config.shop.film=true;
     config.film.videoFile=prefix+"film";
@@ -282,7 +291,7 @@
     if(slots.includes(side)) document.getElementById(side+"Photo").src=prefix+side;
   }
   const album=[...new Set([...String(extra.album||"").split(","),...slots])]
-    .filter(slot=>/^photo[0-9]{1,2}$/.test(slot)&&slots.includes(slot));
+    .filter(slot=>/^photo[0-9]{1,2}$/.test(slot)&&slots.includes(slot)).slice(0,tier.photos);
   if (album.length) {
     config.shop.album=true;
     config.gallery.photos=album.map((slot,i)=>({id:slot,src:prefix+slot,caption:"Khoảnh khắc "+(i+1)}));

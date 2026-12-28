@@ -105,7 +105,7 @@
     const detected = [...basePhotos];
 
     // Tự động tìm thêm 7.jpg ... 24.jpg trong media/4-album/
-    for (let i = basePhotos.length + 1; !state.shop?.album && i <= 24; i++) {
+    for (let i = basePhotos.length + 1; !state.shop?.album && i <= (state.shop?.tier?.photos??24); i++) {
       const candidateJpg = `media/4-album/${i}.jpg`;
       if (await fileExists(candidateJpg)) {
         detected.push({ id: `auto_${i}`, src: candidateJpg, caption: `Khoảnh khắc ${i}` });
@@ -451,86 +451,6 @@
     observeReveals();
   }
 
-  function swipePhotos(surface,turn){
-    let touch=null;
-    surface.addEventListener("touchstart",event=>{
-      touch=event.touches.length===1?event.touches[0]:null;
-    },{passive:true});
-    surface.addEventListener("touchend",event=>{
-      if(!touch)return;
-      const dx=event.changedTouches[0].clientX-touch.clientX;
-      const dy=event.changedTouches[0].clientY-touch.clientY;
-      touch=null;
-      if(Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.4)return;
-      if(event.cancelable)event.preventDefault();
-      turn(dx<0?1:-1);
-    },{passive:false});
-    surface.addEventListener("touchcancel",()=>{touch=null;});
-  }
-
-  function renderPrintAlbum(grid) {
-    document.getElementById("printAlbum")?.remove();
-    const surface=document.documentElement.dataset.surface;
-    if (!["portrait","garden","editorial"].includes(surface) || !galleryPhotos.length) return;
-    const en=document.documentElement.lang==="en";
-    const paired=surface==="editorial";
-    const stride=paired?2:1;
-    const pageCount=Math.ceil(galleryPhotos.length/stride);
-    let page=0;
-    const album=document.createElement("div");
-    album.id="printAlbum";
-    album.className="printAlbum";
-    album.innerHTML='<div class="albumSpread"></div><div class="albumPaging"><button type="button" class="pageBack">←</button><span aria-live="polite" class="albumPage"></span><button type="button" class="pageNext">→</button></div>';
-    const spread=album.querySelector(".albumSpread");
-    const back=album.querySelector(".pageBack");
-    const next=album.querySelector(".pageNext");
-    back.setAttribute("aria-label",en?"Previous page":"Trang trước");
-    next.setAttribute("aria-label",en?"Next page":"Trang sau");
-    function showPage(index) {
-      if(index<0 || index>=pageCount)return;
-      page=index;
-      const start=page*stride;
-      const visible=galleryPhotos.slice(start,start+stride);
-      const restoreFocus=spread.contains(document.activeElement);
-      spread.replaceChildren();
-      spread.classList.toggle("paired",visible.length===2);
-      visible.forEach((photo,offset)=>{
-        const frame=document.createElement("button");
-        frame.type="button";
-        frame.setAttribute("aria-label",(en?"Enlarge photo ":"Phóng to ảnh ")+(start+offset+1));
-        const img=document.createElement("img");
-        img.src=photo.src;
-        img.alt=photo.caption||"";
-        img.loading="lazy";
-        frame.append(img);
-        frame.onclick=()=>openLightbox(start+offset);
-        spread.append(frame);
-      });
-      album.querySelector(".albumPage").textContent=(en?"Page ":"Trang ")+(page+1)+" / "+pageCount;
-      for(const [i,thumbnail] of [...grid.children].entries()){
-        thumbnail.classList.toggle("onSpread",Math.floor(i/stride)===page);
-      }
-      const current=grid.children[start];
-      if(current && grid.scrollWidth>grid.clientWidth){
-        const x=current.getBoundingClientRect().left-grid.getBoundingClientRect().left;
-        grid.scrollTo({left:grid.scrollLeft+x-(grid.clientWidth-current.clientWidth)/2,
-          behavior:weddingMotion.enabled?"smooth":"instant"});
-      }
-      if(restoreFocus)spread.firstElementChild.focus({preventScroll:true});
-      back.disabled=page===0;
-      next.disabled=page===pageCount-1;
-    }
-    back.onclick=()=>showPage(page-1);
-    next.onclick=()=>showPage(page+1);
-    swipePhotos(spread,step=>showPage(page+step));
-    album.addEventListener("keydown",event=>{
-      if(event.key==="ArrowLeft")showPage(page-1);
-      if(event.key==="ArrowRight")showPage(page+1);
-    });
-    grid.before(album);
-    showPage(0);
-  }
-
   function renderGallery() {
     const grid = $("#galleryGrid");
     if (!grid) return;
@@ -545,7 +465,10 @@
       )
       .join("");
 
-    renderPrintAlbum(grid);
+    if(!state.shop?.inviteKey || state.shop.album){
+      Atelier.signatureSpread(grid,galleryPhotos,openLightbox,state.envelope.dateText);
+    }
+    Atelier.renderPrintAlbum(grid,galleryPhotos,openLightbox);
     const closing=$("#closingPortrait");
     if(closing && galleryPhotos.length){
       closing.src=galleryPhotos[galleryPhotos.length-1].src;
@@ -564,7 +487,7 @@
     });
 
     observeReveals();
-    if (!hasCustomVideo && !toEmbedUrl(state.film?.videoUrl || "")) {
+    if (state.shop?.tier?.video!==false && !hasCustomVideo && !toEmbedUrl(state.film?.videoUrl || "")) {
       buildCinemaSlideshow();
     }
   }
@@ -801,6 +724,7 @@
   }
 
   async function initFilmShowcase() {
+    if(state.shop?.tier?.video===false)return;
     const videoEl = $("#weddingFilmVideo");
     const embedEl = $("#weddingFilmEmbed");
     const slideEl = $("#cinemaSlideshow");
@@ -1186,7 +1110,7 @@
     $("#lightboxClose").onclick=()=>modal.close();
     $("#lightboxPrev").onclick=()=>move(-1);
     $("#lightboxNext").onclick=()=>move(1);
-    swipePhotos(modal.querySelector(".lightbox-figure"),move);
+    Atelier.swipePhotos(modal.querySelector(".lightbox-figure"),move);
     modal.addEventListener("close",()=>{if(!modal.open)modal.hidden=true;});
     modal.addEventListener("click",event=>{
       if(event.target===modal)modal.close();

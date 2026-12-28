@@ -75,6 +75,32 @@ class StoreTest(unittest.TestCase):
         self.api("auth/logout",{},customer)
         self.api("order/"+token,headers=customer,status=401)
 
+    def test_package_media(self):
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("package")
+        self.api("orders",dict(self.order,extra={"intro":"movie"}),owner,403)
+        token=self.api("orders",dict(self.order,package_price=399000),owner)["token"]
+        self.api("admin/paid",{"id":1,"days":2},self.admin)
+        headers={**owner,"X-Version":"0"}
+        photo=(server.ROOT/"images"/"wedding-2-small.jpg").read_bytes()
+        with server.closing(server.connect()) as db, db:
+            db.execute("UPDATE products SET price=399000 WHERE id=1")
+        order=self.api("order/"+token,headers=owner)
+        self.assertEqual(order["package_price"],99000)
+        self.assertEqual(self.api("invite/"+order["invite"])["package_price"],99000)
+        for slot,body in [("film",b"0000ftyp"),("music",b"ID3"),("photo5",photo)]:
+            self.api("upload/"+token+"/"+slot,body,headers,403)
+        self.api("edit/"+token,dict(self.order,version=0,published=True,extra={"intro":"movie"}),owner,403)
+        self.api("upload/"+token+"/photo4",photo,headers)
+        high=self.api("orders",dict(self.order,price=399000,requestKey="example-test-0002"),owner)["token"]
+        self.api("admin/paid",{"id":2,"days":2},self.admin)
+        self.api("upload/"+high+"/photo24",photo,headers)
+        self.api("upload/"+high+"/film",b"0000ftyp",{**owner,"X-Version":"1"})
+        self.api("upload/"+high+"/music",b"ID3",{**owner,"X-Version":"2"})
+        with server.closing(server.connect()) as db, db:
+            db.execute("UPDATE orders SET package_price=NULL WHERE id=1")
+        self.api("upload/"+token+"/photo24",photo,{**owner,"X-Version":"1"})
+
     def test_independent_rentals(self):
         self.api("admin/settings",self.payment,self.admin)
         self.assertTrue(self.api("auth/signup",dict(email="test@example.test",password="MockAccount"))["verify"])
@@ -237,6 +263,7 @@ class StoreTest(unittest.TestCase):
         user=self.login("kim")
         self.api("orders",dict(order,total=1),user,400)
         token=self.api("orders",dict(order,total=total),user)["token"]
+        self.assertEqual(self.api("order/"+token,headers=user)["package_price"],order["price"])
         payload=dict(id=100,transferType="in",gateway="Vietcombank",accountNumber="123456",
                      content="CK NG-1",transferAmount=total)
         api_key=secrets.token_urlsafe(32)

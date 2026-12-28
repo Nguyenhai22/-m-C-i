@@ -396,6 +396,7 @@ window.InviteEditions=(()=>{
       };
     }
     const paper=Folio.plan(shop.id);
+    paper.offer=shop.offer;
     const front=el("div","atelierFront",gate);
     const sheet=el("div","atelierSheet",front);
     const title=shop.occasion||lang("Thiệp cưới","Wedding");
@@ -453,7 +454,7 @@ window.InviteEditions=(()=>{
     if(shop.inviteKey&&!shop.album)photos.length=0;
     if(shop.customPhoto&&!photos.includes(cfg.hero.backgroundImage))photos.unshift(cfg.hero.backgroundImage);
     if(shop.inviteKey&&photos.length<2)photos.length=0;
-    const reel=chapters(get("gallery"),photos,[lang("Lần đầu gặp gỡ","When we met"),lang("Những ngày bên nhau","Together"),lang("Ngày chung đôi","Our wedding")],series||["press","instant","orbit","garden","cinema"][shop.group],shop.film?cfg.film.videoFile:null);
+    const reel=shop.tier.chapters && chapters(get("gallery"),photos,[lang("Lần đầu gặp gỡ","When we met"),lang("Những ngày bên nhau","Together"),lang("Ngày chung đôi","Our wedding")],series||["press","instant","orbit","garden","cinema"][shop.group],shop.film?cfg.film.videoFile:null);
     if(reel){
       reel.style.order=series?Number(get("gallery").style.order)-1:6;
       const initial=cfg.gallery.photos.map(p=>p.src);

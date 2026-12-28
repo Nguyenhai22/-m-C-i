@@ -73,12 +73,63 @@ function renderCompareBar() {
 }
 
 function matchPrice(price) {
-  if (!priceFilter) return true;
-  if (priceFilter === "low") return price < 199000;
-  if (priceFilter === "mid") return price >= 199000 && price < 299000;
-  if (priceFilter === "high") return price >= 299000;
-  return true;
+  return !priceFilter || Folio.packageFor(price).base===Number(priceFilter);
 }
+
+function planText(vi,en){return document.documentElement.lang==="en"?en:vi}
+function planFeatures(tier){
+  return [
+    tier.photos+planText(" ảnh"," photos"),
+    tier.mp3?planText("MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music"),
+    tier.intro?planText("MP4 + phim mở đầu","MP4 + intro"):tier.video?"MP4":planText("Không video","No video"),
+    tier.chapters?planText("Album theo chương","Story chapters"):"",
+    tier.album&&!tier.legacy?planText("Lật trang","Flip album"):""
+  ].filter(Boolean).join(" · ");
+}
+function planNote(tier){
+  return `<div class="planNote" data-level="${tier.level}"><b>${tier.name}</b> · ${tier.detail}<small>${planFeatures(tier)}</small></div>`;
+}
+function selectTier(value){
+  priceSelect.value=value;
+  priceFilter=value;
+  limit=12;
+  render();
+}
+function renderPlans(){
+  const all=planText("Tất cả","All");
+  const tiers=Folio.packages.map(([price])=>Folio.packageFor(price));
+  priceSelect.innerHTML=`<option value="">${planText("Tất cả mức giá","All prices")}</option>`+
+    tiers.map(t=>`<option value="${t.base}">${t.base/1000}k · ${t.name}</option>`).join("");
+  priceSelect.value=priceFilter;
+  byId("planTabs").innerHTML=`<button type="button" data-price="" aria-pressed="${!priceFilter}">${all}</button>`+
+    tiers.map(t=>`<button type="button" data-price="${t.base}" data-level="${t.level}" aria-pressed="${Number(priceFilter)===t.base}"><b>${t.base/1000}k</b><span>${t.name}</span></button>`).join("");
+  byId("planSummary").innerHTML=priceFilter?planNote(Folio.packageFor(priceFilter)):
+    planText("Mọi gói đều có hiệu ứng, nhạc nền và quản lý khách mời. Video từ 199.000đ.","All plans include motion, music and RSVPs. Video starts at ₫199,000.");
+}
+byId("planTabs").onclick=e=>{
+  const button=e.target.closest("[data-price]");
+  if(button){
+    selectTier(button.dataset.price);
+    byId("planTabs").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  }
+};
+byId("heroPlans").onclick=byId("comparePlans").onclick=()=>{
+  show(`<div class="planCompare"><h2>${planText("So sánh 7 gói thiệp","Compare all seven plans")}</h2>
+    <p>${planText("Mỗi gói cao hơn bao gồm quyền lợi của các gói trước. Số ảnh tính riêng cho album. Giảm giá không làm thay đổi quyền lợi.","Each tier includes the previous benefits. Photo limits apply to the album only. Coupons do not change your plan.")}</p>
+    ${Folio.packages.map(([price])=>{
+      const tier=Folio.packageFor(price);
+      return `<button type="button" data-price="${price}"><strong>${money(price)}</strong>${planNote(tier)}<span aria-hidden="true">→</span></button>`;
+    }).join("")}</div>`);
+  dialog.querySelector(".planCompare").onclick=e=>{
+    const button=e.target.closest("[data-price]");
+    if(!button)return;
+    dialog.close();
+    clearFilters();
+    savedOnly=false;
+    selectTier(button.dataset.price);
+    byId("priceGuide").scrollIntoView({block:"start"});
+  };
+};
 
 let quiet=false;
 function updateMotion(){
@@ -257,6 +308,7 @@ function clearFilters() {
 }
 byId("clearAll").onclick = () => { clearFilters(); savedOnly = false; render(); };
 function render() {
+  renderPlans();
   byId("kinds").innerHTML=Object.entries({all:{label:"Tất cả"},...kinds}).map(([key,k])=>
     `<button type="button" data-kind="${key}" aria-pressed="${key===kindFilter}">${k.label} <small>${key==="all"?templates.length:templates.filter(t=>t.kind===key).length}</small></button>`).join("");
   const celebration=kindFilter!=="all"&&kindFilter!=="wedding";
@@ -310,7 +362,7 @@ function render() {
   for(const b of document.querySelectorAll("[data-season]"))b.setAttribute("aria-pressed",String(b.dataset.season===seasonFilter));
   byId("clearAll").hidden = ![house>=0,hue,image,seasonFilter,backdropFilter, query, openingFilter, layoutFilter, effectFilter, priceFilter, savedOnly, category >= 0].some(Boolean);
   byId("filters").innerHTML = ["Tất cả", ...groups].map((g, i) => {
-    const count = templates.filter(t => matchesPaper(t)&&(kindFilter==="all"||kindFilter===t.kind)&&(!seasonFilter||seasonalGroups[seasonFilter](t))&&(i===0||t.group===i-1)).length;
+    const count = templates.filter(t => matchPrice(t.price)&&matchesPaper(t)&&(kindFilter==="all"||kindFilter===t.kind)&&(!seasonFilter||seasonalGroups[seasonFilter](t))&&(i===0||t.group===i-1)).length;
     return `<button type="button" data-cat="${i - 1}" aria-pressed="${category === i - 1}">${g} <em>${count}</em></button>`;
   }).join("");
 
@@ -331,6 +383,7 @@ function render() {
     const accent = accentFor(t);
     const ground = groundFor(t);
     const compared = compareIds.includes(t.id);
+    const tier=Folio.packageFor(t.price);
     return `<article class="tile" data-cut="${t.openingMode}">
       <button type="button" class="open" data-id="${t.id}" aria-label="Xem mẫu ${escapeText(t.name)}">
         ${invitation(t, liveDetails,true)}
@@ -343,6 +396,7 @@ function render() {
           </span>
         </span>
         <span class="row"><strong>${escapeText(t.name)}</strong><b>${money(t.price)}</b></span>
+        <span class="planLine" data-level="${tier.level}"><b>${tier.name}</b> ${tier.photos} ${planText("ảnh","photos")} · ${tier.album?planText("Lật trang","Flip album"):tier.chapters?planText("Theo chương","Chapters"):tier.intro?planText("Phim mở đầu","Film intro"):tier.video?"MP4":planText("Không video","No video")}</span>
         <span class="card-recipe" aria-label="Thông số mẫu">
           <i>${escapeText(Folio.finish(t.paper).label)}</i>
           <i>${escapeText(t.openingLabel || "")}</i>
@@ -440,6 +494,7 @@ function openCompare(idsToShow = compareIds, titleText = "") {
       ${picked.map(t => `<div class="compare-col">
         ${invitation(t, liveDetails)}
         <h3>${escapeText(t.name)}</h3>
+        ${planNote(Folio.packageFor(t.price))}
         <div class="compare-meta">
           <div><span>Giá</span><strong>${money(t.price)}</strong></div>
           <div><span>${document.documentElement.lang==="en"?"Finish":"Chất liệu & chi tiết"}</span><strong>${escapeText(Folio.finish(t.paper).label)}</strong></div>
@@ -447,7 +502,7 @@ function openCompare(idsToShow = compareIds, titleText = "") {
           <div><span>Kiểu mở đầu</span><strong>${escapeText(t.openingLabel || "")}</strong></div>
           <div><span>Bố cục thẻ</span><strong>${escapeText(t.layoutLabel || "")}</strong></div>
           ${t.kind!=="wedding"?`<div><span>Dịp</span><strong>${escapeText(kinds[t.kind].label)}</strong></div>
-          <div><span>Ảnh album</span><strong>24</strong></div>`:`<div><span>Màn chào</span><strong>${escapeText(t.layoutLabel || "")}</strong></div>
+          `:`<div><span>Màn chào</span><strong>${escapeText(t.layoutLabel || "")}</strong></div>
           <div><span>Hero</span><strong>${escapeText(heroLabels[t.heroMode] || t.heroMode)}</strong></div>
           <div><span>Trình tự xem</span><strong>${escapeText(flowLabels[t.flowMode] || t.flowMode)}</strong></div>
           <div><span>Font chữ</span><strong>${escapeText(fontLabels[t.fontMode] || t.fontMode)}</strong></div>
@@ -552,12 +607,13 @@ function preview(id) {
     <div class="frame-wrap ${previewMobile ? "is-mobile" : ""}" id="frameWrap">
       <aside class="spec-drawer" id="specDrawer" hidden>
         <h4>Thiết kế ${sampleCode(id)}</h4>
+        ${planNote(Folio.packageFor(chosen.price))}
         <div class="spec-list">
           <div><span>Phong cách</span><strong>${escapeText(groups[chosen.group])}</strong></div>
           <div><span>${say("Chất liệu & chi tiết","Finish")}</span><strong>${escapeText(Folio.finish(chosen.paper).label)}</strong></div>
           <div><span>Kiểu mở đầu</span><strong id="specOpening">${escapeText(openingLabels[currentOpening] || "")}</strong></div>
           ${isEvent?`<div><span>${say("Dịp","Occasion")}</span><strong>${en?kinds[chosen.kind].en:kinds[chosen.kind].label}</strong></div>
-          <div><span>${say("Ảnh album","Album capacity")}</span><strong>24</strong></div>`:`<div><span>Màn chào</span><strong>${escapeText(chosen.layoutLabel || "")}</strong></div>
+          `:`<div><span>Màn chào</span><strong>${escapeText(chosen.layoutLabel || "")}</strong></div>
           <div><span>Kiểu Hero</span><strong>${escapeText(heroLabels[chosen.heroMode] || "")}</strong></div>
           <div><span>Trình tự xem</span><strong>${escapeText(flowLabels[chosen.flowMode] || "")}</strong></div>
           <div><span>Font chữ</span><strong>${escapeText(fontLabels[chosen.fontMode] || "")}</strong></div>
@@ -732,8 +788,10 @@ function customize(rental = null) {
   const extra = (rental||details).extra || {};
   const design = rental ? templates[rental.template-1] : chosen;
   const wedding=design.kind==="wedding";
+  const tier=Folio.packageFor(rental?rental.package_price:design.price);
   show(`<h2>Thiệp của bạn</h2>
     <p>${escapeText(design.name)} · ${escapeText(design.layoutLabel || "")} · ${money(rental?.price ?? design.price)}</p>
+    ${planNote(tier)}
     <form id="orderForm">
       <label class="field">Tên trên thiệp *<input name="names" maxlength="90" required placeholder="${escapeText(kinds[design.kind].example)}"></label>
       <div class="eventFields">
@@ -752,7 +810,7 @@ function customize(rental = null) {
         <label class="field">Ngôn ngữ thiệp<select name="language"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
         <label class="field">Giao diện<select name="mode"><option value="auto">Theo giờ ngày và đêm</option><option value="day">Ban ngày</option><option value="night">Ban đêm</option></select></label>
         <label class="field">Hiệu ứng không gian<select name="effect"><option value="theme">Theo mẫu</option><option value="petals">Cánh hoa</option><option value="fireflies">Đom đóm</option><option value="snow">Tuyết rơi</option><option value="fireworks">Pháo hoa</option><option value="off">Tắt hiệu ứng</option></select></label>
-        <label class="field">Mở đầu<select name="intro"><option value="paper">Phong bì</option><option value="movie">Đoạn phim mở đầu</option></select></label>
+        ${tier.intro?`<label class="field">Mở đầu<select name="intro"><option value="paper">Theo mẫu</option><option value="movie">Đoạn phim mở đầu</option></select></label>`:'<input type="hidden" name="intro" value="paper">'}
       </div>
       ${rental?"":`<label class="field">${document.documentElement.lang==="en"?"Opening":"Kiểu mở thiệp"}<select name="opening">${openingModes.map(k=>`<option value="${k}" ${k===(details.openingOverride||design.openingMode)?"selected":""}>${escapeText(openingLabels[k])}</option>`).join("")}</select></label>`}
       ${photoChoices(design,extra)}
@@ -790,6 +848,7 @@ function customize(rental = null) {
   ["names", "date", "venue"].forEach(k => { if (details[k]) form.elements[k].value = details[k]; });
   Object.entries(extra).forEach(([k, v]) => { if (form.elements[k] && v && (k!=="occasion"||[...form.elements[k].options].some(opt=>opt.value===v))) form.elements[k].value = v; });
 
+  if(!tier.intro)form.elements.intro.value="paper";
   if (byId("discardPhoto")) byId("discardPhoto").onclick=discardCover;
   byId("back").onclick = () => {
     const raw=Object.fromEntries(new FormData(form));
@@ -836,6 +895,7 @@ function confirmOrder() {
       <button type="button" class="primary" id="buy">Đặt mua</button>
     </div>
     <div class="couponLine"><input id="coupon" maxlength="24" placeholder="Mã giảm giá" aria-label="Mã giảm giá"><button type="button" id="applyCoupon">Áp dụng</button><strong id="couponTotal"></strong><span role="status" id="notice"></span></div>
+    ${planNote(Folio.packageFor(chosen.price))}
     <div class="frame-wrap">${weddingFrame(chosen, details, "review")}</div>
   </div>`);
   if (details.includeCover && customPhotoDataUrl) {
@@ -881,8 +941,9 @@ function confirmOrder() {
       await loadPrices();
       if (!btn.isConnected) return;
       if (chosen.price !== shownPrice) {
-        dialog.querySelector(".sample-toolbar span").textContent = money(chosen.price);
-        btn.textContent = "Đặt mua · " + money(chosen.price);
+        customize();
+        toast(planText("Giá đã đổi. Hãy kiểm tra lại gói trước khi đặt.","The price changed. Review the plan before ordering."));
+        return;
       }
       byId("notice").textContent = err.message;
       btn.disabled = false;
@@ -926,6 +987,7 @@ async function route() {
         : "";
       show(`<button id="mine" class="textBtn">‹ Thiệp của tôi</button><h2>Đơn NG-${data.id}</h2>
         <p>${escapeText(t.name)} · <b>${money(data.price)}</b></p>
+        ${planNote(Folio.packageFor(data.package_price))}
         <h3 style="margin-top:10px">Chờ thanh toán</h3>
         ${hasQr ? `<div class="vietqr-box">
                <img src="${qrUrl}" alt="Mã VietQR thanh toán đơn NG-${data.id}">
@@ -973,7 +1035,7 @@ async function loadPrices() {
     best=(data.best||[]).filter(id=>templates[id-1]);
     byId("bestDesigns").hidden=!best.length;
     rentalDays = data.days;
-    templates.forEach(t => t.price = data.prices[t.id] ?? t.price);
+    templates.forEach(t => {t.price = data.prices[t.id] ?? t.price;t.paper.offer=t.price;});
     online = true;
     render();
   } catch {
@@ -1053,7 +1115,7 @@ byId("filters").onclick = e => {
 if (openingSelect) openingSelect.onchange = () => { openingFilter = openingSelect.value; limit = 12; render(); };
 if (layoutSelect) layoutSelect.onchange = () => { layoutFilter = layoutSelect.value; limit = 12; render(); };
 if (effectSelect) effectSelect.onchange = () => { effectFilter = effectSelect.value; limit = 12; render(); };
-if (priceSelect) priceSelect.onchange = () => { priceFilter = priceSelect.value; limit = 12; render(); };
+if (priceSelect) priceSelect.onchange = () => selectTier(priceSelect.value);
 byId("query").oninput = () => { if(byId("query").value) kindFilter="all"; limit = 12; render(); };
 byId("sort").onchange = render;
 byId("more").onclick = () => { limit += 12; render(); };
@@ -1246,5 +1308,6 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("hashchange", route);
 render();
-loadPrices();
-route();
+// Shared previews must reflect the price set by the shop.
+if(/^#(sample|list)=/.test(location.hash))loadPrices().then(route);
+else {loadPrices();route();}
