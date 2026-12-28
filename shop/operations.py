@@ -15,6 +15,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from accounts import Problem, throttle
 import rentals
+import r2_store
 
 vendor=Path(__file__).parent / ".vendor"
 sys.path.extend([str(vendor / "pyotp-2.9.0-py3-none-any.whl"),str(vendor)])
@@ -42,10 +43,11 @@ def setup(db, column):
       CREATE TABLE IF NOT EXISTS reminders(order_id INTEGER,expires INTEGER,sent INTEGER,PRIMARY KEY(order_id,expires));
       CREATE TABLE IF NOT EXISTS security(id INTEGER PRIMARY KEY CHECK(id=1),secret TEXT,last_step INTEGER);
       INSERT OR IGNORE INTO security VALUES(1,NULL,0);
-      CREATE VIEW IF NOT EXISTS owner_storage_with_wishes AS
+      DROP VIEW IF EXISTS owner_storage_with_wishes;
+      CREATE VIEW owner_storage_with_wishes AS
         SELECT owner_id, count(*) AS purchases, sum(coalesce(length(cover_jpeg),0)+coalesce(
-          (SELECT sum(length(content)) FROM media WHERE order_id=o.id),0)
-          +coalesce((SELECT sum(length(attachment)) FROM rsvps WHERE invite=o.invite),0)) AS bytes_used
+          (SELECT sum(coalesce(r2_size,length(content))) FROM media WHERE order_id=o.id),0)
+          +coalesce((SELECT sum(coalesce(r2_size,length(attachment))) FROM rsvps WHERE invite=o.invite),0)) AS bytes_used
         FROM orders o WHERE owner_id IS NOT NULL GROUP BY owner_id;
     """)
 
@@ -197,7 +199,9 @@ def public_info_subset(db):
 
 def handle(db,handler,path,data,folder):
     if path=="admin/overview" and data is None:
-        return summary(db,folder)
+        result=summary(db,folder)
+        result["storage"]=r2_store.stats(db,handler.server.bucket is not None)
+        return result
     if path=="public" and data is None:
         return public_info(db)
     if data is None:
@@ -319,9 +323,14 @@ def notify_expiring(connect):
                 db.execute("UPDATE reminders SET sent=? WHERE order_id=? AND expires=?",(int(time.time()),oid,expires))
 
 
-def maintenance(connect,folder):
+def maintenance(connect,folder,bucket=None):
+    def clear_removed():
+        if bucket:
+            with closing(connect()) as db:
+                r2_store.cleanup(db,bucket,500)
+
     while True:
-        for task,label in [(lambda:backup(connect,folder),"Sao lưu"),(lambda:notify_expiring(connect),"Nhắc gia hạn")]:
+        for task,label in [(lambda:backup(connect,folder),"Sao lưu"),(lambda:notify_expiring(connect),"Nhắc gia hạn"),(clear_removed,"Dọn tệp R2")]:
             try:
                 task()
             except Exception as err:

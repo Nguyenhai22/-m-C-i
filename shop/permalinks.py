@@ -5,6 +5,7 @@ import re
 from contextlib import closing
 from urllib.parse import urlsplit
 import rentals
+import r2_store
 from accounts import Problem
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -73,9 +74,7 @@ def serve(handler,connect):
             if not use_cover:
                 handler.send_error(404)
                 return True
-            photo=db.execute("""SELECT coalesce((SELECT content FROM media WHERE order_id=? AND slot='cover'),cover_jpeg)
-                                 FROM orders WHERE id=?""",(row["id"],row["id"])).fetchone()[0]
-            send(handler,photo,"image/jpeg")
+            handler.send_media(r2_store.get_media(db,row["id"],"cover"))
             return True
         image=link+"/cover.jpg?v="+str(row["version"]) if use_cover else prefix+"/images/wedding-5.jpg"
         title=html.escape(row["names"]+" · Thiệp mời",quote=True)

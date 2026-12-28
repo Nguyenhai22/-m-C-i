@@ -12,6 +12,7 @@ import re
 import time
 from accounts import authenticate, current_user, throttle, Problem
 import rentals
+import r2_store
 import permalinks
 import operations as ops
 import threading
@@ -103,6 +104,7 @@ def initialize():
         ensure_column(db, "orders", "bank_account", "TEXT NOT NULL DEFAULT ''")
         ensure_column(db, "orders", "bank_owner", "TEXT NOT NULL DEFAULT ''")
         rentals.initialize_rentals(db, ensure_column)
+        r2_store.setup(db,ensure_column)
         ops.setup(db,ensure_column)
         permalinks.setup(db)
         initialize_prices(db)
@@ -183,6 +185,7 @@ def check_jpeg(raw):
 class ShopServer(ThreadingHTTPServer):
     # A preview loads its own scripts, fonts and album while the catalog is visible.
     request_queue_size = 128
+    bucket = None
 
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
@@ -245,19 +248,11 @@ class Handler(SimpleHTTPRequestHandler):
             if not user or not re.fullmatch(r"[0-9]{1,15}", key):
                 return self.send_error(404)
             with closing(connect()) as db:
-                row=db.execute("""SELECT r.attachment FROM rsvps r JOIN orders o ON o.invite=r.invite
+                row=db.execute("""SELECT 'image/jpeg',r.attachment,r.r2_key,r.r2_size FROM rsvps r JOIN orders o ON o.invite=r.invite
                   WHERE r.id=? AND o.owner_id=? AND o.paid=1 AND o.paused=0 AND o.expires>?
                   AND NOT EXISTS (SELECT 1 FROM clients WHERE uid=o.owner_id AND blocked=1)""",
                   (key,user["id"],int(time.time()))).fetchone()
-            if not row or not row[0]:
-                return self.send_error(404)
-            self.send_response(200)
-            self.send_header("Content-Type","image/jpeg")
-            self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Cache-Control","private, no-store")
-            self.send_header("Content-Length",str(len(row[0])))
-            self.end_headers()
-            self.wfile.write(row[0])
+            self.send_media(row)
         elif self.path.startswith(("/shop/api/cover/","/shop/api/media/","/shop/api/personal/")):
             self.serve_media()
         elif self.path.startswith("/shop/api/"):
@@ -280,38 +275,57 @@ class Handler(SimpleHTTPRequestHandler):
                     order=rentals.owner_order(db,key,current_user(self),True)
                 else:
                     order=rentals.public_order(db,key)
-                result=db.execute("SELECT mime,content FROM media WHERE order_id=? AND slot=?",(order["id"],slot)).fetchone()
-                if not result and slot=="cover":
-                    result=db.execute("SELECT 'image/jpeg',cover_jpeg FROM orders WHERE id=?",(order["id"],)).fetchone()
-                if not result or not result[1]:
-                    raise LookupError()
-                mime, content = result
+                result=r2_store.get_media(db,order["id"],slot)
         except (Problem,LookupError):
             return self.send_error(404)
-        size=len(content)
-        partial_range=re.fullmatch(r"bytes=(\d+)-(\d*)",self.headers.get("Range",""))
+        self.send_media(result)
+
+    def send_media(self, result):
+        if not result or not (result[1] or result[2]):
+            return self.send_error(404)
+        mime,content,key,stored_size=result
+        size=stored_size if key else len(content)
+        partial_range=re.fullmatch(r"bytes=([0-9]{1,16})-([0-9]{0,16})",self.headers.get("Range",""))
         start,end=0,size-1
         if partial_range:
             start=int(partial_range[1])
             end=min(end,int(partial_range[2] or end))
             if start>end:
                 return self.send_error(416)
-        self.send_response(206 if partial_range else 200)
-        self.send_header("Content-Type",mime)
-        self.send_header("Accept-Ranges","bytes")
-        if partial_range:
-            self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
-        self.send_header("Content-Length",str(end-start+1))
-        self.send_header("Cache-Control","private, no-store")
-        self.end_headers()
-        self.wfile.write(content[start:end+1])
+        stream=None
+        if key:
+            try:
+                if not self.server.bucket:
+                    raise r2_store.unavailable()
+                stream=self.server.bucket.read(key,start,end)
+            except Problem:
+                return self.send_error(503)
+        try:
+            self.send_response(206 if partial_range else 200)
+            self.send_header("Content-Type",mime)
+            self.send_header("Accept-Ranges","bytes")
+            if partial_range:
+                self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length",str(end-start+1))
+            self.send_header("Cache-Control","private, no-store")
+            self.end_headers()
+            if stream is None:
+                self.wfile.write(content[start:end+1])
+            else:
+                while chunk:=stream.read(128*1024):
+                    self.wfile.write(chunk)
+        except (ConnectionError,TimeoutError):
+            self.close_connection=True
+        finally:
+            if stream is not None:
+                stream.close()
 
     def upload(self, length):
         token, _, slot = self.path.removeprefix("/shop/api/upload/").partition("/")
         if slot not in rentals.SLOTS or not 0 < length <= 40*1024*1024:
             raise ValueError("Dung lượng tối đa 40 MB.")
         user = current_user(self)
-        with closing(connect()) as db, db:
+        with closing(connect()) as db, r2_store.changes(db,self.server.bucket) as files:
             order=rentals.owner_order(db,token,user,True)
             rentals.check_slot(order["package_price"],slot)
             if length > {"music":12,"film":40}.get(slot,2)*1024*1024:
@@ -320,17 +334,22 @@ class Handler(SimpleHTTPRequestHandler):
             mime=rentals.image_or_media(slot,raw)
             if mime=="image/jpeg":
                 raw=check_jpeg(raw)
+            if str(order["version"]) != self.headers.get("X-Version"):
+                raise Problem(409,"Thiệp đã thay đổi, vui lòng tải lại.")
+            old=db.execute("SELECT coalesce(r2_size,length(content)) FROM media WHERE order_id=? AND slot=?",(order["id"],slot)).fetchone()
+            orig=db.execute("SELECT coalesce(length(cover_jpeg),0) FROM orders WHERE id=?",(order["id"],)).fetchone()[0] if slot=="cover" else 0
+            delta=len(raw)-(old[0] if old else 0)-orig
+            ops.client(db,user,delta)
+            # The slow video upload happens before taking SQLite's write lock.
+            stored=files.store(raw,mime)
             db.execute("BEGIN IMMEDIATE")
             row=rentals.owner_order(db,token,user,True)
             if str(row["version"]) != self.headers.get("X-Version"):
                 raise Problem(409,"Thiệp đã thay đổi, vui lòng tải lại.")
-            old=db.execute("SELECT length(content) FROM media WHERE order_id=? AND slot=?",(row["id"],slot)).fetchone()
-            orig=db.execute("SELECT coalesce(length(cover_jpeg),0) FROM orders WHERE id=?",(row["id"],)).fetchone()[0] if slot=="cover" else 0
-            ops.client(db,user,len(raw)-(old[0] if old else 0)-orig)
+            ops.client(db,user,delta)
             if slot=="cover":
                 db.execute("UPDATE orders SET cover_jpeg=NULL WHERE id=?",(row["id"],))
-            db.execute("INSERT OR REPLACE INTO media(order_id,slot,mime,content) VALUES(?,?,?,?)",
-                       (row["id"],slot,mime,raw))
+            r2_store.put_media(db,row["id"],slot,mime,stored)
             db.execute("UPDATE orders SET version=version+1 WHERE id=?",(row["id"],))
         self.reply(200,{"version":row["version"]+1})
 
@@ -400,10 +419,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.user=current_user(self)
         with closing(connect()) as db:
             try:
-                with db:
+                with r2_store.changes(db,self.server.bucket) as files:
                     if data is not None:
                         db.execute("BEGIN IMMEDIATE")
-                    result = self.dispatch(db,path,data)
+                    result = self.dispatch(db,path,data,files)
                 self.reply(200,result)
             except Problem as err:
                 self.reply(err.code,{"error":str(err)})
@@ -412,7 +431,7 @@ class Handler(SimpleHTTPRequestHandler):
             except LookupError:
                 self.reply(404, {"error":"Không tìm thấy nội dung."})
 
-    def dispatch(self, db, path, data):
+    def dispatch(self, db, path, data, files):
         if path in ("mine","orders","review") or path.startswith(("edit/","order/")):
             ops.client(db,self.user)
         result=ops.handle(db,self,path,data,DATA)
@@ -553,12 +572,15 @@ class Handler(SimpleHTTPRequestHandler):
                 cover=check_jpeg(cover)
             ops.client(db,self.user,len(cover or b""))
             token = secrets.token_urlsafe(24)
-            db.execute(
+            stored=files.store(cover,"image/jpeg")
+            new_order=db.execute(
                 """INSERT INTO orders(token,invite,template,price,names,date,venue,instructions,details_json,bank_code,bank_account,bank_owner,cover_jpeg,owner_id,owner_email,discount,list_price,package_price)
                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (token,secrets.token_urlsafe(24),template,deal["price"],names,date,venue,settings,
-                 json.dumps(extra, ensure_ascii=False), bank_code, bank_account, bank_owner, cover,self.user["id"],self.user["email"],deal["code"],deal["original"],deal["original"])
+                 json.dumps(extra, ensure_ascii=False), bank_code, bank_account, bank_owner, stored[0] or None,self.user["id"],self.user["email"],deal["code"],deal["original"],deal["original"])
             )
+            if stored[1]:
+                r2_store.put_media(db,new_order.lastrowid,"cover","image/jpeg",stored)
             db.execute("INSERT INTO requests VALUES(?,?)",(request_key,token))
             return {"token":token}
         elif path.startswith("rsvp/"):
@@ -604,9 +626,10 @@ class Handler(SimpleHTTPRequestHandler):
                     ops.client(db,{"id":owner},len(picture))
                 except Problem:
                     raise ValueError("Chưa thể nhận thêm ảnh. Hãy bỏ ảnh và gửi lại lời chúc.") from None
+            stored=files.store(picture,"image/jpeg")
             db.execute(
-                "INSERT INTO rsvps(invite,name,side,attendance,guests,phone,wish,attachment) VALUES(?,?,?,?,?,?,?,?)",
-                (invite_key, name, side, attendance, guests, phone, wish, picture)
+                "INSERT INTO rsvps(invite,name,side,attendance,guests,phone,wish,attachment,r2_key,r2_size) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (invite_key, name, side, attendance, guests, phone, wish, *stored)
             )
             return {"ok": True}
         elif path=="admin/price":
@@ -678,12 +701,17 @@ if __name__=="__main__":
     parser.add_argument("--host",default="127.0.0.1")
     args=parser.parse_args()
     server=ShopServer((args.host,args.port),partial(Handler,directory=str(ROOT)))
+    server.bucket=r2_store.load(DATA)
     server.key=initialize()
+    with closing(connect()) as db:
+        if server.bucket is None and db.execute("SELECT 1 FROM media WHERE r2_key IS NOT NULL UNION ALL SELECT 1 FROM rsvps WHERE r2_key IS NOT NULL LIMIT 1").fetchone():
+            raise RuntimeError("Đã có tệp R2. Kiểm tra cấu hình bằng python shop/setup_r2.py --check.")
+    print("Media storage:", "Cloudflare R2" if server.bucket else "SQLite",flush=True)
     server.payment_key=(DATA / "payment-key").read_text().strip()
     if not server.key or not server.payment_key:
         raise RuntimeError("Thiếu mã quản trị hoặc mã xác nhận thanh toán.")
     if (args.host not in ("localhost","127.0.0.1") or os.getenv("NEP_HTTPS")) and len(server.key)<16:
         raise RuntimeError("Đặt NEP_ADMIN_KEY dài ít nhất 16 ký tự trước khi chạy công khai.")
     print(f"Shop: http://{args.host}:{args.port}/shop/  |  Admin key file: {DATA / 'admin-key'}",flush=True)
-    threading.Thread(target=ops.maintenance,args=(connect,DATA),daemon=True).start()
+    threading.Thread(target=ops.maintenance,args=(connect,DATA,server.bucket),daemon=True).start()
     server.serve_forever()

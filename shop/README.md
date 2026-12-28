@@ -1,5 +1,41 @@
 # Hải Nguyễn
 
+## Kho riêng Cloudflare R2
+
+Máy chủ Python lưu tệp khách hàng trên R2 nếu đã cấu hình. SQLite giữ đơn hàng, ngày hết hạn, phản hồi, dung lượng và mã tệp. Ảnh có sẵn của 280 mẫu vẫn nằm trong dự án. GitHub Pages chỉ chạy bản xem thử, không nhận tệp thật.
+
+### Kết nối lần đầu
+
+1. Trong [Cloudflare Dashboard](https://dash.cloudflare.com/), mở R2 Object Storage, tạo bucket `hai-nguyen-media` loại Standard. Có thể chọn vị trí Asia-Pacific. Giữ quyền đọc công khai ở trạng thái tắt.
+2. Trong R2, chọn Manage API Tokens. Tạo [khóa S3](https://developers.cloudflare.com/r2/api/tokens/) có quyền Object Read & Write, giới hạn trong bucket vừa tạo. Chuẩn bị Account ID, Access Key ID và Secret Access Key. Không đưa khóa vào mã nguồn, JavaScript, chat hoặc Git.
+3. Mở Terminal ở thư mục gốc dự án, dùng cùng tài khoản chạy máy chủ. Cài thư viện nếu cần rồi chạy trình thiết lập.
+
+```powershell
+python -m pip install -r shop/requirements.txt
+python shop/setup_r2.py
+python shop/setup_r2.py --check
+```
+
+Trình thiết lập dùng endpoint S3 mặc định của tài khoản, thử ghi, đọc một phần và xóa tệp ngẫu nhiên trước khi lưu. Tệp cấu hình nằm tại `~/.nep-giay/r2.dat` hoặc thư mục `NEP_DATA`. Trên Windows, DPAPI bảo vệ cấu hình theo tài khoản hệ điều hành. Trên Linux, tệp chỉ có quyền đọc và ghi của chủ sở hữu. Nếu đổi máy hoặc tài khoản Windows, hãy cấu hình lại.
+
+Máy chủ triển khai bằng dịch vụ có thể đặt bốn biến bí mật `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` thay cho tệp. Các biến môi trường được ưu tiên và phải đủ cả bốn. Khởi động lại máy chủ sau khi thiết lập.
+
+```powershell
+python shop/server.py
+```
+
+Trong quản trị, mục **Bảo mật & vận hành** hiển thị nơi lưu tệp và dung lượng. Dùng `--check` để thử kết nối thật. Khi chưa có cấu hình, hệ thống mới vẫn dùng SQLite. Máy chủ từ chối khởi động nếu đã có dữ liệu trên R2 mà thiếu cấu hình.
+
+### Chuyển dữ liệu cũ và sao lưu
+
+```powershell
+python shop/setup_r2.py --inventory
+```
+
+Nếu có tệp cục bộ cần chuyển, dừng máy chủ rồi chạy `python shop/setup_r2.py --migrate`. Lệnh tạo bản sao SQLite trong thư mục backups rồi đối chiếu từng tệp đọc lại từ R2 trước khi đổi tham chiếu. Nếu gián đoạn, chạy lại để chuyển phần còn thiếu. Ảnh bìa, album, MP3, MP4, QR và ảnh đính kèm lời chúc dùng chung cơ chế này.
+
+Máy chủ xác thực từng lượt đọc và chuyển tiếp dữ liệu, hỗ trợ đọc từng đoạn video. Băng thông máy chủ vẫn được sử dụng. Các tệp đã thay hoặc xóa được đưa vào hàng chờ dọn mỗi giờ. Thiệp hết hạn bị chặn truy cập nhưng giữ tệp để gia hạn. Chủ tiệm cần sao lưu độc lập cả SQLite lẫn bucket, vì bản sao SQLite sau khi chuyển không chứa nội dung tệp R2. Khi khôi phục bản cũ, kiểm tra đủ tệp và hàng chờ dọn trước khi chạy lại dịch vụ.
+
 ## Quyền lợi theo giá niêm yết
 
 Giá tại thời điểm tạo đơn quyết định gói, trước khi áp dụng mã giảm giá. Đổi giá trong quản trị chỉ áp dụng cho đơn mới. Đơn cũ có `package_price` trống được giữ quyền tải tối đa 24 ảnh, MP3 và MP4. Ảnh bìa, hai chân dung và mã QR được tính riêng với album.

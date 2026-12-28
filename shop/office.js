@@ -91,6 +91,12 @@ function protection(){
   el("protection").innerHTML=`<h2>Bảo mật &amp; vận hành</h2><div class="officeCols">
     <div><h3>Xác thực hai lớp</h3>${office.mfa?"Đang bật · Dùng mã mới mỗi lần đăng nhập.":`<form id="enroll"><label class="field">Mã xác nhận của chủ cửa hàng<input type="password" name="confirmation" autocomplete="off" required></label>
     <div id="otpPair"></div><button class="primary">Tạo khóa thiết lập</button></form>`}</div>
+    <div><h3>Ảnh, nhạc và video</h3>
+      <p><strong>${office.storage.enabled?"Cloudflare R2 · Đã cấu hình":"SQLite · Lưu trên máy chủ"}</strong></p>
+      <p>${office.storage.remote} tệp trên R2 · ${(office.storage.bytes/1048576).toFixed(2)} MB</p>
+      <p>${office.storage.local} tệp cục bộ · ${office.storage.pending} tệp chờ dọn</p>
+      <p>${office.storage.enabled?"Bản sao SQLite lưu tham chiếu tới R2. Hãy sao lưu riêng tệp trong bucket.":"Để kết nối R2, chạy python shop/setup_r2.py trên máy chủ."}</p>
+    </div>
     <div><h3>Sao lưu mỗi ngày</h3><p>${office.backup?"Gần nhất "+dateLabel(office.backup):"Chưa có bản sao"} · Giữ 7 bản tự động trên máy chủ.</p>
     <button id="doBackup" class="textBtn">Tạo bản sao ngay</button>
     <details><summary>Bản sao &amp; khôi phục</summary>

@@ -2,3 +2,5 @@
 __pycache__/
 *.sqlite
 .env
+r2.dat
+r2-*.tmp

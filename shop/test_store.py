@@ -7,6 +7,10 @@ import threading
 import unittest
 from unittest.mock import patch
 import accounts
+import base64
+import io
+import r2_store
+import setup_r2
 import server
 
 
@@ -16,6 +20,34 @@ def fake_identity(endpoint, body=None, token=None):
     if endpoint=="user":
         return {"id":token, "email":token, "email_confirmed_at":"verified"}
     return {"access_token":body["email"]}
+
+
+class MemoryS3:
+    def __init__(self):
+        self.objects={}
+        self.offline=False
+
+    def put_object(self, Key, Body, **kwargs):
+        if self.offline:
+            raise OSError("Network unavailable")
+        self.objects[Key]=Body
+
+    def get_object(self, Key, Range, **kwargs):
+        first,last=map(int,Range.removeprefix("bytes=").split("-"))
+        data=self.objects[Key][first:last+1]
+        return {"Body":io.BytesIO(data),"ContentLength":len(data)}
+
+    def delete_object(self, Key, **kwargs):
+        if self.offline:
+            raise OSError("Network unavailable")
+        self.objects.pop(Key,None)
+
+
+def fake_bucket():
+    bucket=object.__new__(r2_store.Bucket)
+    bucket.name="shop-test"
+    bucket.client=MemoryS3()
+    return bucket
 
 
 class StoreTest(unittest.TestCase):
@@ -59,6 +91,102 @@ class StoreTest(unittest.TestCase):
     def login(self,name):
         self.api("auth/login",dict(email=name+"@example.test",password="MockAccount"))
         return self.cookie
+
+    def test_r2_customer_media(self):
+        bucket=fake_bucket()
+        bucket.probe()
+        self.assertFalse(bucket.client.objects)
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("cloud")
+        image=(server.ROOT/"images"/"wedding-2-small.jpg").read_bytes()
+        with patch.object(server.ShopServer,"bucket",bucket):
+            order=dict(self.order,cover=base64.b64encode(image).decode(),template=2,price=199000)
+            token=self.api("orders",order,owner)["token"]
+            invite=self.api("order/"+token,headers=owner)["invite"]
+            self.api("media/"+invite+"/cover",status=404)
+            self.api("admin/paid",dict(id=1),self.admin)
+            self.assertTrue(self.api("media/"+invite+"/cover"))
+            video=b"0000ftypvideo-test"
+            self.api("upload/"+token+"/film",video,{**owner,"X-Version":"0"})
+            self.api("upload/"+token+"/music",b"ID3music",{**owner,"X-Version":"1"})
+            self.api("upload/"+token+"/photo1",image,{**owner,"X-Version":"2"})
+            self.assertEqual(self.api("personal/"+token+"/film",headers={**owner,"Range":"bytes=4-7"},status=206),b"ftyp")
+            self.api("media/"+invite+"/film",headers={"Range":"bytes=60-"},status=416)
+            stats=self.api("admin/overview",headers=self.admin)["storage"]
+            self.assertEqual((stats["enabled"],stats["remote"],stats["local"]),(True,4,0))
+            bucket.client.offline=True
+            self.api("upload/"+token+"/film",b"0000ftypfailed",{**owner,"X-Version":"3"},503)
+            self.assertEqual(self.api("media/"+invite+"/film"),video)
+            bucket.client.offline=False
+            self.api("upload/"+token+"/film",b"0000ftypnew",{**owner,"X-Version":"3"})
+            self.api("edit/"+token,{"remove":"music","version":4},owner)
+            with server.closing(server.connect()) as db:
+                self.assertEqual(db.execute("SELECT sum(length(content)) FROM media").fetchone()[0],0)
+                self.assertIsNone(db.execute("SELECT cover_jpeg FROM orders").fetchone()[0])
+                # One interrupted PUT plus the replaced film and the removed song.
+                self.assertEqual(db.execute("SELECT count(*) FROM retired_objects").fetchone()[0],3)
+                bucket.client.offline=True
+                r2_store.cleanup(db,bucket)
+                bucket.client.offline=False
+                r2_store.cleanup(db,bucket)
+                self.assertEqual(len(bucket.client.objects),3)
+                self.assertEqual(db.execute("SELECT bytes_used FROM owner_storage_with_wishes").fetchone()[0],
+                                 sum(map(len,bucket.client.objects.values())))
+                with db:
+                    db.execute("UPDATE orders SET expires=1")
+            self.api("media/"+invite+"/film",status=404)
+
+    def test_r2_migration(self):
+        bucket=fake_bucket()
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("migration")
+        photo=(server.ROOT/"images"/"wedding-2-small.jpg").read_bytes()
+        token=self.api("orders",dict(self.order,cover=base64.b64encode(photo).decode()),owner)["token"]
+        self.api("admin/paid",dict(id=1),self.admin)
+        invite=self.api("order/"+token,headers=owner)["invite"]
+        self.api("upload/"+token+"/photo1",photo,{**owner,"X-Version":"0"})
+        wish=io.BytesIO()
+        server.Image.new("RGB",(32,32),"red").save(wish,"JPEG")
+        self.api("rsvp/"+invite,dict(name="Mai",wish="Đẹp",picture=base64.b64encode(wish.getvalue()).decode()))
+        old=self.api("media/"+invite+"/cover")
+        with server.closing(server.connect()) as db:
+            size=db.execute("SELECT bytes_used FROM owner_storage_with_wishes").fetchone()[0]
+            with patch.object(bucket,"read",return_value=io.BytesIO(b"wrong data")):
+                with self.assertRaises(accounts.Problem):
+                    setup_r2.migrate(db,bucket)
+            self.assertFalse(bucket.client.objects)
+            self.assertEqual(self.api("media/"+invite+"/cover"),old)
+            self.assertEqual(setup_r2.migrate(db,bucket),3)
+            self.assertEqual(setup_r2.migrate(db,bucket),0)
+            self.assertEqual(db.execute("SELECT bytes_used FROM owner_storage_with_wishes").fetchone()[0],size)
+        with patch.object(server.ShopServer,"bucket",bucket):
+            self.assertEqual(self.api("media/"+invite+"/cover"),old)
+            self.assertTrue(self.api("media/"+invite+"/photo1"))
+            self.api("wish-image/1",status=404)
+            self.assertTrue(self.api("wish-image/1",headers=owner))
+
+    def test_r2_private_config(self):
+        config=dict(zip(r2_store.FIELDS,["a"*32,"shop-test","sample-access","example-value"]))
+        r2_store.save_config(server.DATA,config)
+        if server.os.name=="nt":
+            self.assertNotIn(b"example-value",(server.DATA/r2_store.CONFIG).read_bytes())
+        with patch.dict(server.os.environ,{},clear=False):
+            for name in r2_store.FIELDS:
+                server.os.environ.pop(name,None)
+            bucket=r2_store.load(server.DATA)
+            self.assertEqual(bucket.name,"shop-test")
+            self.assertEqual(bucket.client.meta.region_name,"auto")
+            self.assertEqual(bucket.client.meta.endpoint_url,"https://"+"a"*32+".r2.cloudflarestorage.com")
+            from botocore.stub import Stubber, ANY
+            with Stubber(bucket.client) as stub, patch.object(r2_store.secrets,"token_bytes",return_value=b"x"*32):
+                params={"Bucket":"shop-test","Key":ANY}
+                stub.add_response("put_object",{},dict(params,Body=b"x"*32,
+                                  ContentType="application/octet-stream",CacheControl="private, no-store"))
+                stub.add_response("get_object",{"ContentLength":29,"Body":io.BytesIO(b"x"*29)},
+                                  dict(params,Range="bytes=2-30"))
+                stub.add_response("delete_object",{},params)
+                bucket.probe()
+                stub.assert_no_pending_responses()
 
     def test_billing(self):
         self.api("admin/settings",self.payment,status=401)
