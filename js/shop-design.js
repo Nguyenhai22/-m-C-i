@@ -1,6 +1,6 @@
 (() => {
   const id = Number(new URL(location.href).searchParams.get("design"));
-  if (!Number.isInteger(id) || id < 1 || (id > 100 && (id < 221 || id > 280))) return;
+  if (!Number.isInteger(id) || id < 1 || (id > 100 && (id < 221 || id > 280+Folio.signatures.length))) return;
   const root = document.documentElement;
   const paper=Folio.plan(id);
 
@@ -56,13 +56,17 @@
   const ink = isHex(fields.get("ink")) ? fields.get("ink") : paper.ink;
   const accent = isHex(fields.get("accent")) ? fields.get("accent") : paper.metal;
   const ground = isHex(fields.get("ground")) ? fields.get("ground") : paper.paper;
+  if(tier.level>=1&&fields.get("customPalette")==="1"){
+    Object.assign(paper,{ink,metal:accent,paper:ground,silk:ground});
+    Folio.theme(paper);
+  }
 
   const pick = (list, val, fallbackIdx) => list.includes(val) ? val : list[fallbackIdx % list.length];
   const layout = paper.form;
   const opening = openingModes.includes(fields.get("opening")) ? fields.get("opening") : Folio.openingFor(paper);
   const cover = pick(coverModes, fields.get("cover"), group * 2 + variant * 3);
   const hero = pick(heroModes, fields.get("hero"), group * 3 + variant);
-  const flow = pick(flowModes, fields.get("flow"), group + variant * 4);
+  const flow = pick(flowModes, fields.get("flow"), paper.signature?paper.sequence:group + variant * 4);
   const font = pick(fontModes, fields.get("font"), group * 2 + variant);
   const couple = pick(coupleModes, fields.get("couple"), group + variant * 3);
   const events = pick(eventsModes, fields.get("events"), group * 2 + variant);
@@ -73,7 +77,7 @@
   const rawEff = fields.has("effect") ? Number(fields.get("effect")) : NaN;
   const effectIndex = Number.isInteger(rawEff) && rawEff >= 0 && rawEff < 10
     ? rawEff
-    : (group * 2 + variant * 7) % 10;
+    : Folio.signatureFor(id)?.effectIndex ?? (group * 2 + variant * 7) % 10;
 
   root.dataset.collection = collections[group];
   root.dataset.design = String(id);
@@ -109,7 +113,7 @@
     id, tier, offer:paper.offer, series, group, variant, ink, accent, ground, music:"piano", language:fields.get("lang"),
     layout, opening, cover, hero, flow, font,
     couple, events, countdown, header, gallery, story,
-    effectIndex, scope: id + "-" + edition, inviteKey
+    effectIndex, scope: id + "-" + edition, inviteKey, personal: Boolean(personal)
   };
   config.shop.teaser=edition==="teaser";
   if(config.shop.teaser)config.shop.music="off";
@@ -158,10 +162,56 @@
 
   const smallCover=config.shop.teaser||navigator.connection?.saveData||navigator.deviceMemory<=2;
   config.hero.backgroundImage="images/"+paper.photo+(smallCover?"-small":"")+".jpg";
+  const english = config.shop.language === "en";
+  if (id === 1) {
+    Object.assign(config.invitation, {
+      title: english ? "A LETTER FOR YOU" : "LÁ THƯ GỬI BẠN",
+      greeting: english ? "Dear friends and family," : "Gửi những người thương mến,",
+      message: english
+        ? "We tucked a little spring into this letter. We hope you’ll join us at our wedding, raise a glass and stay for a few more stories."
+        : "Chúng mình ép một nhành hoa vào trang thư này, gửi cùng lời mời bạn đến dự lễ cưới. Mong hôm ấy được ngồi gần nhau, cùng nâng ly và kể thêm vài câu chuyện cũ."
+    });
+    config.hero.quote = english ? "“Let’s bring flowers home on ordinary days, too.”" : "“Sau này, cả những ngày bình thường mình cũng mua hoa về nhà nhé.”";
+    config.gallery.title = english ? "OUR DAYS TOGETHER" : "NHỮNG NGÀY BÊN NHAU";
+    config.gallery.subtitle = english ? "Tap a print to see it up close." : "Chạm vào từng tấm ảnh để xem trọn khung hình.";
+  }
   if(!inviteKey&&!personal){
     const image=n=>"images/hanoi-"+n+"-small.jpg";
-    config.story.milestones.forEach((item,i)=>item.image=image([1,4,9,0][i%4]));
-    config.gallery.photos.forEach((item,i)=>item.src=image([6,0,3,9,7,5][i%6]));
+    // Only samples use these shoots. Customer albums retain the owner's sequence.
+    const shoots=[
+      ["vow-3","wedding-10","vow-4","wedding-5","hanoi-7","hanoi-9"],
+      ["hanoi-5","hanoi-1","hanoi-0","hanoi-9","hanoi-7","hanoi-6"],
+      ["hanoi-3","hanoi-7","wedding-10","hanoi-9","wedding-5","hanoi-8"],
+      ["wedding-1","wedding-0","wedding-6","wedding-10","wedding-4","wedding-2"],
+      ["vow-2","hanoi-8","wedding-9","wedding-5","hanoi-9","vow-1"],
+      ["vow-8","vow-1","wedding-7","wedding-3","wedding-2","wedding-8"]
+    ];
+    const shoot=shoots[Folio.journeyFor(id)];
+    const frame=n=>"images/"+shoot[n%shoot.length]+"-small.jpg";
+    config.story.milestones.forEach((item,i)=>item.image=id===1?image([1,4,9,0][i%4]):frame([0,1,3,2][i%4]));
+    config.gallery.photos.forEach((item,i)=>{
+      item.src=id===1?image([6,0,3,9][i%4]):frame(i);
+      item.caption=(english?"Moment ":"Khoảnh khắc ")+String(i+1).padStart(2,"0");
+    });
+    if (id === 1) {
+      const captions = english ? ["Side by side", "In bloom", "A kiss", "Under the veil"]
+        : ["Sánh đôi", "Dưới vòm hoa", "Nụ hôn", "Dưới khăn voan"];
+      config.gallery.photos.forEach((photo,i)=>photo.caption=captions[i] || photo.caption);
+      const memories = english ? [
+        ["The first spring", "It started with a walk. By the time we said goodbye, we had already planned another."],
+        ["A little ritual", "One of us brought flowers on Sundays. The other always had a vase ready."],
+        ["Between the pages", "A pressed flower and a small handwritten note were waiting in my book. “Will you marry me?”"],
+        ["Our wedding day", "Now we’re writing to you. We’d love to have you with us when we say our vows."]
+      ] : [
+        ["Mùa xuân đầu tiên", "Lần đầu đi dạo cùng nhau, hai đứa cứ chọn đường xa hơn một chút. Chưa kịp về đến nhà đã hẹn gặp lại."],
+        ["Hoa ngày Chủ nhật", "Chẳng nhớ từ bao giờ, cứ cuối tuần là một người mua hoa, một người ở nhà rửa sẵn chiếc bình nhỏ."],
+        ["Giữa hai trang sách", "Cạnh nhành hoa ép là một mẩu giấy viết tay, vỏn vẹn một câu hỏi. “Mình cưới nhau nhé?”"],
+        ["Ngày mình thành đôi", "Lần này, hai đứa cùng ngồi viết thư. Và lá thư bạn đang đọc là lời mời đến chung vui trong ngày chúng mình thành vợ chồng."]
+      ];
+      config.story.milestones.forEach((m,i)=>{
+        if (memories[i]) [m.title,m.description]=memories[i];
+      });
+    }
     document.getElementById("groomPhoto").src=image(2);
     document.getElementById("bridePhoto").src=image(7);
     document.getElementById("groomPhoto").style.objectPosition="76% center";
@@ -170,8 +220,33 @@
     config.hero.backgroundImage = prefix+"cover";
     config.shop.customPhoto = true;
   }
+  if(inviteKey || personal){
+    const svg=(paper.signature?Folio.signatureScene(id):Folio.landscape(Folio.journeyFor(id))).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+    const illustration="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    if(!config.shop.customPhoto)config.hero.backgroundImage=illustration;
+    config.gallery.photos=[];
+    config.story.milestones.forEach(m=>m.image=config.hero.backgroundImage);
+    for(const side of ["groom","bride"]){
+      if(!slots.includes(side))document.getElementById(side+"Photo").src=illustration;
+    }
+  }
   const originalCover=config.hero.backgroundImage;
-  config.hero.kicker = kickers[(group * 3 + variant * 7) % kickers.length];
+  config.hero.kicker = paper.signature?paper.title:kickers[(group * 3 + variant * 7) % kickers.length];
+  if(paper.signature&&!inviteKey&&!personal){
+    const words=[
+      ["Qua bao cánh cửa, điều em mong nhất vẫn là thấy anh ở phía bên kia.","Of all the doors I’ve opened, my favorite is the one you’re behind."],
+      ["Mình cùng trồng một khu vườn, để mỗi năm lại có thêm một mùa hoa.","Let’s plant a garden and count our years in flowers."],
+      ["Mùa hoa năm ấy, anh đi chậm lại để được qua cầu cùng em.","That spring, I slowed my steps so we could cross the bridge together."],
+      ["Mai này, lúc nắm tay nhau, mình sẽ nghe hai chiếc nhẫn khẽ chạm.","From now on, our rings will touch each time we hold hands."],
+      ["Hôm ấy mình đi dọc bờ biển, cứ mong con đường dài thêm một chút.","We walked along the shore, wishing the beach would stretch a little farther."],
+      ["Hôm nay hai họ chung vui, từ nay hai đứa chung nhà.","Two families gather today as we make a home together."],
+      ["Lá thư đầu em viết là lời hẹn. Lá thư này là lời mời đến chung vui.","Our first letter made a date. This one invites you to our wedding."],
+      ["Trên chuyến bay ấy, em đã đổi chỗ bên cửa sổ để được ngồi cạnh anh.","On that flight I traded my window seat for the one next to you."],
+      ["Nếu được xem lại từ đầu, em vẫn muốn ngồi cạnh anh.","If we could replay it all, I’d still choose the seat next to you."],
+      ["Ngày xửa ngày xưa, có hai người tình cờ gặp nhau. Trang tiếp theo, mời bạn cùng viết.","Once upon a time, two strangers met. Come write the next page with us."]
+    ];
+    config.hero.quote="“"+words[paper.chapter][Number(english)]+"”";
+  }
   config.film.poster = config.hero.backgroundImage;
 
   const coverKicker = document.querySelector(".cover-kicker");
@@ -202,6 +277,15 @@
 
   const names = (fields.get("names") || "").trim().slice(0, 90) || config.hero.coupleNames;
   const day = fields.get("date") || "";
+  config.shop.weddingDay=day||config.hero.countdownTarget?.slice(0,10);
+  config.shop.sample=edition==="preview";
+  // A customer can try a plan's opening before entering a date.
+  let extra={};
+  try{extra=JSON.parse(fields.get("extra")||"{}")}catch{}
+  if(!extra||typeof extra!=="object")extra={};
+  photoSettings(extra);
+  const defaultIntro=paper.signature==="film"?"movie":"paper";
+  Object.assign(config.shop,{mode:extra.mode,intro:tier.intro?(extra.intro||defaultIntro):"paper",effect:extra.effect});
   if (names) {
     const partners = names.split(/\s*[&+]\s*|\s+và\s+/i).map(s => s.trim()).filter(Boolean);
     const initials = partners.slice(0, 2).map(s => Array.from(s.split(/\s+/).pop())[0]).join(" & ");
@@ -212,8 +296,21 @@
     config.invitation.brideFamily.fullName = partners[1] || "Cô dâu";
     document.querySelectorAll(".brand-monogram,.wax-seal-monogram,.footer-monogram").forEach(el => el.textContent = initials);
   }
+  const gifts = document.querySelector("#gifts .gifts-grid");
+  function showWishLink() {
+    const wish = document.createElement("a");
+    wish.href = "#rsvp";
+    wish.className = "btn btn-primary";
+    wish.textContent = "Gửi lời chúc";
+    gifts.replaceChildren(wish);
+    config.gifts.subtitle = "Sự hiện diện và lời chúc của bạn là món quà quý giá nhất với hai đứa.";
+  }
   const date = new Date(day + "T12:00:00+07:00");
-  if (!names || !/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(date.getTime())) return;
+  if (!names || !/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(date.getTime())) {
+    // Catalog covers have no owner. Skip the standalone wedding's bank and QR placeholders.
+    if (gifts && !inviteKey && !personal) showWishLink();
+    return;
+  }
 
   const venue = (fields.get("venue") || "").trim().slice(0, 240);
   const dayLabel = date.toLocaleDateString("vi-VN", {
@@ -262,15 +359,6 @@
     m.date = i === 3 ? config.envelope.dateText : "";
   });
 
-  // Parse optional extended details (parents, phone, custom gift banks, custom greeting)
-  let extra = {};
-  try {
-    const rawExtra = fields.get("extra");
-    if (rawExtra) extra = JSON.parse(rawExtra);
-  } catch {}
-
-  if (!extra || typeof extra!=="object") extra={};
-  photoSettings(extra);
   if (typeof extra.occasion==="string" && extra.occasion) {
     const occasion = extra.occasion.slice(0,30);
     config.shop.occasion=occasion;
@@ -281,7 +369,7 @@
     config.events.items[0].title=occasion;
     config.events.items[0].badge=occasion==="Lễ vu quy"?"Nhà gái":occasion==="Lễ tân hôn"?"Nhà trai":"Hai gia đình";
   }
-  Object.assign(config.shop,{mode:extra.mode,intro:tier.intro?extra.intro:"paper",effect:extra.effect});
+
   config.shop.music=extra.music||"piano";
   if (tier.mp3 && config.shop.music==="upload" && slots.includes("music")) config.shop.mp3=prefix+"music";
   if (tier.video && slots.includes("film")) {
@@ -297,6 +385,17 @@
   if (album.length) {
     config.shop.album=true;
     config.gallery.photos=album.map((slot,i)=>({id:slot,src:prefix+slot,caption:"Khoảnh khắc "+(i+1)}));
+    if(!config.shop.customPhoto&&!paper.painted){
+      config.hero.backgroundImage=config.gallery.photos[0].src;
+      config.film.poster=config.hero.backgroundImage;
+    }
+  }else if(inviteKey || personal){
+    document.getElementById("gallery").hidden=true;
+    document.querySelector('#mainNav a[href="#gallery"]')?.remove();
+    if(!config.shop.film){
+      document.getElementById("film").hidden=true;
+      document.querySelector('#mainNav a[href="#film"]')?.remove();
+    }
   }
   config.story.milestones.forEach((m,i)=>{
     if (album.length) m.image=prefix+album[i%album.length];
@@ -335,7 +434,6 @@
 
   // Never show demonstration bank accounts; show customer's real bank details only if provided!
   const esc = s => String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const gifts = document.querySelector("#gifts .gifts-grid");
   if (gifts) {
     const hasGroomBank = extra.groomAccount && extra.groomBank;
     const hasBrideBank = extra.brideAccount && extra.brideBank;
@@ -350,12 +448,7 @@
       gifts.innerHTML = cards.join("");
       config.gifts.subtitle = "Sự hiện diện và lời chúc của bạn là món quà quý giá nhất với hai đứa.";
     } else {
-      const wish = document.createElement("a");
-      wish.href = "#rsvp";
-      wish.className = "btn btn-primary";
-      wish.textContent = "Gửi lời chúc";
-      gifts.replaceChildren(wish);
-      config.gifts.subtitle = "Sự hiện diện và lời chúc của bạn là món quà quý giá nhất với hai đứa.";
+      showWishLink();
     }
     for (const side of ["groom","bride"]) {
       if(!slots.includes(side+"QR")) continue;

@@ -96,8 +96,7 @@ html.evening .eventPage .eventFrame,html.evening .eventPage .paperCard {color:#f
   transition:transform .5s;transform-style:preserve-3d;cursor:pointer;
 }
 .paperCard::before {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 44%,#5f352209 49%,#fff4 52%,transparent 62%)}
-.gatePrint,.heroPortrait {display:block;position:relative;align-self:center;isolation:isolate}
-.gatePrint {padding:7% 4% 7% 7%}
+.heroPortrait {display:block;position:relative;align-self:center;isolation:isolate}
 .portrait {display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1;overflow:hidden;background:var(--ground);box-shadow:0 4px 14px #230e0924;outline:1px solid var(--edge);outline-offset:5px}
 .eventPainting {display:block;position:absolute;inset:0;background:url("../images/celebrations.png") var(--paintX) var(--paintY) / 300% 200% no-repeat;transform:scale(1.025)}
 .eventPage .portrait .partyPhoto {display:block;position:absolute;inset:0;border-radius:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;filter:var(--fx)}
@@ -106,14 +105,8 @@ html.evening .eventPage .eventFrame,html.evening .eventPage .paperCard {color:#f
 .eventPage.motif2 .portrait {border-radius:50%}
 .eventPage.motif3 .portrait {border-radius:4px 30%}
 .eventPage.motif4 .portrait {border-radius:28% 6px 28% 6px}
-.eventPage.motif3 .gatePrint {grid-column:2;grid-row:1}
-.eventPage.motif3 .gateText {grid-column:1;grid-row:1}
-.gateText {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,2.5vh,21px);padding:25px 7%;min-width:0}
 .eventPage .paperCard strong {font:600 clamp(44px,6.4vw,80px)/1.06 EventSerif,serif;max-width:100%;overflow-wrap:anywhere}
 .eventPage:is(.party-anniversary,.party-birthday,.party-baby) .paperCard strong {font-family:EventScript,cursive;font-weight:400;line-height:1.25}
-.gateText small {display:flex;align-items:center;gap:13px;font-size:clamp(10px,1vw,13px)}
-.gateText small::before,.gateText small::after {content:"";width:22px;height:1px;background:var(--edge)}
-.gateText time {font:600 clamp(19px,2vw,25px) EventSerif,serif;letter-spacing:.18em}
 .breakSeal {display:inline-flex;gap:10px;align-items:center;background:var(--print);color:var(--paper);border-radius:32px;padding:13px 23px;font-weight:600;font-size:14px;box-shadow:0 6px 14px #3c151119;transition:translate .3s}
 .paperCard:hover .breakSeal {translate:0 -3px}
 .upHint {font-size:12px;letter-spacing:.03em;opacity:.78}
@@ -167,8 +160,6 @@ html.evening .eventPage .eventFrame,html.evening .eventPage .paperCard {color:#f
 .introFilm .eventPainting {width:min(80vw,80vh);aspect-ratio:1;margin:auto;opacity:.68;animation:filmPan 8s both}
 @media(max-width:760px){
  .eventPage .paperCard,html.evening .eventPage .paperCard {width:min(88vw,420px);grid-template-columns:100%;padding:24px 18px;gap:17px}
- .eventPage .gatePrint,.eventPage.motif3 .gatePrint {grid-column:1;grid-row:1;width:min(100%,41svh,70vw);padding:3%;justify-self:center}
- .eventPage .gateText,.eventPage.motif3 .gateText {grid-column:1;grid-row:2;padding:0 3% 4px;gap:10px}
  .eventPage .paperCard strong {font-size:clamp(36px,10vw,55px)}
  .breakSeal {padding:12px 22px}
  .sealBadge {right:-2%;bottom:1%}
@@ -184,8 +175,6 @@ html.evening .eventPage .eventFrame,html.evening .eventPage .paperCard {color:#f
 }
 @media(max-height:480px) and (orientation:landscape){
  .eventPage .paperCard,html.evening .eventPage .paperCard {width:88vw;grid-template-columns:42% 58%;padding:10px;gap:0}
- .eventPage .gateText,.eventPage.motif3 .gateText {grid-column:2;grid-row:1;padding:15px 5px}
- .eventPage .gatePrint {width:min(100%,65vh)}
  .eventPage .paperCard strong {font-size:35px}
 }
 
@@ -200,11 +189,9 @@ html.evening .eventPage .eventFrame,html.evening .eventPage .paperCard {color:#f
 .eventPage.motif2 #paperGate::after {background:radial-gradient(ellipse at center,transparent 45%,#4d28222b),radial-gradient(var(--edge) .7px,transparent 1px) 0 0/18px 18px}
 .eventPage.motif3 {--paper:var(--ink);--print:var(--ground);--edge:var(--accent)}
 html .eventPage.motif3 .paperCard {border-radius:8px 14% 8px 14%}
-.motif3 .gateText .breakSeal {color:var(--ink);background:var(--ground)}
 .eventPage.motif3 .eventHero {background:var(--paper)}
 .eventPage.motif3 :is(.eventLetter,#eventReply) {background:var(--paper)}
 .eventPage.motif4 #paperGate::after {background:repeating-linear-gradient(90deg,transparent 0 15px,#fff4 15px 30px)}
-.eventPage.motif4 .gatePrint .portrait {border-radius:50% 50% 3px 3px}
 @media(min-width:761px) {
  .eventPage.motif3 .heroPortrait {order:-1}
  .eventPage.motif1 .paperCard::before {background:linear-gradient(90deg,transparent 48%,#58341c0d 49.9%,#ffffff36 50.1%,transparent 52%)}
@@ -273,15 +260,6 @@ html .eventPage.motif3 .paperCard {border-radius:8px 14% 8px 14%}
   background:linear-gradient(170deg,var(--paper),var(--edge) 62%,var(--ink));border:1px solid var(--edge);border-radius:95% 10% 90% 10%;box-shadow:inset 0 0 24px #fff6}
 #paperGate:not([hidden]):not(.split) .upHint {animation:liftHint 2.1s ease-in-out infinite}
 @keyframes liftHint {50% {translate:0 -5px}}
-.eventPage:not(.openingCard) #paperGate:not([hidden]) .gatePrint {animation:floatPrint 4.8s ease-in-out infinite alternate}
-[data-photo-fx=still]:not(.openingCard) #paperGate:not([hidden]) .gatePrint {animation:none}
-@keyframes floatPrint {0%{translate:0 1.8%;rotate:-1deg}100%{translate:0 -2%;rotate:1deg}}
-#paperGate:not([hidden]) .gateText>* {animation:coverType .85s both}
-#paperGate:not([hidden]) .gateText strong {animation-delay:.1s}
-#paperGate:not([hidden]) .gateText time {animation-delay:.21s}
-#paperGate:not([hidden]) .gateText .breakSeal {animation-delay:.32s}
-@keyframes coverType {from{opacity:0;translate:0 18px}}
-#paperGate .gatePanel .gateText>* {animation:none!important}
 #photoViewer[open] #fullPhoto {animation:unveilPhoto .6s both}
 @keyframes unveilPhoto {from{scale:.76;opacity:0}}
 @media (min-width:761px) {

@@ -16,6 +16,11 @@
   const offer=fields.get("offer");
   template.paper.offer=offer==="legacy"?null:Number(offer)||template.price;
   const tier=Folio.packageFor(template.paper.offer);
+  const palette=["ink","accent","ground"].map(k=>fields.get(k));
+  if(tier.level>=1&&fields.get("customPalette")==="1"&&palette.every(c=>/^#[0-9a-f]{6}$/i.test(c))){
+    template.palette=palette;
+    Object.assign(template.paper,{ink:palette[0],metal:palette[1],paper:palette[2],silk:palette[2]});
+  }
   const slots=(fields.get("slots")||"").split(",").filter(s=>
     (tier.video||s!=="film") && (tier.mp3||s!=="music"));
   const prefix=invite?"api/media/"+invite+"/":owner&&/^[a-zA-Z0-9_-]+$/.test(owner)?"api/personal/"+owner+"/":"";
@@ -42,7 +47,7 @@
   const links=`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}" target="_blank" rel="noopener noreferrer">${lang("Chỉ đường","Directions")} ↗</a>
     <a href="${esc(InviteScene.calendar(title+" · "+name,date,venue))}" target="_blank" rel="noopener noreferrer">+ Google Calendar</a>`;
   const day=new Date(date+"T12:00:00+07:00").toLocaleDateString(en?"en-GB":"vi-VN",{dateStyle:"full",timeZone:"Asia/Ho_Chi_Minh"});
-  const dateLine=formatDateParts(date).full;
+  const dateLine=formatCardDate(date);
   const phone=String(extra.contactPhone||"").replace(/[^+0-9]/g,"");
   const body=document.body;
   body.classList.add("motif"+template.motif,"party-"+template.kind);
@@ -140,6 +145,7 @@
       img.src=heroSource;
     }
     get("heroPhoto").disabled=!heroSource;
+    document.dispatchEvent(new Event("coverchange"));
     if(openedForReel)buildReel?.();
   }
   let openedForReel=false;
@@ -247,6 +253,13 @@
     else weddingPlayer.stop();
   }
   const gate=get("paperGate"), seal=get("seal"), content=get("eventBody");
+  if(tier.level>=3&&extra.flow==="photo-first"&&content.querySelector(".albumBlock")){
+    content.querySelector(".eventLetter").before(content.querySelector(".albumBlock"));
+  }
+  if(tier.level>=2&&extra.font){
+    const families={calligraphy:"'Great Vibes',cursive",editorial:"Georgia,serif",magazine:"'Playfair Display',serif","clean-modern":"system-ui,sans-serif","classic-serif":"Wedding,serif"};
+    if(Object.hasOwn(families,extra.font))document.querySelectorAll("h1,h2,.eventHero strong").forEach(el=>el.style.fontFamily=families[extra.font]);
+  }
   const motion=get("motionToggle"), replay=get("playOpening");
   const preview=fields.get("edition")==="preview" || fields.get("edition")==="review";
   const ease="cubic-bezier(.22,.76,.2,1)";
@@ -459,7 +472,8 @@
     }
     if(d?.type==="photo-settings") effectSettings(d);
   });
-  Atelier.setup({guest:fields.get("guest"),note:fields.get("note"),id:template.id,language:en?"en":"vi",effect:extra.effect,teaser:fields.get("edition")==="teaser"},get("eventReply"));
+  Atelier.setup({guest:fields.get("guest"),note:fields.get("note"),id:template.id,language:en?"en":"vi",effect:extra.effect,teaser:fields.get("edition")==="teaser",
+    letterPhotos:photos,letterDate:dateLine,letterCover:()=>heroSource},get("eventReply"));
   get("eventReply").onsubmit=async e=>{
     e.preventDefault();
     const form=e.target, fields=Object.fromEntries(new FormData(form)),button=form.querySelector("button:not([type])");

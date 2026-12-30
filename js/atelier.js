@@ -102,9 +102,12 @@ window.Atelier=(()=>{
       }
       for(const type of ["mist","rays","waves"])add(layer,"span",type);
     }
+    if(Number(document.documentElement.dataset.tier)<3)return;
     let last=0,prev=null;
     const lean=(x,y)=>{
       if(!moving()||!Number.isFinite(x+y))return;
+      document.documentElement.style.setProperty("--leanX",Math.max(-15,Math.min(15,x*.57))+"px");
+      document.documentElement.style.setProperty("--leanY",Math.max(-10,Math.min(10,y*.52))+"px");
       for(const layer of layers){
         layer.style.setProperty("--dx",Math.max(-25,Math.min(25,x))+"px");
         layer.style.setProperty("--dy",Math.max(-22,Math.min(22,y))+"px");
@@ -143,7 +146,7 @@ window.Atelier=(()=>{
     });
   }
   function ceremony(shop,cfg){
-    if(!moving())return;
+    if(!moving()||shop.objectOpened)return;
     const mode=shop.opening;
     const host=$("#envelopeScreen");
     if(!["doors","curtain","book","envelope","bloom"].includes(mode))return;
@@ -184,11 +187,12 @@ window.Atelier=(()=>{
       add(env,"div","envLiner");
       add(env,"div","flap");
       const card=add(env,"div","insert");
-      add(card,"strong","",cfg.hero.coupleNames);
+      const letterNames=add(card,"strong","",cfg.hero.coupleNames);
+      if(shop.id===1 && cfg.hero.coupleNames.length>32)letterNames.dataset.length="long";
       add(card,"span","",cfg.envelope.dateText);
       add(env,"div","pocket");
-      const seal=add(env,"i","sealGold","HN");
-      for(let i=0;i<30;i++)add(seal,"b","").style.setProperty("--n",i);
+      const seal=add(env,"i","sealGold",shop.id===1 ? shop.initials || "♡" : "HN");
+      if(shop.id!==1)for(let i=0;i<30;i++)add(seal,"b","").style.setProperty("--n",i);
     }
   }
   function finishPortrait(picture,paper){
@@ -263,7 +267,7 @@ window.Atelier=(()=>{
       signature.append(...footer.querySelectorAll(".footer-monogram,.footer-thanks,.footer-signature"));
       const top=add(signature,"a","closingLink",en?"Back to top ↑":"Về đầu thiệp ↑");
       top.href="#hero";
-      if(["portrait","garden","editorial"].includes(document.documentElement.dataset.surface)){
+      if((!shop.inviteKey&&!shop.personal||shop.album)&&["portrait","garden","editorial"].includes(document.documentElement.dataset.surface)){
         const photo=add(footer,"img","closingPortrait");
         photo.id="closingPortrait";
         photo.alt="";
@@ -307,6 +311,257 @@ window.Atelier=(()=>{
       }
     });
   }
+  // Use the same purchased finish as the cover, including when the list price changes.
+  function scenicEdition(shop,wedding,gate,hero){
+    const root=document.documentElement;
+    const level=Number(root.dataset.tier);
+    const idx=Folio.journeyFor(shop.id);
+    const [,,,sky,ink,transition]=Folio.journeys[idx];
+    root.style.setProperty("--placeInk",ink);
+    root.style.setProperty("--placeSky",sky);
+    const letter=$(wedding?"#invitation .letter-card":".eventLetter");
+    const art=Folio.signatureFor(shop.id)?Folio.signatureScene(shop.id):Folio.landscape(idx);
+    if(wedding&&shop.tier.liveWedding){
+      const note=add(hero.querySelector(".hero-content"),"div","signatureToday",shop.language==="en"?"Today is our wedding day":"Hôm nay là ngày cưới của chúng mình");
+      note.parentNode.prepend(note);
+    }
+    if(wedding){
+      const strip=add(letter.parentNode,"div","journeyStrip");
+      strip.innerHTML=art;
+      letter.before(strip);
+    }
+    if(!level)return;
+    const backdrop=add(gate,"div","journeyGate");
+    backdrop.innerHTML=art;
+    gate.prepend(backdrop);
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+    const seen=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle("inScene",entry.isIntersecting);
+    });
+    for(const scene of document.querySelectorAll(".journeyStrip,.journeyGate"))seen.observe(scene);
+    if(level>=2){
+      root.dataset.wipe=transition;
+      const reveal=new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          if(!entry.isIntersecting)continue;
+          if(moving()&&!reduce.matches)entry.target.classList.add("wipeIn");
+          reveal.unobserve(entry.target);
+        }
+      },{rootMargin:"0px 0px -4% 0px"});
+      const watch=()=>document.querySelectorAll(".journeyStrip,.letterArt,.timeline-media,.eventPhotos,.albumBlock>h2,.event-card,.printAlbum,.gallery-grid").forEach(node=>reveal.observe(node));
+      requestAnimationFrame(watch);
+    }
+    if(level>=3){
+      const scroller=()=> {
+        if(!moving()||reduce.matches)return;
+        const rect=hero.getBoundingClientRect();
+        const y=Math.max(-1,Math.min(1,-rect.top/Math.max(rect.height,1)));
+        hero.style.setProperty("--photoY",y*36+"px");
+        const strip=$(".journeyStrip");
+        if(strip){
+          const position=strip.getBoundingClientRect().top/innerHeight;
+          strip.style.setProperty("--rise",Math.max(-1,Math.min(1,position-.45))*18+"px");
+        }
+      };
+      let frame;
+      addEventListener("scroll",()=>{
+        if(frame)return;
+        frame=requestAnimationFrame(()=>{frame=0;scroller()});
+      },{passive:true});
+      root.classList.add("photoDepth");
+    }
+    if(level>=5)paperObject(shop,gate,wedding,wedding&&!root.dataset.signature?Folio.journeyPrint(shop.id,1):art);
+    if(level===6)panorama(shop,letter,wedding,art);
+  }
+
+  function paperObject(shop,gate,wedding,art){
+    const en=shop.language==="en";
+    const props={royal:"seal",eden:"ribbon",sakura:"book",silk:"box",ocean:"ribbon",hy:"seal",paris:"seal",cloud:"box",film:"book",tale:"book"};
+    const kind=props[document.documentElement.dataset.signature]||["box","ribbon","seal","book"][Math.floor(shop.id/3)%4];
+    const labels={box:["Mở hộp","Lift the lid"],ribbon:["Tháo nơ","Untie the bow"],seal:["Bóc dấu sáp","Peel the seal"],book:["Lật sách","Turn the page"]};
+    const start=add(wedding?gate.querySelector(".atelierButtons"):gate,"button","tryObject",labels[kind][+en]+" 3D");
+    start.type="button";
+    const popup=add(gate,"dialog","objectView");
+    popup.setAttribute("aria-label",start.textContent);
+    popup.dataset.kind=kind;
+    const close=add(popup,"button","objectClose","×");
+    close.type="button";
+    close.setAttribute("aria-label",en?"Back to cover":"Trở về bìa");
+    const field=add(popup,"button","objectField");
+    field.type="button";
+    field.setAttribute("aria-label",start.textContent);
+    const base=add(field,"span","objectBase");
+    const inside=add(base,"span","objectInside");
+    inside.innerHTML=art;
+    add(inside,"b","",gate.querySelector(".folioName")?.textContent);
+    const lid=add(base,"span","objectLid");
+    lid.innerHTML=Folio.insignia(Folio.plan(shop.id));
+    add(lid,"i","objectEdge");
+    add(lid,"i","objectSide");
+    if(kind==="ribbon"){
+      const band=add(base,"span","knotBand");
+      for(let i=0;i<2;i++)add(band,"i","");
+    }
+    if(kind==="seal"){
+      const wax=add(base,"span","sealPull");
+      wax.innerHTML=Folio.insignia(Folio.plan(shop.id));
+    }
+    add(popup,"p","objectTip",en?"Tap or drag to open":"Chạm hoặc kéo để mở thiệp");
+    let startAt=null,value=0,opening=false,timer;
+    const position=n=>{
+      value=Math.max(0,Math.min(1,n));
+      popup.style.setProperty("--pull",value);
+    };
+    start.onclick=()=>{
+      opening=false;position(0);popup.showModal();field.focus({preventScroll:true});
+    };
+    close.onclick=()=>popup.close();
+    popup.addEventListener("close",()=>{clearTimeout(timer);startAt=null;popup.classList.remove("dragging")});
+    document.addEventListener("motionchange",e=>{if(!e.detail&&popup.open)popup.close()});
+    new MutationObserver(()=>{if(gate.classList.contains("is-hidden")&&popup.open)popup.close()})
+      .observe(gate,{attributes:true,attributeFilter:["class"]});
+    const finish=()=>{
+      if(opening)return;
+      opening=true;
+      position(1);
+      timer=setTimeout(()=>{
+        if(!popup.open)return;
+        popup.close();
+        if(wedding){
+          shop.objectOpened=true;
+          $("#skipGuest").click();
+          shop.objectOpened=false;
+        }else $("#seal").click();
+      },matchMedia("(prefers-reduced-motion:reduce)").matches?0:1150);
+    };
+    field.onpointerdown=e=>{
+      if(opening||!e.isPrimary)return;
+      field.setPointerCapture(e.pointerId);
+      startAt=[e.clientX,e.clientY];
+      popup.classList.add("dragging");
+    };
+    field.onpointermove=e=>{
+      if(!startAt||opening)return;
+      position(Math.hypot(e.clientX-startAt[0],e.clientY-startAt[1])/Math.max(100,field.offsetWidth*.54));
+    };
+    field.onpointerup=()=>{
+      if(!startAt)return;
+      startAt=null;popup.classList.remove("dragging");
+      if(value<.05||value>.34)finish();else position(0);
+    };
+    field.onpointercancel=()=>{startAt=null;popup.classList.remove("dragging");if(!opening)position(0)};
+    field.onclick=e=>{if(e.detail===0)finish()};
+  }
+
+  function panorama(shop,letter,wedding,art){
+    const en=shop.language==="en";
+    const stops=en?["Garden gate","Ceremony","Reception stage","Banquet"]:["Cổng hoa","Lễ đường","Sân khấu","Tiệc cưới"];
+    const section=add(letter.parentNode,"div","venueTour");
+    letter.after(section);
+    section.setAttribute("role","region");
+    section.setAttribute("aria-label",en?"Explore the venue":"Dạo quanh không gian tiệc");
+    const windowBox=add(section,"div","venueWindow");
+    const track=add(windowBox,"div","venueTrack");
+    const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
+    const arch='<path d="M80 189V110a100 94 0 0 1 200 0v79M89 189V110a91 85 0 0 1 182 0v79" stroke="#eed398" stroke-width="3" fill="none"/>';
+    const blooms=repeat(43,i=>{
+      const angle=i*Math.PI/42;
+      return '<g transform="translate('+(180+98*Math.cos(angle))+' '+(110-90*Math.sin(angle))+') rotate('+i*29+')"><ellipse rx="12" ry="4" fill="#557552"/><circle r="'+(4+i%4)+'" fill="'+["#f9ddbe","#fdeddb","#b86765","#f7bd9d"][i%4]+'"/><circle r="2" fill="#c49241"/></g>';
+    });
+    const runner='<path d="M0 126H360V200H0Z" fill="#6b4e42"/><path d="M155 126H205L266 200H94Z" fill="#f8dbad"/>';
+    const stringLights='<path d="M0 6Q180 93 360 6" stroke="#ffdf99" fill="none"/>'+repeat(18,i=>'<circle class="jBulb" style="--n:'+i+'" cx="'+(i*20+10)+'" cy="'+(53-(i-8.5)**2*.53)+'" r="2.5" fill="#fff8d5"/>');
+    const seats=repeat(4,row=>repeat(4,col=>{
+      const x=112-row*15-col*22,y=128+row*18;
+      return [x,360-x].map(cx=>'<path transform="translate('+cx+' '+y+')" d="M-8 7V-6Q0-11 8-6V7ZM-6 8v6M6 8v6" fill="#fff1d2" stroke="#bf8e54" stroke-width="1.5"/>').join("");
+    }));
+    const table='<path d="M-44 0L-54 32Q0 43 54 32L44 0" fill="#f4d7b6"/><ellipse rx="44" ry="13" fill="#fff6e0"/><path d="M-4 0L-8-20H8L4 0" fill="#965740"/><circle cy="-22" r="11" fill="#f2aa91"/><circle cx="-9" cy="-20" r="8" fill="#fbdebd"/><circle cx="10" cy="-20" r="8" fill="#b85154"/>';
+    const curtains='<path d="M0 0H360V200H311Q274 160 308 123Q246 103 223 25Q180 69 137 25Q114 103 52 123Q86 160 49 200H0Z" fill="#802f40" stroke="#e2b772" stroke-width="3"/>';
+    const stages=[
+      runner+arch+blooms,
+      runner+seats+'<g transform="translate(52 18) scale(.71)">'+arch+blooms+'</g>',
+      '<rect width="360" height="200" fill="#582c37" opacity=".56"/>'+curtains+stringLights+'<path d="M70 151H290L328 200H32Z" fill="#deb17f"/><path d="M76 151H284V170H76Z" fill="#a26350"/>',
+      '<rect width="360" height="200" fill="#673542" opacity=".52"/>'+stringLights+repeat(5,i=>'<g transform="translate('+[109,249,24,181,337][i]+' '+(i<2?118:164)+') scale('+(i<2?.82:1.32)+')">'+table+'</g>')
+    ];
+    stages.forEach((drawing,i)=>{
+      const panel=add(track,"div","venuePanel");
+      const usePainting=wedding&&!navigator.connection?.saveData&&(!Folio.signatureFor(shop.id)||i%2);
+      const view=usePainting?Folio.journeyPrint(shop.id,i):art;
+      panel.innerHTML=view+'<svg viewBox="0 0 360 200" aria-hidden="true">'+drawing+'</svg>';
+      if(i===2)add(panel,"strong","venueInitials",wedding?window.DEFAULT_WEDDING_CONFIG.shop.initials||"♡":"♡");
+    });
+    const controls=add(section,"div","venueStops");
+    const buttons=stops.map((name,i)=>{
+      const b=add(controls,"button","",name);b.type="button";b.onclick=()=>go(i);return b;
+    });
+    let current=0;
+    function go(i){
+      current=(i+4)%4;
+      track.style.setProperty("--stop",current);
+      buttons.forEach((b,n)=>b.setAttribute("aria-pressed",String(n===current)));
+    }
+    go(0);
+    swipePhotos(windowBox,d=>go(current+d));
+    new IntersectionObserver(([e])=>section.classList.toggle("inScene",e.isIntersecting)).observe(section);
+  }
+
+  function dressLetter(shop,wedding){
+    const letter=$(wedding?"#invitation .letter-card":".eventLetter");
+    if(!letter || letter.querySelector(".letterArt"))return;
+    const {surface,tier}=document.documentElement.dataset;
+    const level=Number(tier);
+    if(!level)return;
+    const cfg=wedding?window.DEFAULT_WEDDING_CONFIG:null;
+    const art=add(letter,"div","letterArt");
+    art.setAttribute("aria-hidden","true");
+    letter.prepend(art);
+    const motif=Folio.insignia(Folio.plan(shop.id));
+    const date=cfg?.envelope.dateText || shop.letterDate;
+    const emblem=where=>{add(where,"span","letterEmblem").innerHTML=motif};
+    if(level<=2){
+      emblem(art);
+      if(level===1)add(art,"span","printDate",date);
+      return;
+    }
+    const available=wedding
+      ? (shop.album || (!shop.inviteKey && !shop.personal) ? cfg.gallery.photos.map(p=>p.src) : [])
+      : shop.letterPhotos||[];
+    const count=level===3?3:level===5?1:surface==="editorial"?2:3;
+    const gallery=add(art,"div","letterPrints");
+    function print(src,index){
+      const frame=add(gallery,"span","letterPrint");
+      frame.style.setProperty("--index",index);
+      const fallback=()=>{
+        if(level===4 && index!==1)frame.classList.add("engravedPane");
+        else emblem(frame);
+      };
+      if(!src){fallback();return}
+      const img=add(frame,"img","");
+      img.alt="";
+      img.loading="lazy";
+      img.onerror=()=>{img.remove();fallback()};
+      img.src=src;
+    }
+    function refreshPrints(){
+      const demoPortrait=wedding && level===5 && !shop.inviteKey && !shop.personal && !Folio.plan(shop.id).painted;
+      const cover=wedding ? (shop.customPhoto || demoPortrait ? cfg.hero.backgroundImage : "") : shop.letterCover();
+      const sources=[...new Set([cover,...available].filter(Boolean))];
+      gallery.replaceChildren();
+      if(level===4){
+        // The arch always has an engraved centre panel, even without uploads.
+        print(sources[0],0);
+        print(null,1);
+        print(sources[1],2);
+      }else{
+        const selection=sources.slice(0,count);
+        if(!selection.length)selection.push(null);
+        selection.forEach(print);
+      }
+    }
+    refreshPrints();
+    document.addEventListener("coverchange",refreshPrints);
+    if(level>=5)emblem(art);
+    add(art,"span","printDate",date);
+  }
   function setup(shop,form){
     if(!form)return;
     if(shop.teaser){
@@ -320,6 +575,8 @@ window.Atelier=(()=>{
     const gate=$(wedding?"#guestGateScreen":"#paperGate");
     const hero=$(wedding?"#hero":".eventHero");
     const en=shop.language==="en";
+    dressLetter(shop,wedding);
+    scenicEdition(shop,wedding,gate,hero);
     if(!wedding)finishPortrait($("#heroPhoto"),Folio.plan(shop.id));
     pictureInput(form,en);
     if(shop.guest){

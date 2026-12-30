@@ -1,6 +1,6 @@
 // Stable product ranges preserve the fifty original invitations and existing orders.
 const kinds={
-  wedding:{label:"Thiệp cưới",en:"Wedding",count:160,example:"Hoàng Nam & Thu Hà",cue:"Cùng nhau trọn đời"},
+  wedding:{label:"Thiệp cưới",en:"Wedding",count:170,example:"Hoàng Nam & Thu Hà",cue:"Cùng nhau trọn đời"},
   birthday:{label:"Sinh nhật",en:"Birthday",count:30,example:"Hạ Linh",cue:"Thổi nến cùng mình"},
   baby:{label:"Thôi nôi",en:"First birthday",count:20,example:"Bé Gạo",cue:"Tròn một tuổi"},
   opening:{label:"Khai trương",en:"Grand opening",count:20,example:"An Studio",cue:"Ngày đầu mở cửa"},
@@ -17,23 +17,16 @@ const editions=[
   ["Đêm hội","Nâng ly","Hội ngộ","Giao mùa","Rực rỡ","Đỉnh cao","Kết nối","Dạ tiệc","Xuân về","Thịnh vượng"],
   ["Ngày mình gặp","Sánh đôi","Điều giản dị","Mùa nhớ","Chung bước","Dấu thời gian","Tháng năm","Còn mãi","Hành trình","Bên nhau"]
 ];
-const colorways=[
- ["#822539","#be9658","#fff3eb","Son"],["#275646","#b29a54","#edf5e9","Ngọc"],["#384886","#af914d","#eef2ff","Lam"],
- ["#744375","#cd9579","#fcf0fb","Tím"],["#935335","#c29245","#ffefd7","Mật"],
- ["#a34261","#e49894","#fff0f4","Hồng"],["#145662","#b2955a","#edf9f6","Biển"],
- ["#6a4233","#caa475","#f8f2e8","Mộc"],["#38557e","#aa8a53","#eaf5ff","Mây"],["#7a3521","#ba8352","#ffe9de","Đào"]
-];
 const original=templates.slice();
 original.forEach(t=>t.kind="wedding");
 Object.entries(kinds).forEach(([kind,meta],k)=>{
   const total=k===0?50:meta.count;
   for(let i=0;i<total;i++){
     const base=original[(i*13+k*7+3)%50];
-    const palette=colorways[(i*3+k+Math.floor(i/10)*3)%10];
     const id=templates.length+1;
     const effectIndex=(i+3*k+2)%effectNames.length;
-    const name=editions[k][i%10]+" · "+["Lụa","Gấm","Giấy","Ren","Nhung"][Math.floor(i/10)]+" "+palette[3];
-    templates.push({...base,id,kind,name,palette,kicker:k===0?base.kicker:meta.label.toUpperCase(),
+    const name=editions[k][i%10]+" · "+["Lụa","Gấm","Giấy","Ren","Nhung"][Math.floor(i/10)];
+    templates.push({...base,id,kind,name,
       effectIndex,effect:effectNames[effectIndex],
       motif:i%5,editionIndex:i});
   }
@@ -55,31 +48,35 @@ for(let n=0;n<30;n++){
   const base=original[(part*7+volume*11)%50];
   const effectIndex=([5,3,7,4,0,9][part]+volume*3)%10;
   templates.push({...base,id,name:seriesTitles[volume][part],series:seriesKeys[part],
-    layout:seriesKeys[part],layoutLabel:seriesNames[part],
-    effectIndex,effect:effectNames[effectIndex],backdrop:scenery[(part+volume)%5],
-    palette:colorways[([7,2,9,0,1,6][part]+volume*3)%10]});
+    effectIndex,effect:effectNames[effectIndex],backdrop:scenery[(part+volume)%5]});
 }
 for(let id=251;id<=280;id++){
   const p=Folio.plan(id),base=original[(id*7)%50];
   const effectIndex=([4,8,0,3,0,3,6,8,7,2][p.printedScene]+p.chapter)%10;
   templates.push({...base,id,kind:"wedding",collection:p.collection,name:p.collection+" · "+p.title,
-    backdrop:scenery[p.scene],
+    paper:p,backdrop:scenery[p.scene],
     effectIndex,effect:effectNames[effectIndex]});
+}
+for(const [n,sig] of Folio.signatures.entries()){
+  const base=original[[23,12,35,16,49,8,30,41,14,27][n]];
+  const {effectIndex}=sig;
+  templates.push({...base,id:sig.id,kind:"wedding",signature:sig.key,name:sig.title,
+    flowMode:flowModes[sig.sequence],
+    backdrop:scenery[[2,2,0,4,1,3,2,0,4,0][n]],effectIndex,effect:effectNames[effectIndex]});
 }
 // Publish the same palette and format in the filters, admin, preview and guest view.
 for(const design of templates){
-  const p=Folio.plan(design.id);
+  const p=design.paper || Folio.plan(design.id);
   design.paper=p;
   design.openingMode=Folio.openingFor(p);
   design.openingLabel=openingLabels[design.openingMode];
   design.price=Folio.finish(p).price;
   if(design.id>50&&design.id<=220){
-    design.name=design.name.replace(/ [^ ]+$/, " "+p.shade);
+    design.name+=" "+p.shade;
   }
   design.palette=p.dye;
   design.layout=p.form;
   design.layoutLabel=layoutLabels[p.form];
-  if(p.wedding)design.photo=p.photo;
 }
 
 // Original vector illustrations are shared between the catalogue and the live card.

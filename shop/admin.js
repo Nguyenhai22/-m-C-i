@@ -82,10 +82,11 @@ function historyList(items){
   }).join("")+"</ol>";
 }
 function listProducts(){
-  const query=foldText(el("find").value);
+  const input=el("find").value;
+  const query=foldText(input),sampleId=sampleIdFromQuery(input);
   for(const t of templates)t.paper.offer=prices[t.id];
   const updatedIds=new Set(changes.map(row=>row.template));
-  el("productList").innerHTML=templates.filter(t=>(!el("productKind").value||t.kind===el("productKind").value) && (!el("changedOnly").checked || updatedIds.has(t.id)) && foldText(sampleCode(t.id)+t.name+groups[t.group]).includes(query)).map(t=>
+  el("productList").innerHTML=templates.filter(t=>(!el("productKind").value||t.kind===el("productKind").value) && (!el("changedOnly").checked || updatedIds.has(t.id)) && (sampleId!==null?t.id===sampleId:foldText(sampleCode(t.id)+t.name+groups[t.group]+(t.signature?" Signature":"")).includes(query))).map(t=>
     `<button class="templateRow" data-pick="${t.id}" aria-current="${selected===t.id}">${invitation(t)}
       <span><b>${t.name}</b><small>${sampleCode(t.id)} · ${Folio.packageFor(prices[t.id]).name}</small>${updatedIds.has(t.id)?'<small class="updated">Đã cập nhật giá</small>':""}</span><em>${money(prices[t.id])}</em></button>`
   ).join("") || "<p>Không tìm thấy mẫu phù hợp.</p>";
@@ -127,7 +128,7 @@ el("workspace").addEventListener("click",event=>{
   if(button?.dataset.page)page(button.dataset.page);
   if(button?.dataset.pick){page("products");selectProduct(Number(button.dataset.pick));}
 });
-el("productKind").innerHTML='<option value="">Tất cả 280 mẫu</option>'+Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
+el("productKind").innerHTML='<option value="">Tất cả '+templates.length+' mẫu</option>'+Object.entries(kinds).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("");
 el("productKind").onchange=listProducts;
 el("find").oninput=listProducts;
 el("changedOnly").onchange=listProducts;

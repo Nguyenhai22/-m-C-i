@@ -5,7 +5,7 @@ if(!Folio.pages)request("public").then(({reviews,zalo,domain})=>{
     byId("zalo").hidden=false;
     const link=byId("zalo").cloneNode(true);
     link.id="helpZalo";link.className="textBtn";
-    document.querySelector("footer").append(link);
+    document.querySelector(".footerInner").append(link);
   }
   if(domain){
     const link=document.createElement("link");

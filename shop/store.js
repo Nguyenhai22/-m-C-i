@@ -21,35 +21,14 @@ function toast(msg) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
 
-// Populate opening, layout & effect filter options once
 const openingSelect = byId("openingFilter");
-if (openingSelect && typeof openingModes !== "undefined") {
-  openingModes.forEach(key => {
-    const opt = document.createElement("option");
-    opt.value = key;
-    opt.textContent = openingLabels[key] || key;
-    openingSelect.append(opt);
-  });
-}
 const layoutSelect = byId("layoutFilter");
-if (layoutSelect && typeof layouts !== "undefined") {
-  layouts.forEach(key => {
-    const opt = document.createElement("option");
-    opt.value = key;
-    opt.textContent = layoutLabels[key] || key;
-    layoutSelect.append(opt);
-  });
+for(const [select, keys, labels] of [
+  [openingSelect, openingModes, openingLabels],
+  [layoutSelect, layouts, layoutLabels]
+]){
+  for(const key of keys)select.add(new Option(labels[key] || key,key));
 }
-const effectSelect = byId("effectFilter");
-if (effectSelect && typeof effectNames !== "undefined") {
-  effectNames.forEach((label, idx) => {
-    const opt = document.createElement("option");
-    opt.value = String(idx);
-    opt.textContent = label;
-    effectSelect.append(opt);
-  });
-}
-const priceSelect = byId("priceFilter");
 
 async function request(path, body) {
   const response = await fetch("api/" + path, body ? {
@@ -77,39 +56,45 @@ function matchPrice(price) {
 }
 
 function planText(vi,en){return document.documentElement.lang==="en"?en:vi}
-function planFeatures(tier){
-  return [
-    tier.photos+planText(" ảnh"," photos"),
-    tier.mp3?planText("MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music"),
-    tier.intro?planText("MP4 + phim mở đầu","MP4 + intro"):tier.video?"MP4":planText("Không video","No video"),
-    tier.chapters?planText("Album theo chương","Story chapters"):"",
-    tier.album&&!tier.legacy?planText("Lật trang","Flip album"):"",
-    tier.signature&&!tier.legacy?planText("Bộ ba ảnh & ép kim","Triptych & foil"):""
-  ].filter(Boolean).join(" · ");
-}
-function planChip(label,on){
-  return `<span class="tierChip ${on?"is-on":"is-off"}">${on?"✓":"—"} ${label}</span>`;
-}
-function planNote(tier){
-  const next = tier.level < Folio.packages.length - 1 ? Folio.packageFor(Folio.packages[tier.level+1][0]) : null;
-  const pct = Math.min(100, Math.round(tier.photos / 24 * 100));
+// Use the same description in the price guide, comparison and order review.
+const planBenefits=[
+  ["Hiệu ứng mở thiệp, nhạc có sẵn và xác nhận tham dự","Opening effects, built-in music and RSVPs"],
+  ["Đổi bảng màu, tải nhạc riêng và mở thiệp trên nền chuyển động","Custom colors, music uploads and animated scenery"],
+  ["Tải video MP4 đến 40 MB, đổi kiểu chữ và chuyển cảnh theo chủ đề","MP4 up to 40 MB, font options and themed transitions"],
+  ["Phim mở đầu, ảnh chuyển động khi cuộn và sắp xếp các phần","Opening film, parallax photos and flexible section order"],
+  ["Album kể chuyện theo chương và khung vòm ba cánh","Interactive story chapters and a three-panel arch"],
+  ["Kéo mở thiệp 3D, lật từng trang album và ảnh kết thiệp","Interactive 3D opening, flip album and closing photo"],
+  ["Bốn cảnh tiệc, bộ ba ảnh, ánh sáng theo giờ và thiệp minh họa PNG","Four venue scenes, photo triptych, live lighting and illustrated PNG"]
+];
+const tierBenefit=level=>planText(...planBenefits[level]);
+let priceSamples=[];
+function planNote(tier, browsing=false, wedding=true){
+  const next = browsing && !tier.legacy && Folio.packages[tier.level+1];
+  const detail=tier.legacy?tier.detail:!wedding&&tier.signature?
+    planText("Bốn khung cảnh, bộ ba ảnh và viền ép kim","Four venue scenes, triptych and foil borders"):tierBenefit(tier.level);
+  const emblem = ["sprig","fan","lily","star","lotus","shell","knot"][tier.level];
+  const symbol = Folio.insignia({stamp:emblem});
+  const media = [
+    ["M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M16 8a1 1 0 1 0 .01 0",planText("Tối đa "+tier.photos+" ảnh","Up to "+tier.photos+" photos")],
+    ["M8 17V6l12-3v12M8 10l12-3M8 17a3 2.5 0 1 1-6 1 3 2.5 0 0 1 6-1M20 15a3 2.5 0 1 1-6 1 3 2.5 0 0 1 6-1",tier.mp3?planText("Nhạc MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music")],
+    ["M3 6h12v12H3z M15 10l6-4v12l-6-4",tier.intro?planText("Video và phim mở đầu","Video and film intro"):tier.video?planText("Video MP4 đến 40 MB","MP4 up to 40 MB"):planText("Không kèm video","No video")]
+  ];
+  const target = next && Folio.packageFor(next[0]);
   return `<div class="planNote" data-level="${tier.level}">
-    <div class="planNoteHead"><b>${tier.name}</b> · ${tier.detail}</div>
-    <div class="planChips">
-      <span class="tierChip is-on">${tier.photos}/24 ${planText("ảnh","photos")}</span>
-      ${planChip("MP3",tier.mp3)}
-      ${planChip("MP4",tier.video)}
-      ${planChip(planText("Phim mở đầu","Film intro"),tier.intro)}
-      ${planChip(planText("Theo chương","Chapters"),tier.chapters)}
-      ${planChip(planText("Lật trang","Flip album"),tier.album&&!tier.legacy)}
-      ${planChip(planText("Dấu ấn","Signature"),tier.signature&&!tier.legacy)}
+    <div class="planIdentity">
+      <span class="planPrint" aria-hidden="true">${symbol}</span>
+      <div><strong>${tier.name}</strong><span>${detail}</span></div>
     </div>
-    <div class="planMeter" aria-hidden="true"><i style="width:${pct}%"></i></div>
-    ${next&&!tier.legacy?`<small class="planUpgrade">${planText("Lên gói","Next tier")} <strong>${next.name} (${money(next.base)})</strong>: ${next.detail}</small>`:""}
+    <ul class="planMedia">${media.map(([d,text])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${text}</li>`).join("")}</ul>
+    ${target?`<button class="planNext" type="button" data-price="${target.base}">
+      <span>${planText("Thêm ","Add ")}${money(target.base-tier.base)} · ${planText("Xem gói tiếp","Next plan")}</span>
+      <strong>${target.name} <span>· ${money(target.base)}</span></strong>
+      <small>${tierBenefit(target.level)}</small>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+    </button>`:""}
   </div>`;
 }
 function selectTier(value){
-  priceSelect.value=value;
   priceFilter=value;
   limit=12;
   render();
@@ -117,15 +102,12 @@ function selectTier(value){
 function renderPlans(){
   const all=planText("Tất cả","All");
   const tiers=Folio.packages.map(([price])=>Folio.packageFor(price));
-  priceSelect.innerHTML=`<option value="">${planText("Tất cả mức giá","All prices")}</option>`+
-    tiers.map(t=>`<option value="${t.base}">${t.base/1000}k · ${t.name}</option>`).join("");
-  priceSelect.value=priceFilter;
   byId("planTabs").innerHTML=`<button type="button" data-price="" aria-pressed="${!priceFilter}">${all}</button>`+
-    tiers.map(t=>`<button type="button" data-price="${t.base}" data-level="${t.level}" aria-pressed="${Number(priceFilter)===t.base}"><b>${t.base/1000}k</b><span>${t.name}</span></button>`).join("");
-  byId("planSummary").innerHTML=priceFilter?planNote(Folio.packageFor(priceFilter)):
+    tiers.map(t=>`<button type="button" data-price="${t.base}" data-level="${t.level}" aria-pressed="${Number(priceFilter)===t.base}"><i class="stockSample" aria-hidden="true"></i><b>${t.base/1000}k</b><span>${t.name}</span></button>`).join("");
+  byId("planSummary").innerHTML=priceFilter?planNote(Folio.packageFor(priceFilter),true):
     planText("Mọi gói đều có hiệu ứng, nhạc nền và quản lý khách mời. Video từ 199.000đ.","All plans include motion, music and RSVPs. Video starts at ₫199,000.");
 }
-byId("planTabs").onclick=e=>{
+byId("planSummary").onclick=byId("planTabs").onclick=e=>{
   const button=e.target.closest("[data-price]");
   if(button){
     selectTier(button.dataset.price);
@@ -133,58 +115,54 @@ byId("planTabs").onclick=e=>{
   }
 };
 byId("heroPlans").onclick=byId("comparePlans").onclick=()=>{
-  const mark=on=>on?`<span class="cmpYes" aria-label="${planText("Có","Yes")}">✓</span>`:`<span class="cmpNo" aria-label="${planText("Không","No")}">—</span>`;
+  // Resolve examples against live prices. A repriced design must leave its old tier.
+  const featuredIds=[1,6,2,221,251,256,281];
+  const plans=Folio.packages.map(([base],i)=>{
+    const designs=templates.filter(t=>Folio.packageFor(t.price).base===base);
+    const sample=designs.find(t=>t.id===featuredIds[i])||designs.find(t=>t.kind==="wedding")||designs[0];
+    return {tier:Folio.packageFor(base),sample,count:designs.length};
+  });
+  priceSamples=plans.filter(p=>p.sample).map(p=>p.sample.id);
   show(`<div class="planCompare"><h2>${planText("So sánh 7 gói thiệp","Compare all seven plans")}</h2>
-    <p>${planText("Mỗi gói cao hơn bao gồm toàn bộ quyền lợi của gói trước và khác biệt rõ cả về giao diện, hiệu ứng lẫn dung lượng ảnh/video. Bấm vào gói bất kỳ để lọc mẫu.","Each higher tier includes all previous benefits with clearer visual finishes, effects and media limits. Select any tier to filter designs.")}</p>
-    <div class="planMatrixWrap">
-      <table class="planMatrix">
-        <thead><tr>
-          <th>${planText("Gói & giá","Tier & price")}</th>
-          <th>${planText("Ảnh album","Album")}</th>
-          <th>MP3</th>
-          <th>MP4</th>
-          <th>${planText("Phim mở đầu","Film intro")}</th>
-          <th>${planText("Theo chương","Chapters")}</th>
-          <th>${planText("Lật trang","Flip album")}</th>
-          <th>${planText("Dấu ấn","Signature")}</th>
-        </tr></thead>
-        <tbody>
-        ${Folio.packages.map(([price])=>{
-          const tier=Folio.packageFor(price);
-          return `<tr data-price="${price}" data-level="${tier.level}" tabindex="0" role="button">
-            <td><strong>${tier.name}</strong><small>${money(price)}</small><em>${tier.detail}</em></td>
-            <td><b>${tier.photos}</b> ${planText("ảnh","photos")}</td>
-            <td>${mark(tier.mp3)}</td>
-            <td>${mark(tier.video)}</td>
-            <td>${mark(tier.intro)}</td>
-            <td>${mark(tier.chapters)}</td>
-            <td>${mark(tier.album)}</td>
-            <td>${mark(tier.signature)}</td>
-          </tr>`;
-        }).join("")}
-        </tbody>
-      </table>
+    <p>${planText("Các gói cách nhau 50.000đ. Mỗi gói giữ các tính năng của gói trước.","Each ₫50,000 step includes earlier benefits and adds the features below.")}</p>
+    <div class="planList">
+      ${plans.map(({tier,sample,count})=>`
+        <div class="priceEdition" data-level="${tier.level}">
+          <button type="button" class="priceChoice" data-price="${tier.base}" ${count?"":"disabled"}>
+            <span><strong>${tier.name}</strong><small>${money(tier.base)}</small></span>
+            <span>${tier.photos} ${planText("ảnh","photos")}</span>
+            <span>${tierBenefit(tier.level)}</span><span aria-hidden="true">→</span>
+          </button>
+          ${sample?`<button type="button" class="priceTrial" data-example="${sample.id}" aria-label="${planText("Xem thử","Preview")} ${tier.name} · ${sampleCode(sample.id)}">
+            <span>${planText("Xem thử","Preview")}</span><small>${sampleCode(sample.id)}</small>
+          </button>`:""}
+        </div>`).join("")}
     </div>
-    <p class="planMatrixHint">${planText("Tất cả gói đều dễ dàng chỉnh sửa, đổi ảnh, đổi/xóa video và nhạc nền bất kỳ lúc nào sau khi kích hoạt.","Every plan lets you easily replace photos, swap or remove videos and music anytime after activation.")}</p>
+    <p class="planMatrixHint">${planText("Hai gói đầu không kèm video. Hai gói cao nhất đều có 24 ảnh.","The first two plans exclude video. Both top plans include 24 photos.")} ${Folio.pages?"":planText("Thời hạn sử dụng "+rentalDays+" ngày kể từ khi xác nhận thanh toán.", "Valid for "+rentalDays+" days after payment confirmation.")}</p>
     </div>`);
   const matrix=dialog.querySelector(".planCompare");
-  const choose=tr=>{
-    if(!tr)return;
+  const choose=button=>{
+    if(!button)return;
     dialog.close();
     clearFilters();
     savedOnly=false;
-    selectTier(tr.dataset.price);
+    selectTier(button.dataset.price);
     byId("priceGuide").scrollIntoView({block:"start"});
+    byId("planTabs").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
   };
-  matrix.onclick=e=>choose(e.target.closest("tr[data-price]"));
-  matrix.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")choose(e.target.closest("tr[data-price]"));};
+  matrix.onclick=e=>{
+    const sample=e.target.closest("[data-example]");
+    if(sample)return preview(Number(sample.dataset.example),0,false,priceSamples);
+    choose(e.target.closest("button[data-price]"));
+  };
 };
 
 let quiet=false;
+const motionOff=()=>quiet||matchMedia("(prefers-reduced-motion: reduce)").matches;
 function updateMotion(){
   document.documentElement.classList.toggle("softMode",!!quiet);
-  byId("quietMode").setAttribute("aria-pressed",String(!quiet));
-  byId("quietMode").textContent=quiet?"Bật hiệu ứng":"Tắt hiệu ứng";
+  byId("quietMode").setAttribute("aria-checked",String(!quiet));
+  byId("quietMode").title=quiet?planText("Bật hiệu ứng","Enable effects"):planText("Tắt hiệu ứng","Disable effects");
 }
 updateMotion();
 function headerTone(){document.body.classList.toggle("pastCover",scrollY>36)}
@@ -202,14 +180,83 @@ function rememberDesign(id){
   trail.hidden=false;
   try{localStorage.setItem("hn-recent",JSON.stringify(recent))}catch{}
 }
+const mobileNav=byId("mobileNav"),menuTrigger=byId("menuTrigger");
+menuTrigger.onclick=()=>{
+  for(const id of ["accountBtn","language"]){
+    const target=mobileNav.querySelector('[data-action="'+id+'"]');
+    target.textContent=byId(id).textContent;
+    target.hidden=byId(id).hidden;
+  }
+  mobileNav.querySelector("b").textContent=favorites.length;
+  mobileNav.showModal();
+  menuTrigger.setAttribute("aria-expanded","true");
+};
+mobileNav.addEventListener("close",()=>menuTrigger.setAttribute("aria-expanded","false"));
+mobileNav.onclick=e=>{
+  const entry=e.target.closest("button,a");
+  if(!entry)return;
+  mobileNav.close();
+  if(entry.dataset.action){
+    if(entry.dataset.action==="saved"&&savedOnly)byId("catalog").scrollIntoView();
+    else byId(entry.dataset.action).click();
+  }
+};
+matchMedia("(min-width:1051px)").addEventListener("change",e=>{
+  if(e.matches&&mobileNav.open)mobileNav.close();
+});
+
 const featured=[259,280,256];
 const galleryRail=byId("galleryRail");
-galleryRail.innerHTML=Folio.atelier.map(([name],i)=>
-  '<button type="button" data-house="'+i+'" aria-pressed="false"><span><img loading="lazy" decoding="async" src="../images/collection-'+i+'.jpg" alt=""></span><b>'+escapeText(name)+'</b><small>'+String(i+1).padStart(2,'0')+' &nbsp; / &nbsp; 03 mẫu</small></button>'
-).join("");
-for(const [id,direction] of [["railLeft",-1],["railRight",1]]){
-  byId(id).onclick=()=>galleryRail.scrollBy({left:direction*(galleryRail.children[1].offsetLeft-galleryRail.children[0].offsetLeft)*2,behavior:quiet?"instant":"smooth"});
+const styleName=i=>planText(Folio.journeys[i][1],Folio.journeys[i][2]);
+const houseName=i=>i>=10?styleName(i-10):Folio.atelier[i][0];
+const belongsTo=(t,i)=>i>=10 ? t.kind==="wedding" && Folio.journeyFor(t.id)===i-10 : t.collection===Folio.atelier[i][0];
+const stylePhotos=["vow-3","hanoi-0","hanoi-7","wedding-1","vow-2","vow-8"];
+const spreads=[...Folio.journeys.map((_,i)=>i+10),...Folio.atelier.map((_,i)=>i)];
+// Each spread keeps its four designs together for arrow keys and touch swipes.
+const spreadSize=4;
+const tiles=spreads.map((id,i)=>{
+  const count=templates.filter(t=>belongsTo(t,id)).length;
+  const photo=id>=10?stylePhotos[id-10]:"collection-"+id;
+  const sources=id>=10?'srcset="../images/'+photo+'-small.jpg 640w, ../images/'+photo+'.jpg 1540w" sizes="(max-width: 720px) 60vw, 720px"':"";
+  const place=id>=10?'data-place="'+Folio.journeys[id-10][0]+'"':"";
+  return `<button type="button" data-house="${id}" ${place} aria-pressed="false">
+    <span><img loading="lazy" decoding="async" src="../images/${photo}.jpg" ${sources} alt=""></span>
+    <small>${String(i+1).padStart(2,"0")} &nbsp; / &nbsp; ${count} ${planText("mẫu","designs")}</small>
+    <b>${escapeText(houseName(id))}</b></button>`;
+});
+for(let offset=0;offset<tiles.length;offset+=spreadSize){
+  const spread=document.createElement("div");
+  spread.className="photoSpread";
+  spread.innerHTML=tiles.slice(offset,offset+spreadSize).join("");
+  galleryRail.append(spread);
 }
+const galleryCards=galleryRail.querySelectorAll("[data-house]");
+const pagesInRail=galleryRail.children.length;
+let spreadIndex=0;
+function markSpread(index){
+  spreadIndex=index;
+  byId("spreadNumber").textContent=String(index+1).padStart(2,"0")+" / "+String(pagesInRail).padStart(2,"0");
+}
+function turnSpread(step){
+  const next=(spreadIndex+step+pagesInRail)%pagesInRail;
+  markSpread(next);
+  galleryRail.scrollTo({left:galleryRail.clientWidth*next,behavior:motionOff()?"instant":"smooth"});
+}
+markSpread(0);
+galleryRail.addEventListener("scroll",()=>{
+  if(!galleryRail.clientWidth)return;
+  const index=Math.round(galleryRail.scrollLeft/galleryRail.clientWidth);
+  if(index!==spreadIndex&&index>=0&&index<pagesInRail)markSpread(index);
+},{passive:true});
+byId("railLeft").onclick=()=>turnSpread(-1);
+byId("railRight").onclick=()=>turnSpread(1);
+galleryRail.onkeydown=e=>{
+  if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+  e.preventDefault();
+  const slot=[...galleryCards].indexOf(e.target)%spreadSize;
+  turnSpread(e.key==="ArrowLeft"?-1:1);
+  galleryRail.children[spreadIndex].children[slot]?.focus({preventScroll:true});
+};
 galleryRail.onclick=e=>{
   const card=e.target.closest("[data-house]");
   if(!card)return;
@@ -221,11 +268,41 @@ galleryRail.onclick=e=>{
   if(active)byId("grid").scrollIntoView({block:"start"});
 };
 let house=-1;
+let signatureIndex=0;
+function showSignature(index){
+  const models=Folio.signatures;
+  signatureIndex=(index+models.length)%models.length;
+  const sig=models[signatureIndex],t=templates[sig.id-1],tier=Folio.packageFor(t.price);
+  const panel=byId("signatureShowcase");
+  panel.dataset.daylight=Folio.signatureTime().phase;
+  panel.style.setProperty("--sigInk",sig.dye[0]);
+  panel.style.setProperty("--sigPaper",sig.dye[2]);
+  const art=byId("signaturePainting");
+  if(art.dataset.model!==sig.key){
+    art.dataset.model=sig.key;
+    art.innerHTML=Folio.signatureScene(sig.id);
+  }
+  art.setAttribute("aria-label",planText("Xem thử ","Preview ")+sig.title);
+  byId("signatureHeading").textContent=sig.title;
+  byId("signatureSubtitle").textContent=planText(sig.vi,sig.en)+" · "+money(t.price);
+  byId("signatureNumber").textContent=sig.code;
+  byId("signatureFeature").textContent=!tier.liveWedding?tier.detail:planText("Thiệp đổi ánh sáng theo giờ Việt Nam và gửi lời chúc riêng vào ngày cưới.","Lighting follows Vietnam time, with a special greeting on your wedding day.");
+  byId("signatureTry").textContent=planText("Xem thử","Preview");
+  byId("signatureAll").textContent=seasonFilter==="signature"?planText("Bỏ lọc Signature","Clear Signature"):planText("Xem cả 10 mẫu","View all 10");
+}
+byId("signaturePrev").onclick=()=>showSignature(signatureIndex-1);
+byId("signatureNext").onclick=()=>showSignature(signatureIndex+1);
+byId("signatureTry").onclick=byId("signaturePainting").onclick=()=>preview(Folio.signatures[signatureIndex].id,0,false,Folio.signatures.map(s=>s.id));
+byId("signatureAll").onclick=()=>{
+  document.querySelector('[data-season="signature"]').click();
+  byId("grid").scrollIntoView({block:"start"});
+};
 const seasonalGroups={
-  luxe:t=>!!t.collection,
+  signature:t=>!!t.signature,
+  luxe:t=>!!(t.collection||t.signature),
   best:t=>best.includes(t.id),
   recent:t=>recent.includes(t.id),
-  new:t=>!!(t.collection||t.series),
+  new:t=>!!(t.collection||t.series||t.signature),
   spring:t=>["blossom","rose"].includes(t.backdrop.key)||t.series==="garden",
   summer:t=>t.backdrop.key==="coast"||t.series==="instant",
   autumn:t=>t.group===3||t.series==="press",
@@ -239,13 +316,13 @@ document.querySelector(".seasons").onclick=e=>{
   const selected=key!==seasonFilter;
   clearFilters();savedOnly=false;
   if(selected)seasonFilter=key;
-  kindFilter=["new","luxe"].includes(key)?"wedding":"all";
+  kindFilter=["new","luxe","signature"].includes(key)?"wedding":"all";
   render();
 };
 (()=>{
   const photos=[...document.querySelectorAll(".featurePhotos img")];
   const look=byId("lookName"),pause=byId("featurePause");
-  let index=0,timer,playing=!quiet;
+  let index=0,playing=!motionOff();
   const paper=byId("heroPaper");
   function settle(){
     paper.style.removeProperty("--rx");
@@ -273,24 +350,51 @@ document.querySelector(".seasons").onclick=e=>{
     motes.append(dot);
   }
   magazine.querySelector(".featurePhotos").after(motes);
+  const bar=magazine.querySelector(".coverClock i");
+  const veil=magazine.querySelector(".coverVeil");
+  let clock=null,visible=true;
   function schedule(){
-    magazine.classList.toggle("paused",!playing||dialog.open);
-    clearInterval(timer);
-    if(playing&&!document.hidden&&!dialog.open)timer=setInterval(()=>showImage(index+1),8800);
+    const stopped=!playing||dialog.open||mobileNav.open||document.hidden||!visible;
+    magazine.classList.toggle("paused",stopped);
+    if(stopped)clock?.pause();
+    else clock?.play();
     pause.textContent=playing?"Ⅱ":"▷";
-    pause.setAttribute("aria-label",playing?"Tạm dừng":"Phát trình chiếu");
+    pause.setAttribute("aria-label",playing?planText("Tạm dừng","Pause"):planText("Phát trình chiếu","Play slideshow"));
   }
-  function showImage(i){
+  function showImage(i,first=false){
     index=(i+photos.length)%photos.length;
     magazine.dataset.photo=String(index);
     photos.forEach((photo,j)=>photo.classList.toggle("current",j===index));
     look.querySelector("span").textContent="0"+(index+1)+" / 03";
     const product=templates[featured[index]-1];
     look.querySelector("b").textContent=product.name;
-    byId("heroPaper").innerHTML=invitation(product);
-    byId("heroPaper").setAttribute("aria-label",product.name);
+    paper.innerHTML=invitation(product,liveDetails);
+    paper.setAttribute("aria-label",product.name);
+    if(!first&&!motionOff()){
+      veil.dataset.effect=["silk","petals","light"][index];
+      // Restart the ink stroke even when two changes are made in quick succession.
+      for(const node of [veil,byId("coupleSignature"),paper]){
+        node.classList.remove("revealPrint");
+        void node.offsetWidth;
+        node.classList.add("revealPrint");
+      }
+    }
+    clock?.cancel();
+    clock=bar.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:8800,fill:"both"});
+    clock.onfinish=()=>showImage(index+1);
     schedule();
   }
+  const pointer=matchMedia("(pointer:fine) and (hover:hover)");
+  magazine.onpointermove=e=>{
+    if(!pointer.matches||motionOff()||!playing)return;
+    const rect=magazine.getBoundingClientRect();
+    magazine.style.setProperty("--glint-x",e.clientX-rect.left+"px");
+    magazine.style.setProperty("--glint-y",e.clientY-rect.top+"px");
+  };
+  new IntersectionObserver(entries=>{
+    visible=entries[0].isIntersecting;
+    schedule();
+  }).observe(magazine);
   byId("featurePrev").onclick=()=>showImage(index-1);
   byId("featureNext").onclick=()=>showImage(index+1);
   pause.onclick=()=>{
@@ -299,10 +403,11 @@ document.querySelector(".seasons").onclick=e=>{
     settle();
     schedule();
   };
-  byId("heroPaper").onclick=look.onclick=()=>{clearInterval(timer);preview(featured[index])};
+  byId("heroPaper").onclick=look.onclick=()=>expandSample(paper,featured[index]);
   document.addEventListener("visibilitychange",schedule);
-  new MutationObserver(schedule).observe(dialog,{attributes:true,attributeFilter:["open"]});
-  showImage(0);
+  const modalChanges=new MutationObserver(schedule);
+  for(const target of [dialog,mobileNav])modalChanges.observe(target,{attributes:true,attributeFilter:["open"]});
+  showImage(0,true);
 })();
 let backdropFilter = "";
 byId("kinds").onclick=e=>{
@@ -315,7 +420,7 @@ byId("kinds").onclick=e=>{
 };
 let matchingIds = [];
 byId("landscapes").innerHTML = scenery.map(item => `
-  <button class="landscape scene-${item.key}" data-backdrop="${item.key}" aria-pressed="false">
+  <button class="landscape" data-backdrop="${item.key}" aria-pressed="false">
     <span>${item.name}</span>
   </button>`).join("");
 byId("landscapes").onclick = event => {
@@ -352,30 +457,72 @@ function clearFilters() {
   category = -1; kindFilter="all";
   backdropFilter = openingFilter = layoutFilter = effectFilter = priceFilter = "";
   seasonFilter="";
-  for (const control of [openingSelect,layoutSelect,effectSelect,priceSelect,byId("query")]) control.value = "";
+  for (const control of [openingSelect,layoutSelect,byId("query")]) control.value = "";
   limit = 12;
 }
 byId("clearAll").onclick = () => { clearFilters(); savedOnly = false; render(); };
+// Small line drawings stay legible with reduced motion and use no extra media.
+const effectMarks=[
+  '<path d="M7 5Q26 3 20 20Q3 24 7 5" fill="currentColor"/><path d="M11 10 20 20" stroke="#9b5759"/>',
+  '<circle cx="14" cy="15" r="9"/><path d="M8 14q1-4 5-5"/><circle cx="24" cy="5" r="3"/>',
+  '<path d="M15 16C-2-12 0 19 9 17Q5 30 15 18Q25 30 21 17C30 19 32-12 15 16Z" fill="currentColor"/>',
+  '<path d="m14 3 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/><path d="M24 2v7m-3-3h6"/>',
+  '<path d="M15 26C-7 9 7 0 15 10C23 0 37 9 15 26" fill="currentColor"/>',
+  '<path d="M5 24Q0 6 25 5Q26 24 5 24ZM5 24 19 11"/>',
+  '<path d="M0 16Q7 3 15 15T30 14M0 21Q7 7 15 18T30 19"/>',
+  '<path d="M7 4v10m-5-5h10m8 0v17m-8-8h16m-22 1v7m-3-4h6"/>',
+  '<path d="M15 10C9-2 1 10 10 13C-3 12 2 26 12 19C6 31 24 31 18 19C28 26 33 12 20 13C29 10 21-2 15 10Z"/><circle cx="15" cy="15" r="2"/>',
+  '<ellipse cx="15" cy="15" rx="13" ry="7"/><ellipse cx="15" cy="15" rx="10" ry="5"/>'
+];
+byId("effectBoard").innerHTML=effectNames.map((name,i)=>
+  `<button type="button" data-effect="${i}"><span aria-hidden="true"><svg viewBox="0 0 30 30" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round">${effectMarks[i]}</svg></span>${escapeText(name)}</button>`
+).join("");
+byId("effectBoard").onclick=e=>{
+  const button=e.target.closest("[data-effect]");
+  if(!button)return;
+  effectFilter=effectFilter===button.dataset.effect?"":button.dataset.effect;
+  limit=12;
+  render();
+};
+byId("refineDone").onclick=()=>{
+  byId("refine").open=false;
+  byId("grid").scrollIntoView({block:"start"});
+};
+byId("backToShop").onclick=()=>byId("saved").click();
+byId("albumOrder").onchange=()=>{limit=12;render()};
+byId("albumCompare").onclick=()=>openCompare(matchingIds.slice(0,3));
 function render() {
+  showSignature(signatureIndex);
+  removeTeaser();
+  byId("catalog").classList.toggle("albumMode",savedOnly);
+  byId("savedAlbum").hidden=!savedOnly;
+  for(const b of byId("effectBoard").children)b.setAttribute("aria-pressed",b.dataset.effect===effectFilter);
+  const filtersUsed=[category>=0,seasonFilter,layoutFilter,backdropFilter,openingFilter,effectFilter].filter(Boolean).length;
+  byId("refineCount").textContent=filtersUsed||"";
+
   renderPlans();
   byId("kinds").innerHTML=Object.entries({all:{label:"Tất cả"},...kinds}).map(([key,k])=>
     `<button type="button" data-kind="${key}" aria-pressed="${key===kindFilter}">${k.label} <small>${key==="all"?templates.length:templates.filter(t=>t.kind===key).length}</small></button>`).join("");
   const celebration=kindFilter!=="all"&&kindFilter!=="wedding";
-  document.querySelector(".live-title strong").textContent=celebration?"Thử tên trên thiệp":"Thử tên hai bạn";
+  document.querySelector(".live-title strong").textContent=planText("Thử tên và ảnh","Try a name & photo");
   byId("liveNames").placeholder=celebration?kinds[kindFilter].example:"Ví dụ: Minh Anh & Đức Huy";
   byId("landscapes").hidden=kindFilter!=="wedding"&&kindFilter!=="all";
   for (const button of byId("landscapes").children) {
     button.setAttribute("aria-pressed",button.dataset.backdrop === backdropFilter);
   }
   const query = normalize(byId("query").value.trim());
+  const sampleId=sampleIdFromQuery(query);
   paperFilter.querySelector("[name=paperImage]").closest("fieldset").hidden=celebration;
   const hue=paperFilter.querySelector("[name=paperHue]:checked").value;
   const image=paperFilter.querySelector("[name=paperImage]:checked").value;
   const active=[hue,image].filter(Boolean).length;
   paperCount.hidden=!active;
   paperCount.textContent=active;
-  for(const b of galleryRail.children)b.setAttribute("aria-pressed",Number(b.dataset.house)===house);
-  const matchesPaper=t=>(house<0||t.collection===Folio.atelier[house][0])&&(!hue||t.paper.hue===hue)&&(!image||t.paper.media===image);
+  for(const b of galleryCards){
+    b.setAttribute("aria-pressed",Number(b.dataset.house)===house);
+    if(b.dataset.place)b.querySelector("b").textContent=houseName(Number(b.dataset.house));
+  }
+  const matchesPaper=t=>(house<0||belongsTo(t,house))&&(!hue||t.paper.hue===hue)&&(!image||t.paper.media===image);
   const list = templates.filter(t =>
     matchesPaper(t) && (kindFilter==="all"||t.kind===kindFilter) &&
     (!seasonFilter || seasonalGroups[seasonFilter](t)) &&
@@ -386,9 +533,20 @@ function render() {
     (effectFilter === "" || String(t.effectIndex) === effectFilter) &&
     matchPrice(t.price) &&
     (!savedOnly || favorites.includes(t.id)) &&
-    normalize(kinds[t.kind].label+" "+sampleCode(t.id).replace("–","-") + " " + t.backdrop.name + " " + t.name + " " + t.effect + " " + (t.layoutLabel || "") + " " + (t.openingLabel || "") + " " + groups[t.group]).includes(query)
+    (sampleId!==null?t.id===sampleId:normalize((t.signature?"Signature "+Folio.signatureFor(t.id).vi+" ":t.kind==="wedding"?styleName(Folio.journeyFor(t.id))+" ":"")+kinds[t.kind].label+" "+sampleCode(t.id) + " " + t.backdrop.name + " " + t.name + " " + t.effect + " " + (t.layoutLabel || "") + " " + (t.openingLabel || "") + " " + groups[t.group]).includes(query))
   );
-  if(byId("sort").value==="default"){
+  if(savedOnly){
+    const order=byId("albumOrder").value;
+    const position=new Map(favorites.map((id,i)=>[id,i]));
+    list.sort((a,b)=>{
+      const rank=order==="kind"?a.kind.localeCompare(b.kind):order==="low"?a.price-b.price:order==="high"?b.price-a.price:0;
+      return rank||position.get(b.id)-position.get(a.id);
+    });
+    const compare=byId("albumCompare");
+    compare.hidden=list.length<2;
+    compare.textContent=list.length>3?planText("So sánh 3 mẫu đầu","Compare first 3"):planText("So sánh "+list.length+" mẫu","Compare "+list.length+" designs");
+    byId("albumIntro").textContent=list.length?list.length+planText(" mẫu đã lưu · Chọn tối đa 3 mẫu để đặt cạnh nhau."," saved designs · Select up to 3 to compare."):"Chạm vào trái tim trên mẫu bạn thích để lưu vào đây.";
+  }else if(byId("sort").value==="default"){
     const rank=seasonFilter==="best"?best:seasonFilter==="recent"?recent:null;
     if(rank)list.sort((a,b)=>rank.indexOf(a.id)-rank.indexOf(b.id));
     else if(kindFilter==="wedding"&&house<0){
@@ -402,11 +560,14 @@ function render() {
       list.sort((a,b)=>priority(a)-priority(b));
     }
   }
-  if (byId("sort").value !== "default") {
+  if (!savedOnly && byId("sort").value !== "default") {
     list.sort((a, b) => (a.price - b.price) * (byId("sort").value === "low" ? 1 : -1));
   }
 
   matchingIds = list.map(t => t.id);
+  byId("refineDone").textContent=planText("Xem "+list.length+" mẫu","Show "+list.length+" designs");
+  byId("liveBrowse").disabled=!matchingIds.length||byId("livePhoto").disabled;
+  byId("liveBrowse").querySelector("span").textContent=matchingIds.length===1?planText("Xem mẫu","Preview"):planText("Xem toàn màn hình","Full screen");
   byId("paperDone").textContent=list.length+(document.documentElement.lang==="en"?" designs":" mẫu thiệp");
   for(const b of document.querySelectorAll("[data-season]"))b.setAttribute("aria-pressed",String(b.dataset.season===seasonFilter));
   byId("clearAll").hidden = ![house>=0,hue,image,seasonFilter,backdropFilter, query, openingFilter, layoutFilter, effectFilter, priceFilter, savedOnly, category >= 0].some(Boolean);
@@ -418,12 +579,15 @@ function render() {
   byId("saveCount").textContent = favorites.length;
   byId("saved").setAttribute("aria-pressed", savedOnly);
   const parts = [list.length + " mẫu" + (savedOnly ? " đã lưu" : " thiệp")];
-  if(house>=0)parts.push(Folio.atelier[house][0]);
+  if(house>=0)parts.push(houseName(house));
   if (category >= 0) parts.push(groups[category]);
-  if (openingFilter && typeof openingLabels !== "undefined") parts.push(openingLabels[openingFilter] || openingFilter);
+  if (openingFilter) parts.push(openingLabels[openingFilter] || openingFilter);
   if (layoutFilter) parts.push(layoutLabels[layoutFilter] || layoutFilter);
-  if (effectFilter !== "" && typeof effectNames !== "undefined") parts.push(effectNames[Number(effectFilter)]);
-  if (priceFilter) parts.push(priceSelect.selectedOptions[0].textContent);
+  if (effectFilter !== "") parts.push(effectNames[Number(effectFilter)]);
+  if (priceFilter) {
+    const plan=Folio.packageFor(priceFilter);
+    parts.push(plan.base/1000+"k · "+plan.name);
+  }
   byId("count").textContent = parts.join(" · ");
 
   removeTeaser();
@@ -435,9 +599,12 @@ function render() {
     const tier=Folio.packageFor(t.price);
     return `<article class="tile" data-cut="${t.openingMode}">
       <button type="button" class="open" data-id="${t.id}" aria-label="Xem mẫu ${escapeText(t.name)}">
-        ${invitation(t, liveDetails,true)}
+        <div class="paperStill" style="--stock:${ground};--seal:${ink};--ribbon:${accent}">
+          <i class="envelopeFold" aria-hidden="true"></i>${invitation(t, liveDetails)}
+          <i class="wax" aria-hidden="true">HN</i>
+        </div>
         <span class="card-badges">
-          <span class="card-tag">${sampleCode(t.id)} · ${t.kind==="wedding"?t.backdrop.name:kinds[t.kind].label}</span>
+          <span class="card-tag">${sampleCode(t.id)} · ${t.signature?"Signature":t.kind==="wedding"?styleName(Folio.journeyFor(t.id)):kinds[t.kind].label}</span>
           <span class="swatches" aria-hidden="true">
             <i style="background:${ink}"></i>
             <i style="background:${accent}"></i>
@@ -445,12 +612,7 @@ function render() {
           </span>
         </span>
         <span class="row"><strong>${escapeText(t.name)}</strong><b>${money(t.price)}</b></span>
-        <span class="planLine" data-level="${tier.level}"><b>${tier.name}</b> ${tier.photos} ${planText("ảnh","photos")} · ${tier.signature?planText("Bộ ba ảnh & ép kim","Triptych & foil"):tier.album?planText("Lật trang","Flip album"):tier.chapters?planText("Theo chương","Chapters"):tier.intro?planText("Phim mở đầu","Film intro"):tier.video?planText("Video MP4","MP4 video"):tier.mp3?planText("MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music")}</span>
-        <span class="card-recipe" aria-label="Thông số mẫu">
-          <i>${escapeText(Folio.finish(t.paper).label)}</i>
-          <i>${escapeText(t.openingLabel || "")}</i>
-          <i>${escapeText(t.effect)}</i>
-        </span>
+        <span class="planLine" data-level="${tier.level}"><b>${tier.name}</b> ${tier.photos} ${planText("ảnh","photos")} · ${tier.liveWedding&&t.kind==="wedding"?planText("Đổi cảnh theo giờ","Live lighting"):tier.signature?planText("Bộ ba ảnh & ép kim","Triptych & foil"):tier.album?planText("Lật trang","Flip album"):tier.chapters?planText("Theo chương","Chapters"):tier.intro?planText("Phim mở đầu","Film intro"):tier.video?planText("Video MP4","MP4 video"):tier.mp3?planText("MP3 riêng","Custom MP3"):planText("Nhạc có sẵn","Built-in music")}</span>
       </button>
       <div class="tile-actions">
         <button type="button" class="sample-cta" data-id="${t.id}">Trải nghiệm ↗</button>
@@ -460,27 +622,29 @@ function render() {
         </div>
       </div>
     </article>`;
-  }).join("") || `<div><p>Chưa tìm thấy mẫu phù hợp.</p><button type="button" class="textBtn" id="reset">Xem tất cả mẫu</button>${savedOnly && favorites.length ? "" : ""}</div>`;
+  }).join("") || `<div class="noResults"><p>${savedOnly?"Album còn trống":"Chưa tìm thấy mẫu phù hợp."}</p><button type="button" class="textBtn" id="reset">Xem tất cả mẫu →</button></div>`;
 
   byId("more").hidden = list.length <= limit;
   renderCompareBar();
 }
 
-// Only one silent live sample is mounted, after the cursor settles.
-
+// Keep only one silent, inert invitation mounted. Never intercept a touch scroll.
+let heldPointer=null,skipTap=null;
 function removeTeaser(){
   clearTimeout(teaserTimer);
   teaserFrame?.remove();
-  teaserFrame=teaserHost=null;
+  teaserHost?.classList.remove("teasing");
+  heldPointer=teaserFrame=teaserHost=null;
 }
-byId("grid").addEventListener("pointerover",e=>{
-  if(quiet||e.pointerType!=="mouse")return;
-  const host=e.target.closest(".open .art");
-  if(!host||host===teaserHost)return;
+function queueTeaser(host,pointer=null){
+  if(!host||motionOff()||teaserHost===host)return;
   removeTeaser();
   teaserHost=host;
+  heldPointer=pointer;
   teaserTimer=setTimeout(()=>{
-    if(!host.isConnected||dialog.open||document.hidden||!host.matches(":hover"))return;
+    if(!host.isConnected||dialog.open||document.hidden||(!pointer&&!host.matches(":hover")))return removeTeaser();
+    if(pointer)skipTap=host.closest(".open");
+    host.classList.add("teasing");
     const product=templates[Number(host.closest(".open").dataset.id)-1];
     const tmp=document.createElement("template");
     tmp.innerHTML=weddingFrame(product,{...liveDetails,extra:{music:"off"}},"teaser");
@@ -494,6 +658,7 @@ byId("grid").addEventListener("pointerover",e=>{
     frame.style.transform="scale("+scale+")";
     frame.onload=()=>{
       if(frame!==teaserFrame)return;
+      if(customPhotoDataUrl)frame.contentWindow.postMessage({type:"nep-custom-photo",dataUrl:customPhotoDataUrl},location.origin);
       frame.classList.add("loaded");
       teaserTimer=setTimeout(()=>{
         if(frame!==teaserFrame)return;
@@ -503,11 +668,32 @@ byId("grid").addEventListener("pointerover",e=>{
     };
     teaserFrame=frame;
     host.append(frame);
-  },540);
+  },pointer?380:460);
+}
+const sampleGrid=byId("grid");
+sampleGrid.addEventListener("pointerover",e=>{
+  if(e.pointerType==="mouse")queueTeaser(e.target.closest(".open .art"));
 });
-byId("grid").addEventListener("pointerout",e=>{
-  if(teaserHost&&!teaserHost.contains(e.relatedTarget))removeTeaser();
+sampleGrid.addEventListener("pointerout",e=>{
+  if(!heldPointer&&teaserHost&&!teaserHost.contains(e.relatedTarget))removeTeaser();
 });
+sampleGrid.addEventListener("pointerdown",e=>{
+  skipTap=null;
+  if(e.pointerType!=="mouse"&&e.isPrimary)queueTeaser(e.target.closest(".open .art"),e.pointerId);
+});
+for(const event of ["pointerup","pointercancel"])document.addEventListener(event,e=>{
+  if(heldPointer===e.pointerId)removeTeaser();
+},true);
+sampleGrid.addEventListener("contextmenu",e=>{
+  if(heldPointer&&e.target.closest(".open"))e.preventDefault();
+});
+sampleGrid.addEventListener("click",e=>{
+  if(e.detail&&skipTap?.contains(e.target)){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  skipTap=null;
+},true);
 addEventListener("resize",removeTeaser);
 document.addEventListener("visibilitychange",removeTeaser);
 
@@ -543,7 +729,7 @@ function openCompare(idsToShow = compareIds, titleText = "") {
       ${picked.map(t => `<div class="compare-col">
         ${invitation(t, liveDetails)}
         <h3>${escapeText(t.name)}</h3>
-        ${planNote(Folio.packageFor(t.price))}
+        ${planNote(Folio.packageFor(t.price),false,t.kind==="wedding")}
         <div class="compare-meta">
           <div><span>Giá</span><strong>${money(t.price)}</strong></div>
           <div><span>${document.documentElement.lang==="en"?"Finish":"Chất liệu & chi tiết"}</span><strong>${escapeText(Folio.finish(t.paper).label)}</strong></div>
@@ -597,15 +783,49 @@ async function prepareCover(file) {
   throw Error("Ảnh quá lớn. Bạn thử ảnh có độ phân giải thấp hơn nhé.");
 }
 
-function preview(id) {
+function toggleFavorite(id,notify=true){
+  const added=!favorites.includes(id);
+  favorites=added?[...favorites,id]:favorites.filter(x=>x!==id);
+  saveFavorite(id,added);
+  byId("saveCount").textContent=favorites.length;
+  if(notify)toast(added?"Đã lưu vào album yêu thích":"Đã bỏ lưu mẫu");
+  return added;
+}
+function expandSample(node,id){
+  const box=node?.getBoundingClientRect();
+  preview(id);
+  if(!box?.width||motionOff())return;
+  const end=dialog.getBoundingClientRect();
+  const from="translate("+(box.x-end.x)+"px,"+(box.y-end.y)+"px) scale("+box.width/end.width+","+box.height/end.height+")";
+  dialog.animate([{transformOrigin:"0 0",transform:from,borderRadius:"22px",opacity:.65},
+    {transformOrigin:"0 0",transform:"none",borderRadius:"0",opacity:1}],
+    {duration:480,easing:"cubic-bezier(.21,.82,.23,1)"});
+}
+let albumDirty=false;
+function preview(id,step=0,discover=false,seriesIds=null) {
+  const immersive=discover||!!dialog.querySelector(".isDiscovering");
   rememberDesign(id);
-  if (chosen && chosen.kind!==templates[id-1].kind) { details={}; customPhotoDataUrl=""; }
+  const target=templates[id-1];
+  if (chosen && chosen.kind!==target.kind) {
+    details={names:details.names,date:details.date};
+  }
   if (chosen?.id !== id) {
-    details = { ...liveDetails, ...details };
+    const tier=Folio.packageFor(target.price);
+    details={...details,names:details.names||liveDetails.names,date:details.date||liveDetails.date,includeCover:false};
+    if(details.extra){
+      if(!tier.intro)delete details.extra.intro;
+      if(!tier.mp3&&["upload","localPreview"].includes(details.extra.music))delete details.extra.music;
+    }
     delete details.openingOverride;
   }
-  chosen = templates.find(t => t.id === id);
+  chosen = target;
+  const browsing = seriesIds || (matchingIds.includes(id) ? matchingIds : templates.map(t => t.id));
+  const index=browsing.indexOf(id);
   const isEvent=chosen.kind!=="wedding";
+  const tier=Folio.packageFor(chosen.price);
+  const liveWedding=!isEvent&&tier.liveWedding;
+  const previewDetails=seriesIds===priceSamples&&tier.level===3&&!isEvent?
+    {...details,extra:{...details.extra,intro:"movie"}}:details;
   const currentOpening = details.openingOverride || chosen.openingMode;
   const openingOpts = openingModes.map(k =>
     `<option value="${k}" ${k === currentOpening ? "selected" : ""}>${escapeText(openingLabels[k])}</option>`
@@ -624,24 +844,28 @@ function preview(id) {
     info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
     settings:'<path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/>'
   }[key]}</svg>`;
-  show(`<div class="wedding-view sampleStudio">
+  show(`<div class="wedding-view sampleStudio ${immersive?"isDiscovering":""}">
     <div class="studioTop">
       <div class="studioIdentity">
         <div class="stepDesign">
           <button type="button" id="prevSample" aria-label="${say("Mẫu trước","Previous design")}" title="←">${ico("prev")}</button>
           <button type="button" id="nextSample" aria-label="${say("Mẫu kế tiếp","Next design")}" title="→">${ico("next")}</button>
         </div>
-        <div class="studioTitle">
+        <div class="studioTitle" aria-live="polite">
           <strong title="${escapeText(chosen.name)}">${escapeText(chosen.name).replace(" · ","&nbsp;· ")}</strong>
-          <div><span>${sampleCode(id)}</span> <i></i> <b>${money(chosen.price)}</b></div>
+          <div><span>${sampleCode(id)}</span> <i></i> <b>${money(chosen.price)}</b>${browsing.length>1?`<small class="browsePosition">${index+1} / ${browsing.length}</small>`:""}</div>
         </div>
       </div>
       <div class="deviceTabs" role="group" aria-label="${say("Chế độ xem","Device preview")}">
         <button type="button" id="viewDesk" aria-pressed="${!previewMobile}" aria-label="${say("Máy tính","Desktop")}">${ico("desktop")}<span>Máy tính</span></button>
         <button type="button" id="viewMob" aria-pressed="${previewMobile}" aria-label="${say("Điện thoại","Phone")}">${ico("mobile")}<span>Điện thoại</span></button>
       </div>
-      <button type="button" id="shareSample" class="studioShare" aria-label="${say("Sao chép link mẫu","Copy preview link")}" title="${say("Sao chép link mẫu","Copy preview link")}">${ico("share")}<span>Sao chép link</span></button>
-      <button type="button" class="studioPick" id="customize"><span>${Folio.pages?say("Thử nội dung","Try details"):"Chọn mẫu này"}</span>${ico("arrow")}</button>
+      <div class="browseActions">
+        <button type="button" id="studioSave" aria-label="${say("Lưu vào album","Save design")}" aria-pressed="${favorites.includes(id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21 3 12C-2 5 6-1 12 6 18-1 26 5 21 12Z"/></svg></button>
+        <button type="button" id="fullPreview" aria-pressed="${immersive}" aria-label="${say("Toàn màn hình","Full screen")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+        <button type="button" id="shareSample" class="studioShare" aria-label="${say("Sao chép link mẫu","Copy preview link")}" title="${say("Sao chép link mẫu","Copy preview link")}">${ico("share")}<span>Sao chép link</span></button>
+      </div>
+      <button type="button" class="studioPick" id="customize" aria-label="${say("Chọn mẫu này","Choose design")}"><span>${Folio.pages?say("Thử nội dung","Try details"):"Chọn mẫu này"}</span>${ico("arrow")}</button>
       <div class="studioTools">
         <div class="designMeta"><span>${escapeText(groups[chosen.group])} · ${escapeText(chosen.effect)}</span></div>
         <label class="coverTrigger" title="${say("Ảnh thử chỉ được xử lý trên thiết bị của bạn","This preview stays on your device")}">
@@ -653,11 +877,19 @@ function preview(id) {
         <button type="button" id="specToggle" aria-label="${say("Thông tin mẫu","Design details")}" aria-expanded="false" aria-controls="specDrawer">${ico("info")}<span>Thông tin</span></button>
       </div>
     </div>
+    ${seriesIds===priceSamples?`<div class="priceTour">
+      <button type="button" id="backToPrices">← ${say("Bảng giá","Plans")}</button>
+      <span><b>${tier.name}</b> · ${tierBenefit(tier.level)}</span>
+    </div>`:""}
+    ${liveWedding?`<div class="signatureTimes" role="group" aria-label="${say("Xem thử theo thời gian","Preview lighting")}">
+      ${[["auto","Giờ Việt Nam","Vietnam time"],["morning","Sáng","Morning"],["sunset","Hoàng hôn","Sunset"],["night","Tối","Night"],["wedding","Ngày cưới","Wedding day"]].map(([phase,vi,en])=>`<button type="button" data-phase="${phase}" aria-pressed="${phase==="auto"}">${say(vi,en)}</button>`).join("")}
+    </div>`:""}
     <div class="frame-wrap ${previewMobile ? "is-mobile" : ""}" id="frameWrap">
       <aside class="spec-drawer" id="specDrawer" hidden>
         <h4>Thiết kế ${sampleCode(id)}</h4>
-        ${planNote(Folio.packageFor(chosen.price))}
+        ${planNote(tier,false,!isEvent)}
         <div class="spec-list">
+          ${!isEvent?`<div><span>${say("Bộ sưu tập","Collection")}</span><strong>${styleName(Folio.journeyFor(chosen.id))}</strong></div>`:""}
           <div><span>Phong cách</span><strong>${escapeText(groups[chosen.group])}</strong></div>
           <div><span>${say("Chất liệu & chi tiết","Finish")}</span><strong>${escapeText(Folio.finish(chosen.paper).label)}</strong></div>
           <div><span>Kiểu mở đầu</span><strong id="specOpening">${escapeText(openingLabels[currentOpening] || "")}</strong></div>
@@ -673,11 +905,45 @@ function preview(id) {
           <div><span>Hiệu ứng động</span><strong>${escapeText(chosen.effect)}</strong></div>
         </div>
       </aside>
-      ${weddingFrame(chosen, details)}
+      ${weddingFrame(chosen, previewDetails)}
     </div>
   </div>`);
 
   const iframe = byId("frameWrap").querySelector("iframe");
+  if(seriesIds===priceSamples)byId("backToPrices").onclick=()=>{
+    byId("comparePlans").click();
+    dialog.querySelector('[data-example="'+id+'"]')?.focus();
+  };
+  if(liveWedding){
+    const bar=dialog.querySelector(".signatureTimes");
+    const sync=()=>sendToIframe({type:"signature-time",phase:bar.querySelector('[aria-pressed="true"]').dataset.phase});
+    bar.onclick=e=>{
+      if(!e.target.dataset.phase)return;
+      for(const button of bar.children)button.setAttribute("aria-pressed",button===e.target);
+      sync();
+    };
+    iframe.addEventListener("load",sync,{once:true});
+  }
+  byId("studioSave").onclick=e=>{
+    albumDirty=true;
+    e.currentTarget.setAttribute("aria-pressed",toggleFavorite(id,false));
+  };
+  byId("fullPreview").onclick=e=>{
+    const active=dialog.querySelector(".sampleStudio").classList.toggle("isDiscovering");
+    e.currentTarget.setAttribute("aria-pressed",active);
+    byId("specDrawer").hidden=true;
+    byId("specToggle").setAttribute("aria-expanded","false");
+    byId("photoSettings").classList.remove("revealOptions");
+    byId("fxSwitch").setAttribute("aria-expanded","false");
+  };
+  iframe.addEventListener("load",()=>{
+    const gate=iframe.contentDocument?.querySelector("#guestGateScreen,#paperGate");
+    gate?.addEventListener("click",e=>{
+      if(!dialog.querySelector(".isDiscovering")||e.defaultPrevented||e.target.closest("button,a,label,input,select,textarea,video,.objectView,.tryObject,.withForm,.is-hidden"))return;
+      const trigger=gate.querySelector("#skipGuest,#seal");
+      if(trigger&&!trigger.contains(e.target))trigger.click();
+    });
+  },{once:true});
   {
     const panel=byId("photoSettings");
     const trigger=byId("fxSwitch");
@@ -692,8 +958,7 @@ function preview(id) {
     };
     panel.onchange=apply;
     byId("removeTryCover").onclick=()=>{
-      customPhotoDataUrl="";
-      details.includeCover=false;
+      setTryPhoto("");
       sendToIframe({type:"nep-custom-photo",dataUrl:""});
       byId("removeTryCover").hidden=true;
     };
@@ -727,8 +992,7 @@ function preview(id) {
     try {
       const photo = await prepareCover(file);
       if (!select.isConnected) return;
-      details.includeCover = false;
-      customPhotoDataUrl = photo;
+      setTryPhoto(photo);
       byId("removeTryCover").hidden=false;
       sendToIframe({ type: "nep-custom-photo", dataUrl: photo });
 
@@ -764,12 +1028,98 @@ function preview(id) {
       toast("Link mẫu: " + shareUrl);
     }
   };
-  const browsing = matchingIds.includes(id) ? matchingIds : templates.map(t => t.id);
-  for (const [button, step] of [["prevSample",-1],["nextSample",1]]) {
+  for (const [button, direction] of [["prevSample",-1],["nextSample",1]]) {
     byId(button).hidden = browsing.length < 2;
-    byId(button).onclick = () => preview(browsing[(browsing.indexOf(id)+step+browsing.length)%browsing.length]);
+    byId(button).onclick = () => preview(browsing[(index+direction+browsing.length)%browsing.length],direction,false,seriesIds);
   }
+  if(browsing.length>1)setupSampleSwipe(iframe,browsing,index,step,seriesIds);
+  if(/^#sample=\d+$/.test(location.hash))history.replaceState(null,"","#sample="+id);
   byId("customize").onclick = customize;
+}
+
+// The cover changes designs. Once opened, the invitation owns its scrolling,
+// horizontal album gestures and RSVP form. The title remains a swipe target.
+function setupSampleSwipe(frame,ids,index,direction,seriesIds){
+  const wrap=frame.parentElement;
+  const title=dialog.querySelector(".studioTitle");
+  const reduced=()=>quiet||matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let start=null,turning=false,offset=0;
+  const neighbor=step=>templates[ids[(index+step+ids.length)%ids.length]-1];
+  const tip=document.createElement("div");
+  tip.className="swipeNext";
+  tip.setAttribute("aria-hidden","true");
+  wrap.append(tip);
+  const guide=document.createElement("span");
+  guide.className="swipeGuide";
+  guide.hidden=!!direction;
+  guide.textContent=planText("↕ Vuốt đổi mẫu · Chạm để mở","↕ Swipe designs · Tap to open");
+  wrap.append(guide);
+  if(direction&&!reduced()){
+    wrap.animate([{transform:"translateY("+(direction*10)+"%)",opacity:.35},{transform:"none",opacity:1}],{duration:290,easing:"cubic-bezier(.2,.8,.3,1)"});
+  }
+  function clear(){
+    start=null;offset=0;
+    frame.style.transform="";tip.hidden=true;
+  }
+  clear();
+  function bind(surface){
+    const blocked=e=>e.target.closest("input,textarea,select,audio,video,[contenteditable],.withForm,.is-hidden,.objectView,.tryObject");
+    // A preview tap still opens the gate. Leave drag-to-open intact on delivered links.
+    surface.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="touch"&&e.target.closest(".dragSeal")&&!blocked(e))e.stopPropagation();
+    },true);
+    surface.addEventListener("touchstart",e=>{
+      if(turning||e.touches.length!==1||blocked(e)||!byId("specDrawer")?.hidden)return clear();
+      const point=e.touches[0];
+      start={x:point.screenX,y:point.screenY};
+    },{passive:true,capture:true});
+    surface.addEventListener("touchmove",e=>{
+      if(!start)return;
+      if(e.touches.length!==1)return clear();
+      const dx=e.touches[0].screenX-start.x,dy=e.touches[0].screenY-start.y;
+      if(Math.abs(dy)<9||Math.abs(dy)<Math.abs(dx)*1.25)return;
+      if(e.cancelable)e.preventDefault();
+      guide.hidden=true;
+      const step=dy<0?1:-1;
+      if(tip.hidden||Math.sign(offset)!==Math.sign(dy)){
+        const t=neighbor(step);
+        tip.textContent=(step===1?"↑ ":"↓ ")+t.name+" · "+money(t.price);
+        tip.classList.toggle("fromTop",step===-1);
+        tip.hidden=false;
+      }
+      offset=Math.max(-100,Math.min(100,dy*.5));
+      if(!reduced())frame.style.transform="translateY("+offset+"px)";
+    },{passive:false,capture:true});
+    surface.addEventListener("touchcancel",clear,{capture:true,passive:true});
+    surface.addEventListener("touchend",e=>{
+      if(!start||!frame.isConnected||!dialog.open)return;
+      const dy=e.changedTouches[0].screenY-start.y,dx=e.changedTouches[0].screenX-start.x;
+      start=null;
+      if(Math.abs(dy)>10)e.stopPropagation();
+      if(Math.abs(dy)<58||Math.abs(dy)<1.35*Math.abs(dx)){
+        if(offset&&!reduced())frame.animate([{transform:frame.style.transform},{transform:"none"}],{duration:170});
+        return clear();
+      }
+      if(e.cancelable)e.preventDefault();
+      turning=true;
+      const step=dy<0?1:-1;
+      const finish=()=>{if(frame.isConnected&&dialog.open)preview(neighbor(step).id,step,false,seriesIds)};
+      if(reduced())return finish();
+      const slide=frame.animate([{transform:frame.style.transform||"none"},{transform:"translateY("+(-step*42)+"%)",opacity:0}],{duration:155,easing:"ease-in",fill:"forwards"});
+      slide.finished.then(finish,clear);
+    },{passive:false,capture:true});
+  }
+  bind(title);
+  frame.addEventListener("load",()=>{
+    const page=frame.contentDocument;
+    const gate=page?.querySelector("#guestGateScreen,#paperGate");
+    if(!gate||!frame.isConnected)return;
+    bind(gate);
+    gate.style.overscrollBehaviorY="contain";
+    for(const hint of gate.querySelectorAll(".swipeHint,.upHint"))hint.textContent=planText("↕ Vuốt đổi mẫu","↕ Swipe designs");
+    for(const button of gate.querySelectorAll(".openEdition,.breakSeal"))button.textContent=button.textContent.replace(/\s*↑$/,"");
+    gate.addEventListener("click",()=>{guide.hidden=true},{once:true});
+  },{once:true});
 }
 
 function photoChoices(design,extra,compact=false){
@@ -815,7 +1165,7 @@ function setupPhotoPanel(form,rental){
     try{
       const photo=await prepareCover(file);
       if(!form.isConnected)return;
-      customPhotoDataUrl=photo;
+      setTryPhoto(photo);
       details.includeCover=false;
       form.querySelector(".photo-choice")?.remove();
       holder.insertAdjacentHTML("afterend",`<div class="photo-choice"><label><input name="includeCover" type="checkbox"> ${document.documentElement.lang==="en"?"Save this cover with my order":"Lưu ảnh này cùng đơn và hiển thị trên thiệp gửi khách"}</label><button type="button" id="discardPhoto" aria-label="Bỏ ảnh">×</button></div>`);
@@ -826,8 +1176,7 @@ function setupPhotoPanel(form,rental){
   };
 }
 function discardCover(){
-  customPhotoDataUrl="";
-  details.includeCover=false;
+  setTryPhoto("");
   dialog.querySelector(".photo-choice")?.remove();
   byId("orderForm").dispatchEvent(new Event("photochange"));
 }
@@ -839,8 +1188,8 @@ function customize(rental = null) {
   const wedding=design.kind==="wedding";
   const tier=Folio.packageFor(rental?rental.package_price:design.price);
   show(`<h2>Thiệp của bạn</h2>
-    <p>${escapeText(design.name)} · ${escapeText(design.layoutLabel || "")} · ${money(rental?.price ?? design.price)}</p>
-    ${planNote(tier)}
+    <p>${escapeText(design.name)} · ${escapeText(design.layoutLabel || "")} · ${money(rental?.package_price ?? rental?.price ?? design.price)}</p>
+    ${planNote(tier,false,wedding)}
     <form id="orderForm">
       <label class="field">Tên trên thiệp *<input name="names" maxlength="90" required placeholder="${escapeText(kinds[design.kind].example)}"></label>
       <div class="eventFields">
@@ -857,9 +1206,9 @@ function customize(rental = null) {
       </div>` : ""}
       <div class="eventFields">
         <label class="field">Ngôn ngữ thiệp<select name="language"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label>
-        <label class="field">Giao diện<select name="mode"><option value="auto">Theo giờ ngày và đêm</option><option value="day">Ban ngày</option><option value="night">Ban đêm</option></select></label>
+        <label class="field">Giao diện<select name="mode"><option value="auto">${wedding&&tier.liveWedding?planText("Sáng, hoàng hôn và tối theo giờ Việt Nam","Morning, sunset and night in Vietnam"):"Theo giờ ngày và đêm"}</option><option value="day">Ban ngày</option><option value="night">Ban đêm</option></select></label>
         <label class="field">Hiệu ứng không gian<select name="effect"><option value="theme">Theo mẫu</option><option value="petals">Cánh hoa</option><option value="fireflies">Đom đóm</option><option value="snow">Tuyết rơi</option><option value="fireworks">Pháo hoa</option><option value="off">Tắt hiệu ứng</option></select></label>
-        ${tier.intro?`<label class="field">Mở đầu<select name="intro"><option value="paper">Theo mẫu</option><option value="movie">Đoạn phim mở đầu</option></select></label>`:'<input type="hidden" name="intro" value="paper">'}
+        ${tier.intro?`<label class="field">Mở đầu<select name="intro"><option value="paper">Theo mẫu</option><option value="movie" ${design.signature==="film"?"selected":""}>Đoạn phim mở đầu</option></select></label>`:'<input type="hidden" name="intro" value="paper">'}
       </div>
       ${rental?"":`<label class="field">${document.documentElement.lang==="en"?"Opening":"Kiểu mở thiệp"}<select name="opening">${openingModes.map(k=>`<option value="${k}" ${k===(details.openingOverride||design.openingMode)?"selected":""}>${escapeText(openingLabels[k])}</option>`).join("")}</select></label>`}
       ${photoChoices(design,extra)}
@@ -900,6 +1249,9 @@ function customize(rental = null) {
   setupPhotoPanel(form,rental);
   songPicker(extra.music, rental);
   if (rental) return rentalEditor(form,rental);
+  if(wedding&&form.querySelector(".extra-grid")&&extra.story1!==undefined){
+    form.querySelector(".extra-grid").insertAdjacentHTML("beforeend",[1,2,3,4].map(i=>`<label class="field">Chuyện tình · Mốc ${i}<textarea rows="3" maxlength="360" name="story${i}"></textarea></label>`).join(""));
+  }
   ["names", "date", "venue"].forEach(k => { if (details[k]) form.elements[k].value = details[k]; });
   Object.entries(extra).forEach(([k, v]) => { if (form.elements[k] && v && (k!=="occasion"||[...form.elements[k].options].some(opt=>opt.value===v))) form.elements[k].value = v; });
 
@@ -924,7 +1276,7 @@ function customize(rental = null) {
       return;
     }
     const extraFields = {music: raw.music === "localPreview" ? "piano" : raw.music, occasion: raw.occasion,language:raw.language,mode:raw.mode,intro:raw.intro,effect:raw.effect,photoFx:raw.photoFx,tone:raw.tone};
-    ["groomParents", "brideParents", "contactPhone", "groomBank", "groomAccount", "groomOwner", "brideBank", "brideAccount", "brideOwner", "customNote"].forEach(k => {
+    ["groomParents", "brideParents", "contactPhone", "groomBank", "groomAccount", "groomOwner", "brideBank", "brideAccount", "brideOwner", "customNote","story1","story2","story3","story4"].forEach(k => {
       if (raw[k]?.trim()) extraFields[k] = raw[k].trim();
     });
     details = {
@@ -951,7 +1303,7 @@ function confirmOrder() {
       <button type="button" class="primary" id="buy">Đặt mua</button>
     </div>
     <div class="couponLine"><input id="coupon" maxlength="24" placeholder="Mã giảm giá" aria-label="Mã giảm giá"><button type="button" id="applyCoupon">Áp dụng</button><strong id="couponTotal"></strong><span role="status" id="notice"></span></div>
-    ${planNote(Folio.packageFor(chosen.price))}
+    ${planNote(Folio.packageFor(chosen.price),false,chosen.kind==="wedding")}
     <div class="frame-wrap">${weddingFrame(chosen, details, "review")}</div>
   </div>`);
   if (details.includeCover && customPhotoDataUrl) {
@@ -1034,6 +1386,7 @@ async function route() {
         inviteFrame.contentWindow.postMessage({type:"nep-wishes", wishes:data.wishes || []}, location.origin);
       }, {once:true});
     } else {
+      if(data.shared)return openRental(match[2],data);
       const url = new URL(data.slug?"/"+data.slug:"/shop/",data.origin||location.origin);
       if(!data.slug)url.hash = "invite=" + data.invite;
       if (data.paid) return guestDashboard(data,match[2],url,t);
@@ -1042,8 +1395,8 @@ async function route() {
         ? `https://img.vietqr.io/image/${encodeURIComponent(data.bank_code)}-${encodeURIComponent(data.bank_account)}-compact2.png?amount=${encodeURIComponent(data.price)}&addInfo=${encodeURIComponent("NG-" + data.id)}&accountName=${encodeURIComponent(data.bank_owner || "")}`
         : "";
       show(`<button id="mine" class="textBtn">‹ Thiệp của tôi</button><h2>Đơn NG-${data.id}</h2>
-        <p>${escapeText(t.name)} · <b>${money(data.price)}</b></p>
-        ${planNote(Folio.packageFor(data.package_price))}
+        <p>${sampleCode(t.id)} · ${escapeText(t.name)} · <b>${money(data.price)}</b></p>
+        ${planNote(Folio.packageFor(data.package_price),false,t.kind==="wedding")}
         <h3 style="margin-top:10px">Chờ thanh toán</h3>
         ${hasQr ? `<div class="vietqr-box">
                <img src="${qrUrl}" alt="Mã VietQR thanh toán đơn NG-${data.id}">
@@ -1103,13 +1456,9 @@ async function loadPrices() {
 byId("grid").onclick = e => {
   const btn = e.target.closest("button");
   if (!btn) return;
-  if (btn.dataset.id) preview(Number(btn.dataset.id));
+  if (btn.dataset.id) expandSample(btn.closest(".tile").querySelector(".art"),Number(btn.dataset.id));
   if (btn.dataset.save) {
-    const id = Number(btn.dataset.save);
-    const added = !favorites.includes(id);
-    favorites = added ? [...favorites, id] : favorites.filter(x => x !== id);
-    try { localStorage.setItem("nep-saved", JSON.stringify(favorites)); } catch {}
-    toast(added ? "Đã lưu mẫu vào danh sách yêu thích" : "Đã bỏ lưu mẫu");
+    toggleFavorite(Number(btn.dataset.save));
     render();
   }
   if (btn.dataset.compare) {
@@ -1130,35 +1479,93 @@ byId("grid").onclick = e => {
 byId("compareOpen").onclick = () => openCompare();
 byId("compareClear").onclick = () => { compareIds = []; render(); };
 
-// Live personalization inputs
+// Share a single, revocable image URL across the gallery, compare and quiz cards.
+let photoJob=0;
+function setTryPhoto(photo){
+  photoJob++;
+  if(liveDetails.photo)URL.revokeObjectURL(liveDetails.photo);
+  delete liveDetails.photo;
+  customPhotoDataUrl=photo;
+  details.includeCover=false;
+  const thumb=byId("liveThumb");
+  thumb.hidden=!photo;
+  if(photo){
+    const bytes=Uint8Array.from(atob(photo.split(",")[1]),ch=>ch.charCodeAt(0));
+    thumb.src=liveDetails.photo=URL.createObjectURL(new Blob([bytes],{type:"image/jpeg"}));
+  }else thumb.removeAttribute("src");
+  byId("photoPrompt").textContent=photo?planText("Đổi ảnh thử","Change photo"):planText("Thử ảnh","Try photo");
+  byId("livePhoto").disabled=false;
+  refreshTryCards();
+}
+function refreshTryCards(){
+  byId("liveReset").hidden=!liveDetails.names&&!liveDetails.date&&!customPhotoDataUrl;
+  byId("coupleSignature").textContent=liveDetails.names||"Hoàng Nam & Thu Hà";
+  const hero=byId("heroPaper"),model=hero.querySelector("[data-model]")?.dataset.model;
+  if(model)hero.innerHTML=invitation(templates[model-1],liveDetails);
+  render();
+}
+byId("livePhoto").onchange=async e=>{
+  const input=e.currentTarget,file=input.files[0];
+  if(!file)return;
+  input.value="";
+  const job=++photoJob;
+  input.disabled=true;
+  byId("liveBrowse").disabled=true;
+  byId("photoPrompt").textContent=planText("Đang xử lý…","Preparing…");
+  try{
+    const photo=await prepareCover(file);
+    if(job===photoJob){
+      setTryPhoto(photo);
+      if(byId("frameWrap")){
+        sendToIframe({type:"nep-custom-photo",dataUrl:photo});
+        byId("removeTryCover").hidden=false;
+        byId("tryPhotoInput").previousElementSibling.textContent=planText("Thay ảnh","Replace");
+      }
+    }
+  }catch(err){
+    if(job!==photoJob)return;
+    input.disabled=false;
+    byId("liveBrowse").disabled=!matchingIds.length;
+    byId("photoPrompt").textContent=customPhotoDataUrl?planText("Đổi ảnh thử","Change photo"):planText("Thử ảnh","Try photo");
+    toast(err.name==="Error"?err.message:planText("Không đọc được ảnh này.","Unable to open this photo."));
+  }
+};
+byId("liveBrowse").onclick=()=>{if(matchingIds.length)preview(matchingIds[0],0,true)};
 const updateLive = () => {
   const names = byId("liveNames").value.trim();
   const date = byId("liveDate").value;
-  liveDetails = {};
+  delete liveDetails.names;
+  delete liveDetails.date;
   delete details.names;
   delete details.date;
   if (names) liveDetails.names = names;
   if (date) liveDetails.date = date;
-  Object.assign(details, liveDetails);
-  byId("liveReset").hidden = !names && !date;
-  render();
+  if(names)details.names=names;
+  if(date)details.date=date;
+  refreshTryCards();
 };
 byId("liveNames").oninput = updateLive;
 byId("liveDate").onchange = updateLive;
-byId("liveReset").onclick = () => {
+function resetTryOn(){
   byId("liveNames").value = "";
   byId("liveDate").value = "";
-  updateLive();
-};
+  delete liveDetails.names;delete liveDetails.date;
+  delete details.names;delete details.date;
+  setTryPhoto("");
+}
+byId("liveReset").onclick=resetTryOn;
 
+for(const link of document.querySelectorAll('a[href="#catalog"],a[href="#signatureShowcase"]')){
+  link.addEventListener("click",()=>{if(savedOnly)byId("saved").click()});
+}
 byId("saved").onclick = () => {
   savedOnly = !savedOnly;
+  byId("refine").open=false;
   clearFilters();
   category = -1; kindFilter="all";
   byId("query").value = "";
   limit = 12;
   render();
-  if (savedOnly && favorites.length) toast(`Đang xem ${favorites.length} mẫu đã lưu`);
   byId("catalog").scrollIntoView();
 };
 byId("filters").onclick = e => {
@@ -1169,20 +1576,23 @@ byId("filters").onclick = e => {
     render();
   }
 };
-if (openingSelect) openingSelect.onchange = () => { openingFilter = openingSelect.value; limit = 12; render(); };
-if (layoutSelect) layoutSelect.onchange = () => { layoutFilter = layoutSelect.value; limit = 12; render(); };
-if (effectSelect) effectSelect.onchange = () => { effectFilter = effectSelect.value; limit = 12; render(); };
-if (priceSelect) priceSelect.onchange = () => selectTier(priceSelect.value);
+openingSelect.onchange = () => { openingFilter = openingSelect.value; limit = 12; render(); };
+layoutSelect.onchange = () => { layoutFilter = layoutSelect.value; limit = 12; render(); };
 byId("query").oninput = () => { if(byId("query").value) kindFilter="all"; limit = 12; render(); };
 byId("sort").onchange = render;
 byId("more").onclick = () => { limit += 12; render(); };
 
 // Back to top
 const toTop = byId("toTop");
-window.addEventListener("scroll", () => {
-  toTop.hidden = window.scrollY < 420;
-}, { passive: true });
-toTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+function updateTopButton(){
+  toTop.hidden=scrollY<420;
+  toTop.classList.toggle("docked",toTop.parentElement.getBoundingClientRect().bottom<=innerHeight+12);
+}
+updateTopButton();
+window.addEventListener("scroll",updateTopButton,{passive:true});
+window.addEventListener("resize",updateTopButton);
+new ResizeObserver(updateTopButton).observe(document.body);
+toTop.onclick=()=>window.scrollTo({top:0,behavior:quiet||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 
 // The trigger stays in the header, outside the invitation and the catalogue.
 function storefrontMusic(track="off") {
@@ -1339,7 +1749,7 @@ if (quizBtn) quizBtn.onclick = () => openQuiz(0, []);
 
 byId("guide").onclick = () => show(`<h2>Cách đặt thiệp</h2>
   <ol style="line-height:1.8;padding-left:20px;margin-top:12px">
-    <li>Chọn mẫu yêu thích trong 280 thiết kế riêng biệt (thử tên, ngày cưới &amp; ảnh thật của bạn ngay trên trình duyệt).</li>
+    <li>Chọn mẫu yêu thích trong 290 thiết kế riêng biệt (thử tên, ngày cưới &amp; ảnh thật của bạn ngay trên trình duyệt).</li>
     <li>So sánh tối đa 3 mẫu, chia sẻ link danh sách qua Zalo để người thân chọn cùng.</li>
     <li>Điền thông tin lễ &amp; tùy chọn bổ sung (tên bố mẹ, STK mừng cưới, lời ngỏ riêng).</li>
     <li>Đăng nhập bằng email đã xác nhận để quản lý đơn trong Thiệp của tôi.</li>
@@ -1348,7 +1758,8 @@ byId("guide").onclick = () => show(`<h2>Cách đặt thiệp</h2>
   </ol>`);
 byId("close").onclick = () => dialog.close();
 dialog.onclose = () => {
-  if(seasonFilter==="recent")render();
+  if(seasonFilter==="recent"||albumDirty)render();
+  albumDirty=false;
   delete window.currentCardFields;
   stopSampleMusic();
   document.body.append(byId("toast"));
@@ -1360,8 +1771,10 @@ dialog.onclose = () => {
 window.addEventListener("keydown", e => {
   if (!dialog.open || !byId("prevSample")) return;
   if (e.target.matches("input, textarea, select")) return;
-  if (e.key === "ArrowLeft") byId("prevSample").click();
-  if (e.key === "ArrowRight") byId("nextSample").click();
+  if (["ArrowLeft","ArrowUp","ArrowRight","ArrowDown"].includes(e.key)&&byId("specDrawer")?.hidden&&!byId("prevSample").hidden){
+    e.preventDefault();
+    byId(["ArrowLeft","ArrowUp"].includes(e.key)?"prevSample":"nextSample").click();
+  }
 });
 window.addEventListener("hashchange", route);
 render();

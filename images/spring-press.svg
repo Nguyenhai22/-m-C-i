@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 480" fill="none">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2=".1">
+      <stop stop-color="#445b3d"/><stop offset=".5" stop-color="#798947"/><stop offset="1" stop-color="#bdaf62"/>
+    </linearGradient>
+    <linearGradient id="blush" x1=".4" y1="1" x2=".6" y2="0">
+      <stop stop-color="#883b32"/><stop offset=".26" stop-color="#bb5847"/><stop offset=".62" stop-color="#e08b70"/><stop offset="1" stop-color="#f7b59b"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="1" x2="0" y2="0">
+      <stop stop-color="#cb8b43"/><stop offset=".35" stop-color="#f3d092"/><stop offset="1" stop-color="#fff6d9"/>
+    </linearGradient>
+    <g id="frond">
+      <path fill="url(#leaf)" d="M0 1Q-17-19-8-49C-5-59 0-65 1-81 14-62 23-24 0 1Z"/>
+      <path d="M0 0Q5-43 1-80M2-16l-11-26m12 20 9-21M3-38-6-54m9 10 6-11" stroke="#ede3ab" stroke-width="1.2" opacity=".5"/>
+    </g>
+    <g id="branch">
+      <path d="M0 0C12-51-18-110 4-159" stroke="#677039" stroke-width="3"/>
+      <use xlink:href="#frond" transform="translate(1 -21) rotate(60) scale(1.00)"/>
+      <use xlink:href="#frond" transform="translate(2 -40) rotate(-56) scale(0.93)"/>
+      <use xlink:href="#frond" transform="translate(1 -59) rotate(52) scale(0.85)"/>
+      <use xlink:href="#frond" transform="translate(-2 -78) rotate(-48) scale(0.78)"/>
+      <use xlink:href="#frond" transform="translate(-4 -97) rotate(44) scale(0.71)"/>
+      <use xlink:href="#frond" transform="translate(-4 -116) rotate(-40) scale(0.64)"/>
+      <use xlink:href="#frond" transform="translate(-3 -135) rotate(36) scale(0.56)"/>
+      <use xlink:href="#frond" transform="translate(3 -151) rotate(17) scale(.58)"/>
+    </g>
+    <g id="blade">
+      <path d="M0 2C-19-19-31-51-24-71Q-20-80-13-76L-9-81-3-78 3-83 9-79Q25-81 26-64C29-34 16-12 0 2Z" fill="url(#blush)" stroke="#9d4237" stroke-width=".85"/>
+      <g stroke="#9e493d" stroke-width=".72" opacity=".6">
+        <path d="M-3-4Q-23-47-21-72M-2-6Q-18-44-13-74M0-7Q-9-41-8-79M1-3 2-82M3-6 11-77M6-8Q23-52 17-76M9-14Q24-48 24-66"/>
+        <path d="M-9-19Q-19-32-24-54M-8-49-12-62M6-34 14-57M5-15Q16-35 22-47" stroke="#ffebcf" stroke-width="1.6"/>
+      </g>
+    </g>
+    <g id="pollen">
+      <circle r="16" fill="#874326"/>
+      <circle cx="14.0" cy="0.0" r="3.4" fill="#d08a2c"/>
+      <circle cx="13.2" cy="4.5" r="3.4" fill="#f9bc4c"/>
+      <circle cx="11.0" cy="8.6" r="3.4" fill="#ffda7c"/>
+      <circle cx="7.7" cy="11.7" r="3.4" fill="#d08a2c"/>
+      <circle cx="3.4" cy="13.6" r="3.4" fill="#f9bc4c"/>
+      <circle cx="-1.2" cy="14.0" r="3.4" fill="#ffda7c"/>
+      <circle cx="-5.6" cy="12.8" r="3.4" fill="#d08a2c"/>
+      <circle cx="-9.5" cy="10.3" r="3.4" fill="#f9bc4c"/>
+      <circle cx="-12.3" cy="6.7" r="3.4" fill="#ffda7c"/>
+      <circle cx="-13.8" cy="2.3" r="3.4" fill="#d08a2c"/>
+      <circle cx="-13.8" cy="-2.3" r="3.4" fill="#f9bc4c"/>
+      <circle cx="-12.3" cy="-6.7" r="3.4" fill="#ffda7c"/>
+      <circle cx="-9.5" cy="-10.3" r="3.4" fill="#d08a2c"/>
+      <circle cx="-5.6" cy="-12.8" r="3.4" fill="#f9bc4c"/>
+      <circle cx="-1.2" cy="-14.0" r="3.4" fill="#ffda7c"/>
+      <circle cx="3.4" cy="-13.6" r="3.4" fill="#d08a2c"/>
+      <circle cx="7.7" cy="-11.7" r="3.4" fill="#f9bc4c"/>
+      <circle cx="11.0" cy="-8.6" r="3.4" fill="#ffda7c"/>
+      <circle cx="13.2" cy="-4.5" r="3.4" fill="#d08a2c"/>
+      <circle r="9" fill="#ad6523" stroke="#82401d" stroke-width="3" stroke-dasharray="2 2"/>
+      <path d="M-6-1h2m6-5h2M-3 5h2M3 1h2M-5-5h2" stroke="#eab751" stroke-width="3"/>
+    </g>
+    <g id="cosmos">
+      <use xlink:href="#blade" transform="rotate(0) scale(1 1)" opacity=".82"/>
+      <use xlink:href="#blade" transform="rotate(43) scale(1.1 0.84)" opacity=".94"/>
+      <use xlink:href="#blade" transform="rotate(76) scale(1.22 0.96)" opacity=".88"/>
+      <use xlink:href="#blade" transform="rotate(122) scale(1 1.06)" opacity=".96"/>
+      <use xlink:href="#blade" transform="rotate(160) scale(1.1 1)" opacity=".82"/>
+      <use xlink:href="#blade" transform="rotate(203) scale(1.22 0.84)" opacity=".94"/>
+      <use xlink:href="#blade" transform="rotate(236) scale(1 0.96)" opacity=".88"/>
+      <use xlink:href="#blade" transform="rotate(282) scale(1.1 1.06)" opacity=".96"/>
+      <use xlink:href="#blade" transform="rotate(320) scale(1.22 1)" opacity=".82"/>
+      <use xlink:href="#pollen"/>
+    </g>
+    <g id="daisy">
+      <ellipse cy="-21" rx="5.5" ry="18" transform="rotate(0)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="21" transform="rotate(28)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="19" transform="rotate(55)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="18" transform="rotate(83)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="21" transform="rotate(111)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="19" transform="rotate(138)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="18" transform="rotate(166)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="21" transform="rotate(194)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="19" transform="rotate(222)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="18" transform="rotate(249)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="21" transform="rotate(277)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="19" transform="rotate(305)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <ellipse cy="-21" rx="5.5" ry="18" transform="rotate(332)" fill="url(#cream)" stroke="#c79250" stroke-width=".55"/>
+      <use xlink:href="#pollen" transform="scale(.63)"/>
+    </g>
+    <g id="bud">
+      <path d="M0 1Q-11-7-7-16L0-20 6-16Q11-7 0 1Z" fill="url(#blush)"/>
+      <path d="M0 5Q-9-2-9-9L0-4 8-13Q8-2 0 5" fill="#757638"/>
+    </g>
+  </defs>
+  <g opacity=".94">
+    <path d="M125 474Q111 349 85 218M119 468Q147 241 217 110M111 463Q134 388 237 321M118 466Q110 329 24 225" stroke="#816839" stroke-width="3.5"/>
+    <use xlink:href="#branch" transform="translate(96 274) rotate(-9) scale(.99 1.24)"/>
+    <use xlink:href="#branch" transform="translate(120 438) rotate(58) scale(1.06 .98)"/>
+    <use xlink:href="#branch" transform="translate(113 451) rotate(-51) scale(.78 .69)"/>
+    <g stroke="#92773a" stroke-width="1.9">
+      <path d="M125 392Q122 237 149 103L191 43M149 103 140 68M160 234Q195 106 269 91M212 122 228 64M133 439 279 381M171 420Q218 380 226 368"/>
+    </g>
+    <use xlink:href="#daisy" transform="translate(190 43) rotate(36) scale(.62 .74)"/>
+    <use xlink:href="#daisy" transform="translate(140 68) rotate(15) scale(.34)"/>
+    <use xlink:href="#daisy" transform="translate(271 89) rotate(17) scale(.55 .41)"/>
+    <use xlink:href="#bud" transform="translate(227 61) rotate(15)"/>
+    <use xlink:href="#bud" transform="translate(25 225) rotate(-32)"/>
+    <use xlink:href="#bud" transform="translate(281 381) rotate(58) scale(.76)"/>
+    <use xlink:href="#cosmos" transform="translate(196 199) rotate(9) scale(1.13 1.05)"/>
+    <use xlink:href="#cosmos" transform="translate(75 317) rotate(-28) scale(.7 .56)"/>
+    <use xlink:href="#daisy" transform="translate(130 263) scale(1.13)"/>
+    <use xlink:href="#daisy" transform="translate(208 329) scale(.86)"/>
+    <use xlink:href="#daisy" transform="translate(246 310) scale(.42)"/>
+  </g>
+</svg>

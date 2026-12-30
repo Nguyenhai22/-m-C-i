@@ -25,6 +25,7 @@
 
   const design = window.DEFAULT_WEDDING_CONFIG?.shop || window.eventMotion;
   const eff = design ? (design.effectIndex ?? design.variant) % 10 : 0;
+  const spring = window.DEFAULT_WEDDING_CONFIG?.shop?.id === 1 && eff === 0;
 
   // 10 distinct trajectories paired with the 10 effect families
   const paths = [
@@ -40,8 +41,8 @@
     (t, p) => [8 * Math.cos(t * .6 + p), -10 * Math.sin(t * .6 + p)]    // 9: pulsing halos
   ];
 
-  const primaryColor = design?.ink || "#c68677";
-  const accentColor = design?.accent || "#f3cfa6";
+  const primaryColor = spring ? "#de8b7e" : design?.ink || "#c68677";
+  const accentColor = spring ? "#f6bc92" : design?.accent || "#f3cfa6";
 
   const glow = ctx?.createRadialGradient(0, 0, 0, 0, 0, 1);
   glow?.addColorStop(0, "#fffdf2");
@@ -56,7 +57,7 @@
     canvas.height = Math.round(height * ratio);
     ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
     items.length = lights.length = 0;
-    const count = lightweight ? 10 : width < 700 ? 15 : 26;
+    const count = spring ? (lightweight || width < 700 ? 7 : 14) : lightweight ? 10 : width < 700 ? 15 : 26;
     for (let i = 0; i < count; i++) {
       items.push({
         x: random(0, width),
@@ -67,7 +68,7 @@
         spin: random(-2, 2)
       });
     }
-    const sparkleCount = eff === 3 ? count * 1.6 : count * 0.9;
+    const sparkleCount = spring ? 2 : eff === 3 ? count * 1.6 : count * 0.9;
     for (let i = 0; i < sparkleCount; i++) {
       lights.push({
         x: random(0, width),
@@ -80,6 +81,7 @@
 
   function burst(x = width / 2, y = height / 2, count = 56) {
     if (!enabled || canvas.hidden || !ctx) return;
+    if (spring) count = Math.min(count, 10);
     for (let i = 0; i < count; i++) {
       const angle = random(0, Math.PI * 2);
       const speed = count === 1 ? 22 : random(45, count > 20 ? 330 : 120);
@@ -284,7 +286,7 @@
       if (p.kind === 0) {
         ctx.scale(size, size);
         ctx.fillStyle = primaryColor;
-        ctx.fill(eff === 4 ? heart : eff === 5 ? leaf : eff === 8 ? blossom : diamond);
+        ctx.fill(spring ? petal : eff === 4 ? heart : eff === 5 ? leaf : eff === 8 ? blossom : diamond);
       } else {
         drawSparkle(size * 1.25);
       }

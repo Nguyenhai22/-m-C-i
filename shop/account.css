@@ -1,14 +1,10 @@
 #accountBtn {white-space:nowrap;color:#754331;font-weight:600}
 .authBox {max-width:400px;margin:20px auto}
-.authBox small,.mineRow small,.leaseRow small {display:block;color:#896150;font-size:12px;letter-spacing:.04em}
+.authBox small,.leaseRow small {display:block;color:#896150;font-size:12px;letter-spacing:.04em}
 .authBox p,.rentalForm p,.leaseRow p {font-size:14px;line-height:1.6;color:var(--muted)}
 #loginError,#fileStatus {color:#a04634}
 .authBox input,.rentalForm textarea,.rentalForm input {max-width:100%;min-width:0}
-.accountHead,.mineRow,.rentalStatus,#songs,.leaseFilters,.leaseRow,.leaseActions,.editActions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
-.mineRow,.rentalStatus {border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;margin:14px 0;overflow-wrap:anywhere}
-.mineRow strong {display:block;font:700 25px Wedding,serif}
-.mineRow span:first-child {flex:1;min-width:140px}
-.mineRow:hover {border-color:var(--terracotta)}
+#songs,.leaseFilters,.leaseRow,.leaseActions,.editActions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
 .leaseFilters input {flex:1}
 #songs {display:block;margin:12px 0}
 .songRow {display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;justify-content:space-between}
@@ -136,9 +132,6 @@ body:not(.adminBody) footer .brand {font-size:28px}
 @media(prefers-reduced-motion:reduce){#musicToggle.playing svg {animation:none}}
 
 /* Personal invitation book */
-.mineGuests {font-size:13px;font-weight:600;color:#416556}
-.mineRow {transition:box-shadow .2s}
-.mineRow:hover {box-shadow:0 6px 16px #6628380b}
 dialog:has(.guestBook) {width:min(880px,96vw);background:#fffcf8;padding:22px 30px 30px;scrollbar-gutter:stable}
 .guestBook {--rose:#7b2939;--olive:#547967;--gold:#b48949;--paper:#fffefa;--rule:#ebdfd5;font-size:14px}
 .guestBook button,.guestBook a {font-size:13px}

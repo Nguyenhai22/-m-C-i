@@ -39,28 +39,6 @@
 .templateRow .updated { color: #507558; font-weight: 600; }
 #picked .art { width: 100%; aspect-ratio: 1.5; max-height: 240px; }
 
-/* Hero look switcher */
-.hero-scene { position: absolute; inset: 0 0 26px; }
-.hero-samples {
-  pointer-events: auto;
-  flex: 0 0 auto;
-  display: flex; border-radius: 999px; align-items: center;
-  background: rgba(255, 252, 246, 0.95); backdrop-filter: blur(12px);
-  box-shadow: 0 4px 14px rgba(120, 92, 72, 0.14);
-}
-.hero-samples button { padding: 8px 11px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.hero-samples button:hover { color: var(--terracotta); }
-.still[data-look] {
-  background: linear-gradient(125deg, color-mix(in srgb, var(--featured, #d4a498) 32%, #fdf5ec), #f3e9dd);
-}
-.still[data-look="1"] .heroPaper { border-radius: 2px; background: #fbfaf7; outline-color: #c8bfb2; }
-.still[data-look="2"] .heroPaper {
-  border-radius: 46% 46% 4px 4px;
-  background: #f5f7f0 url(../images/sprig.svg) top right / 52% no-repeat;
-}
-.still[data-look="3"] .heroPaper { background: #b35a52; color: #fff8ed; outline-color: #ebd08c; }
-.still[data-look="4"] .heroPaper { transform: rotate(4deg); border-radius: 6px 48px 6px 6px; }
-
 /* Full-screen invitation preview modal */
 body:has(#modal[open]) { overflow: hidden; }
 #modal:has(.wedding-view) {
@@ -138,23 +116,6 @@ body:has(#modal[open]) { overflow: hidden; }
   white-space: nowrap; flex-shrink: 0;
 }
 .sample-toolbar button:hover { border-color: #bfa995; }
-.sample-toolbar select,
-.sample-toolbar .photo-try-btn {
-  padding: 6px 9px;
-  border: 1px solid #dfd7c8;
-  border-radius: 7px;
-  background: #fffdf9;
-  font-size: 12px;
-  color: #5f5349;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.sample-toolbar .photo-try-btn:hover { border-color: #bfa995; background: #faf4eb; }
-.sample-toolbar .photo-try-btn input { display: none; }
-.sample-toolbar .view-toggle { display: inline-flex; border: 1px solid #dfd7c8; border-radius: 7px; overflow: hidden; flex-shrink: 0; }
-.sample-toolbar .view-toggle button { border: 0; border-radius: 0; padding: 6px 10px; font-size: 12px; }
-.sample-toolbar .view-toggle button[aria-pressed=true] { background: #628067; color: white; }
 .sample-toolbar .primary { background: #628067; color: white; border-color: #628067; font-weight: 600; border-radius: 999px; }
 #notice:not(:empty) { padding: 8px 16px; background: #fff2dc; font-size: 13.5px; }
 #modal:has(.delivered) #close { display: none; }
@@ -169,7 +130,7 @@ body:has(#modal[open]) { overflow: hidden; }
 @media (max-width: 680px) {
   .sample-toolbar { gap: 5px; padding-left: 10px; }
   .sample-toolbar strong { font-size: 17px; line-height: 1; flex: 1; }
-  .sample-toolbar span, .sample-toolbar .view-toggle { display: none; }
+  .sample-toolbar span { display: none; }
   .sample-toolbar button { padding: 7px 9px; font-size: 12px; }
 }
 
@@ -180,10 +141,5 @@ body:has(#modal[open]) { overflow: hidden; }
   .sample-toolbar {padding:7px 48px 7px 8px;gap:5px}
   .sample-toolbar strong{flex:1;min-width:85px;font-size:16px}
   .sample-toolbar .primary{order:1}
-  .sample-toolbar #prevSample,.sample-toolbar #nextSample{order:0}
-  .sample-toolbar #openingSwitch,.sample-toolbar #shareSample,.sample-toolbar .photo-try-btn,.sample-toolbar #specToggle{order:2;font-size:11px;padding:5px 6px}
-  .sample-toolbar #specToggle{display:none}
-  .sample-toolbar #openingSwitch {width:112px}
-  .sample-toolbar .photo-try-btn{white-space:nowrap}
-  .sample-toolbar .view-toggle,.sample-toolbar>span{display:none}
+  .sample-toolbar>span{display:none}
 }

@@ -19,12 +19,60 @@ window.InviteScene=(()=>{
       y=null;
     },{passive:true});
   }
-  function atmosphere({mode,effect,id}){
-    function theme(){
-      const hour=new Date().getHours();
-      document.documentElement.classList.toggle("evening",mode==="night"||(!["day","night"].includes(mode)&&(hour<6||hour>=18)));
+  function signatureClock(shop){
+    const root=document.documentElement;
+    let demo="auto";
+    function refresh(){
+      const {phase,today}=Folio.signatureTime(shop.weddingDay,shop.mode);
+      const next=["morning","sunset","night"].includes(demo)?demo:phase;
+      if(root.dataset.daylight!==next)root.dataset.daylight=next;
+      root.classList.toggle("evening",next==="night");
+      root.classList.toggle("weddingToday",demo==="wedding"||(demo==="auto"&&today));
     }
-    theme();setInterval(theme,60000);
+    refresh();
+    if(shop.teaser)return;
+    if(shop.sample&&!shop.inviteKey&&!shop.personal&&window!==parent){
+      window.addEventListener("message",e=>{
+        if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="signature-time")return;
+        if(!["auto","morning","sunset","night","wedding"].includes(e.data.phase))return;
+        demo=e.data.phase;
+        refresh();
+      });
+    }
+    // Refresh on the minute boundary and immediately after a suspended tab returns.
+    let timer;
+    function schedule(){
+      clearTimeout(timer);
+      if(document.hidden)return;
+      refresh();
+      timer=setTimeout(schedule,60000-Date.now()%60000);
+    }
+    document.addEventListener("visibilitychange",schedule);
+    window.addEventListener("pageshow",schedule);
+    schedule();
+    if(shop.effect==="off")return;
+    for(const stage of document.querySelectorAll("#guestGateScreen,#hero")){
+      const sky=document.createElement("div");
+      sky.className="signatureLight";
+      sky.setAttribute("aria-hidden","true");
+      for(let n=0;n<30;n++){
+        const point=document.createElement("i");
+        point.style.cssText="left:"+(n*37%97+1)+"%;top:"+(n*23%93+2)+"%;--delay:-"+(n*.73)+"s;--period:"+(4+n%6)+"s";
+        sky.append(point);
+      }
+      stage.append(sky);
+    }
+  }
+  function atmosphere(shop){
+    const {mode,effect,id}=shop;
+    if(shop.tier?.liveWedding)signatureClock(shop);
+    else{
+      function theme(){
+        const hour=new Date().getHours();
+        document.documentElement.classList.toggle("evening",mode==="night"||(!["day","night"].includes(mode)&&(hour<6||hour>=18)));
+      }
+      theme();setInterval(theme,60000);
+    }
     const fx=["petals","fireflies","snow","fireworks","off"].includes(effect)?effect:
       document.getElementById("petalsCanvas")?"theme":["fireflies","snow","petals","fireworks"][id%4];
     if(fx==="theme") return;

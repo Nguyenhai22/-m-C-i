@@ -1,0 +1,153 @@
+/* Customer account */
+#modal:has(.memberHome){width:min(810px,96vw);padding:clamp(15px,3vw,36px);background:#fffdf9}
+.memberHome{color:#41372f;font-size:14px}
+.memberHome header,.memberHome footer,.memberSearch,.memberDevice,.editorToolbar,.draftPrompt,.studioViewportTabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.memberHome header{padding-right:30px;gap:18px}
+.memberHome header div{flex:1;min-width:0;overflow-wrap:anywhere}
+.memberHome header small,.memberHome small,.studioCaption{color:#786857;font-size:12px;line-height:1.5}
+.memberHome header small{letter-spacing:.14em;font-size:10px}
+#panel .memberHome h2{margin:4px 0;font:600 clamp(26px,4vw,38px)/1.2 Wedding,Georgia,serif;color:#78263a;padding:0}
+.memberPortrait,.memberPaper{display:grid;place-items:center;background:#f5e9df;color:#86293d;font:600 30px Wedding,serif;overflow:hidden}
+.memberPortrait{width:72px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 4px #e6d5be}
+.memberPortrait img{width:100%;height:100%;object-fit:cover}
+.memberStats{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0;margin:24px 0;background:#f7efe4;border-radius:14px}
+.memberStats div{text-align:center;font-size:13px;color:#665241}
+.memberStats div+div{border-left:1px solid #dfcdb7}
+.memberStats b{display:block;font:600 34px Wedding,serif;color:#78263a}
+.memberTabs{display:flex;gap:16px;overflow:auto;white-space:nowrap;border-bottom:1px solid #eadcca;margin-bottom:14px;scrollbar-width:thin}
+.memberTabs button,.studioViewportTabs button,.editorToolbar button,.draftPrompt button{cursor:pointer;font:inherit;font-weight:600;background:none;color:inherit;border:0;padding:10px 3px}
+.memberTabs button[aria-pressed=true]{box-shadow:inset 0 -3px #832d41;color:#832d41}
+.memberHome input,.studioMore :is(input,select){font:inherit;color:inherit;padding:12px;border:1px solid #ddcdb9;border-radius:9px;max-width:100%;min-width:0;background:white}
+.memberSearch input{flex:1}
+.memberItem{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;text-decoration:none;color:inherit;padding:16px 4px;border-bottom:1px solid #eee4d8;overflow-wrap:anywhere}
+.memberItem:hover{background:#fbf6ed}
+.memberItem strong{display:block;margin:3px 0;font-size:16px}
+.memberPaper{width:52px;height:64px;border:1px solid #7138281c;border-radius:36px 36px 5px 5px;font-size:18px}
+.memberState{font-weight:600;font-size:12px;color:#905325}
+.memberState[data-state=active]{color:#346352}
+.memberHome footer,.memberDevice{justify-content:space-between;margin-top:18px}
+.memberHome progress{display:block;height:7px;accent-color:#416552;max-width:100%;margin-top:6px}
+.memberHome .textBtn{font-size:13px}
+#googleAuth[hidden]{display:none}
+/* Live invitation studio */
+#modal:has(.studioGrid){width:min(1320px,97vw);max-width:97vw;max-height:95dvh;padding:0;background:#fffdf9}
+#modal:has(.studioGrid) #close{z-index:9;top:12px;right:12px}
+.studioGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);height:94dvh;overflow:hidden}
+.studioEditor{padding:0 clamp(16px,2.5vw,36px) 12px;overflow-y:auto;min-width:0;scrollbar-width:thin;scroll-padding:68px;overflow-wrap:anywhere}
+.studioEditor>h2{margin:16px 0 4px}
+.studioEditor>p{margin:6px 0 12px}
+.editorToolbar,.studioEditor .editActions{position:sticky;z-index:5;top:0;padding:10px 0;background:#fffdf9f7;border-bottom:1px solid #eadcc9}
+.studioEditor .editActions{bottom:0;top:auto;border-top:1px solid #eadcc9;border-bottom:none;flex-wrap:wrap}
+.editorToolbar,.draftPrompt{font-size:13px;color:#7c293b}
+.editorToolbar small{margin-left:auto;color:#38654f;font-size:12px}
+.editorToolbar button:disabled{opacity:.45;cursor:default}
+.studioMonitor{min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 35%,#f8f3e9,#e6dbcb);display:grid;grid-template-rows:auto 1fr auto;padding:16px;gap:14px}
+.studioViewportTabs{justify-content:center;font-size:13px;padding-right:34px;gap:2px}
+.studioViewportTabs button{padding:9px 12px;border-radius:22px;color:#594938}
+.studioViewportTabs button[aria-pressed=true]{background:#fffdf9;box-shadow:0 2px 5px #512b1414;color:#78263a}
+.studioViewportStage{position:relative;overflow:hidden}
+#liveFrame{position:absolute;left:50%;top:50%;background:#fffdf8;box-shadow:0 8px 35px #49382c29;border-radius:20px;overflow:hidden;transform-origin:center}
+#liveFrame iframe{border:0;width:100%;height:100%;display:block;min-height:0}
+.studioCaption{text-align:center}
+.studioMore details{border-top:1px solid #e8dccc;padding:14px 0;font-size:14px}
+.studioMore summary{cursor:pointer;font-weight:600;color:#783044}
+.studioMore p,.studioLocked{display:block;color:#796755;font-size:13px;line-height:1.65;margin:10px 0}
+.studioMore :is(input,select){width:100%;margin-bottom:8px}
+.draftPrompt{border-radius:10px;background:#f9eddf;padding:8px 12px}
+.studioEditor .asset[draggable=true]{cursor:grab}
+@media(max-width:880px){
+  .studioGrid{display:flex;flex-direction:column}
+  .studioEditor{flex:1}
+  .studioMonitor{display:none}
+  .editorToolbar{padding-right:38px;gap:6px}
+  .studioEditor .editActions{gap:8px}
+  .studioEditor .editActions button{font-size:13px}
+  .studioEditor .editActions .textBtn{padding:8px}
+}
+@media(max-width:540px){
+  .memberPortrait{width:48px}
+  .memberHome header{gap:12px}
+  .memberSearch{gap:6px}
+  .memberSearch input{width:110px;font-size:16px}
+  .memberPaper{grid-row:span 2;width:44px;height:58px;font-size:15px}
+  .memberItem{grid-template-columns:auto 1fr;gap:6px 10px}
+  .memberItem .memberState{grid-column:2}
+  .memberStats div{font-size:11px}
+  .memberStats b{font-size:28px}
+}
+
+
+/* One local portrait follows the selected designs. */
+#catalog .live-bar{
+  display:grid;grid-template-columns:auto auto minmax(170px,1fr) minmax(145px,165px) auto auto;
+  align-items:center;gap:10px;padding:16px 18px;border-radius:16px;
+  border:1px solid #e6d7c6;background:linear-gradient(115deg,#fbf4ea,#f8efe7 55%,#f6e9e2)
+}
+#catalog .live-title{display:grid;gap:2px;text-align:left;margin-right:6px}
+.live-title strong{font:700 23px/1.1 Wedding,Georgia,serif}
+.live-title small{color:#755f56;font-size:11px;font-weight:400;line-height:1.45}
+#catalog .live-bar>input{min-width:0;width:100%;background:#fffdfa;height:46px;color:#4b382f}
+.tryPortrait,#liveBrowse{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-size:13px;white-space:nowrap;font-weight:600;cursor:pointer;border-radius:10px}
+.tryPortrait{position:relative;background:#fffbf6;color:#7c2941;border:1px dashed #bb9386;padding:5px 12px 5px 6px;overflow:hidden}
+.tryPortrait:focus-within,#liveBrowse:focus-visible{outline:2px solid #842843;outline-offset:2px}
+#catalog .live-bar .tryPortrait input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;padding:0;cursor:pointer}
+.tryThumb{display:grid;place-items:center;width:34px;height:34px;background:#f7eade;border-radius:7px;overflow:hidden}
+.tryThumb>*{grid-area:1/1}
+.tryThumb svg{width:19px}
+.tryThumb img{width:34px;height:34px;object-fit:cover}
+.tryThumb:has(img:not([hidden])) svg{visibility:hidden}
+#liveBrowse{background:#79263d;color:white;padding:10px 16px;border:0;transition:background .2s}
+#liveBrowse:hover{background:#5b1d2d}
+#liveBrowse:disabled{opacity:.5;cursor:default}
+#catalog .live-bar #liveReset{padding:6px;color:#7a3341;background:none;text-decoration:underline;text-underline-offset:3px}
+#catalog .live-bar:not(:has(#liveReset:not([hidden]))){grid-template-columns:auto auto minmax(170px,1fr) minmax(145px,165px) auto}
+.studioTitle{touch-action:pan-x pinch-zoom}
+.browsePosition{font:500 11px/1.2 system-ui;color:#685147;padding-left:6px;border-left:1px solid #c9b7a6}
+.sampleStudio .swipeNext,.sampleStudio .swipeGuide{
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);pointer-events:none;
+  width:max-content;max-width:92%;background:#522636ee;color:white;padding:10px 16px;
+  border-radius:24px;font:500 13px/1.4 system-ui;text-align:center;box-shadow:0 3px 14px #3a282120
+}
+.sampleStudio .swipeNext.fromTop{bottom:auto;top:14px}
+.sampleStudio .swipeGuide{display:none;bottom:calc(12px + env(safe-area-inset-bottom));font-size:12px}
+@media(pointer:coarse),(max-width:760px){
+  .sampleStudio .swipeGuide:not([hidden]){display:block;animation:hideSwipeGuide 3.6s both}
+}
+@keyframes hideSwipeGuide{0%,80%{opacity:1}100%{visibility:hidden;opacity:0}}
+@media(max-width:1000px){
+  #catalog .live-bar,#catalog .live-bar:not(:has(#liveReset:not([hidden]))){
+    grid-template-columns:auto minmax(145px,1fr) auto auto;gap:9px 10px
+  }
+  #catalog .live-title{grid-column:1/4;display:flex;gap:14px;align-items:baseline}
+  #liveReset{grid-column:4;grid-row:1;justify-self:end}
+  #catalog .live-bar .tryPortrait{grid-column:1;grid-row:2}
+  #catalog .live-bar>input{grid-row:2}
+  #liveBrowse{grid-row:2}
+}
+@media(max-width:720px){
+  #catalog .tools{display:flex;align-items:stretch;flex-direction:column;gap:10px}
+  #catalog .tools .tools-right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #catalog .tools .tools-right select{width:100%}
+  #catalog .tools #count{align-self:flex-start}
+  #catalog .live-bar,#catalog .live-bar:not(:has(#liveReset:not([hidden]))){
+    grid-template-columns:minmax(0,1fr) minmax(140px,1fr);gap:9px;padding:13px
+  }
+  #catalog .live-title{grid-row:1;grid-column:1/-1;display:grid;gap:2px;margin-right:55px}
+  #catalog .live-title strong{font-size:22px}
+  #liveReset{grid-area:1/2;z-index:1}
+  #catalog .live-bar #liveNames{grid-area:2/1/3/3}
+  #catalog .live-bar #liveDate{grid-area:3/2;padding:5px 8px}
+  #catalog .live-bar>input{font-size:16px;height:44px}
+  #catalog .live-bar .tryPortrait{grid-area:3/1;padding:4px;min-height:44px;font-size:12px;gap:5px}
+  #liveBrowse{grid-area:4/1/5/3;min-height:42px}
+  .sampleStudio .studioTitle div{font-variant-numeric:tabular-nums}
+  .sampleStudio .studioTitle div span,.sampleStudio .studioTitle i{display:none}
+  .browsePosition{font-size:10px;padding-left:4px}
+}
+@media(max-width:374px){
+  .browsePosition{display:none}
+  .tryThumb{width:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sampleStudio .swipeGuide:not([hidden]){animation-timing-function:steps(1,end)}
+}

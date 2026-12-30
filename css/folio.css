@@ -483,3 +483,101 @@ html[data-surface=theatre] :is(.letter-card,.eventLetter){
 }
 html[data-surface=garden] .letter-card{background:#f5eedc;border:double 4px #a38a54;border-radius:clamp(25px,6vw,70px) 5px;color:#243c30}
 html[data-surface=editorial] .letter-card{background:#f9ede5;border-radius:1px;border-block:2px solid #723440}
+
+
+/* NG-01 · Bức thư mùa xuân. Shared by thumbnails and the live frontispiece. */
+.folio[data-model="1"]{
+  background:var(--vellum) url(../images/spring-paper.svg);
+  --spring-sprig:url(../images/spring-press.svg);
+}
+.folio[data-model="1"]:before{background:radial-gradient(ellipse at 45% 40%,#fffeeb88,transparent 70%)}
+.folio[data-model="1"]:after{background:none}
+.folio[data-model="1"] .inkBorder{
+  inset:4%;border:1px solid #a3733e88;outline:1px solid #aa824444;outline-offset:.9cqmin;border-radius:2px;
+}
+.folio[data-model="1"] .miniPicture{
+  inset:9% 22% 42%;border-radius:50% 50% 2px 2px / 52% 52% 2px 2px;
+  outline:1px solid var(--plate);outline-offset:1.15cqmin;box-shadow:0 1cqmin 2cqmin #6c4d2236;
+}
+.folio[data-model="1"] .imprint{inset:60% 7% 5%;gap:1.15cqmin}
+.folio[data-model="1"] .imprint .folioLabel{color:#955038;letter-spacing:.24em;font-size:2.6cqmin}
+.folio[data-model="1"] .imprint .folioName{font:400 8.6cqmin/1.28 PaperScript,cursive;color:var(--pen)}
+.folio[data-model="1"][data-scale=medium] .imprint .folioName{font-size:5.25cqmin}
+.folio[data-model="1"][data-scale=long] .imprint .folioName{font:500 4cqmin/1.07 PaperRoman,Georgia,serif}
+.folio[data-model="1"] .imprint time{font-size:4.05cqmin;letter-spacing:.125em}
+.folio[data-model="1"] .folioLine{background:var(--plate);width:12cqmin;height:1px}
+.folio[data-model="1"] .inkStroke,.folio[data-model="1"] .folioCorner{display:none}
+.folio[data-model="1"] .inkBorder:before,.folio[data-model="1"] .inkBorder:after{
+  content:"";position:absolute;z-index:3;pointer-events:none;background:var(--spring-sprig) center/contain no-repeat;
+  filter:drop-shadow(.25cqmin .45cqmin .25cqmin #63351c30);
+}
+.folio[data-model="1"] .inkBorder{z-index:2;pointer-events:none}
+.folio[data-model="1"] .inkBorder:before{
+  width:40cqmin;height:60cqmin;left:-3.8cqmin;bottom:34%;rotate:-14deg;transform-origin:42% 89%;
+}
+.folio[data-model="1"] .inkBorder:after{
+  width:31cqmin;height:46.5cqmin;right:-3cqmin;top:-4cqmin;rotate:169deg;transform-origin:center;
+}
+.folioLive[data-model="1"] .inkBorder:before{animation:springSettle 1.25s cubic-bezier(.18,.72,.2,1) both}
+.folioLive[data-model="1"] .inkBorder:after{animation:springSettle 1.1s .18s ease-out both}
+@keyframes springSettle{from{opacity:0;transform:translate(-4%,11%) rotate(-13deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.folioLive[data-model="1"] .inkBorder:before,.folioLive[data-model="1"] .inkBorder:after{animation:none}}
+html.motion-off .folioLive[data-model="1"] .inkBorder:before,html.motion-off .folioLive[data-model="1"] .inkBorder:after{animation:none}
+html[data-design="1"] #guestGateScreen:not(.withForm){
+  background:radial-gradient(ellipse at 48% 30%,#ffffff56,transparent 70%),url(../images/spring-paper.svg),var(--silk);
+}
+html[data-design="1"] .atelierFront{
+  width:min(96%,490px,68svh);border-radius:2px;
+  box-shadow:1px 1px 0 #dccbad,3px 4px 0 #fff2d8,5px 5px 0 #bca78a,2px 18px 42px -7px #2c3a216b;
+}
+html[data-design="1"] .atelierSheet{aspect-ratio:1/1.14}
+html[data-design="1"] .atelierButtons{
+  color:var(--pen);background:var(--vellum) url(../images/spring-paper.svg);
+  border-top:1px dashed #9f794c77;gap:12px;padding:12px 8px 15px;
+}
+html[data-design="1"] .atelierButtons button.openEdition{padding:13px 22px;font-size:13px;background:var(--pen);color:#fff6dd}
+html[data-design="1"] .atelierButtons button.enterGuest{text-decoration-color:#a78955;text-underline-offset:4px}
+@media(min-width:760px) and (min-height:570px){
+  html[data-design="1"] .atelierFront{width:min(85vw,100svh,840px)}
+  html[data-design="1"] .atelierSheet{aspect-ratio:1.54}
+  .folioLive[data-model="1"] .miniPicture{inset:11% 48% 11% 12%}
+  .folioLive[data-model="1"] .imprint{inset:15% 5% 12% 54%;gap:3.2cqmin}
+  .folioLive[data-model="1"] .imprint .folioName{font-size:10cqmin;line-height:1.3}
+  .folioLive[data-model="1"][data-scale=medium] .imprint .folioName{font-size:7.6cqmin}
+  .folioLive[data-model="1"][data-scale=long] .imprint .folioName{font-size:5.5cqmin}
+  .folioLive[data-model="1"] .inkBorder:before{width:49cqmin;height:73.5cqmin;bottom:-3%;left:-5cqmin}
+  .folioLive[data-model="1"] .inkBorder:after{width:26cqmin;height:39cqmin;right:-7cqmin;top:-10cqmin}
+}
+@media(max-height:520px) and (orientation:landscape){
+  html[data-design="1"] .atelierFront{min-width:0;width:min(96%,96svh)}
+  html[data-design="1"] .atelierSheet{aspect-ratio:1.6}
+}
+
+/* Light and moving parts of the ten engraved vignettes */
+.sigScene .sigSky rect{fill:#e9e2c3;opacity:.42}
+.sigScene .sigStars{opacity:.55}
+[data-daylight=sunset] .sigSky rect{fill:#ee8d5a;opacity:.8}
+[data-daylight=sunset] .sigSun{transform:translate(-14px,55px)}
+[data-daylight=night] .sigSky rect{fill:#322e55;opacity:1}
+[data-daylight=night] .sigSun{transform:translate(36px,-7px) scale(.83);transform-origin:center}
+[data-daylight=night] .sigMist{opacity:.15}
+[data-daylight=night] .sigStars{opacity:1}
+.sigScene .sigReel{transform-origin:center;transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off):not(.softMode) :is(.inScene,#signaturePainting) .sigWater{animation:sigWaves 5s ease-in-out infinite alternate}
+ html:not(.motion-off):not(.softMode) :is(.inScene,#signaturePainting) :is(.sigMist,.sigCloud){animation:sigDrift 15s ease-in-out infinite alternate}
+ html:not(.motion-off):not(.softMode) :is(.inScene,#signaturePainting) :is(.sigStars,.sigCrystal,.sigGem){animation:sigGleam 3s ease-in-out infinite alternate}
+ html:not(.motion-off):not(.softMode) :is(.inScene,#signaturePainting) .sigReel{animation:sigSpin 8s linear infinite}
+}
+@keyframes sigWaves{from{transform:translate(-8px,-1px)}to{transform:translate(14px,2px)}}
+@keyframes sigDrift{from{transform:translateX(-25px)}to{transform:translateX(24px)}}
+@keyframes sigGleam{from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 3px #ffe58b)}}
+@keyframes sigSpin{to{transform:rotate(1turn)}}
+
+.placePainting>.sigScene{display:block;width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off):not(.softMode) :is(.inScene,#signaturePainting) .sigPetals{animation:sigFall 6s ease-in-out infinite}
+ html:not(.motion-off):not(.softMode) :is(.inScene,#signaturePainting) .sigLantern{animation:sigSway 3.2s ease-in-out infinite alternate}
+}
+@keyframes sigFall{0%{opacity:0;transform:translate(-12px,-40px)}30%,65%{opacity:1}100%{opacity:0;transform:translate(22px,86px)}}
+@keyframes sigSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}

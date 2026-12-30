@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 72" fill="none">
+  <defs>
+    <linearGradient id="foil" x1="0" y1="0" x2=".93" y2=".46">
+      <stop stop-color="#bd7b35"/><stop offset=".18" stop-color="#ffdf9c"/>
+      <stop offset=".35" stop-color="#fff6d2"/><stop offset=".52" stop-color="#db9c49"/>
+      <stop offset=".78" stop-color="#ffedb5"/><stop offset="1" stop-color="#c4843d"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".12" y2="1">
+      <stop stop-color="#fffdf3"/><stop offset=".65" stop-color="#fff1ce"/><stop offset="1" stop-color="#deb47f"/>
+    </linearGradient>
+    <linearGradient id="silk" x1=".08" x2=".86" y2=".86">
+      <stop stop-color="#b3475a"/><stop offset=".54" stop-color="#792039"/><stop offset="1" stop-color="#450f23"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".5" x2=".5" y2="1">
+      <stop stop-color="#501126"/><stop offset="1" stop-color="#912d44"/>
+    </linearGradient>
+    <radialGradient id="seal" cx=".35" cy=".24" r=".8">
+      <stop stop-color="#fff9d9"/><stop offset=".43" stop-color="#ffdb8b"/><stop offset=".85" stop-color="#bd7930"/><stop offset="1" stop-color="#ffeab7"/>
+    </radialGradient>
+  </defs>
+  <g id="lining" stroke="url(#foil)" stroke-width="2.2" stroke-linejoin="round">
+    <path fill="url(#silk)" d="M5 29 37 6Q40 4 43 6L75 29V65H5Z"/>
+  </g>
+  <g id="stationery">
+    <rect x="14" y="11" width="52" height="45" rx="3" fill="url(#ivory)" stroke="url(#foil)" stroke-width="2.2"/>
+    <path d="M17.5 31V17Q20 17 20 14.5H60Q60 17 62.5 17V31" fill="none" stroke="#c79959"/>
+    <!-- Hand-drawn H and N share a serif stem so the initials stay legible at header size. -->
+    <path fill="#661a32" d="M21 19H30V20L27.5 20.7V27H38V20.7L35.5 20V19H42L54 32V20.7L51 20V19H59V20L56.3 20.7V38H54.6L42 24V36.2L45 37V38H35.5V37L38 36.2V29H27.5V36.2L30 37V38H21V37L23.5 36.2V20.7L21 20Z"/>
+  </g>
+  <g id="pocket" stroke="url(#foil)" stroke-width="2.1" stroke-linejoin="round">
+    <path fill="url(#silk)" d="M5 29 40 50 75 29V64Q75 67 72 67H8Q5 67 5 64Z"/>
+    <path fill="url(#fold)" d="M6 66 33 46 40 50 47 46 74 66Q73 67 71 67H9Q7 67 6 66Z"/>
+    <circle cx="40" cy="51" r="9.8" fill="#431122" stroke="none" opacity=".55"/>
+    <circle cx="40" cy="49.5" r="9" fill="url(#seal)" stroke-width="1.5"/>
+    <circle cx="40" cy="49.5" r="6.8" fill="none" stroke="#95511e" stroke-width="1"/>
+    <path fill="#71233a" stroke="none" d="M40 54.3 36 50.2C33.4 47 37.8 44.5 40 47.6 42.2 44.5 46.6 47 44 50.2Z"/>
+  </g>
+  <g id="champagne" stroke="#966333" stroke-width="1.35" stroke-linejoin="round">
+    <path fill="url(#foil)" d="M5 29 40 50 75 29V64Q75 67 72 67H8Q5 67 5 64Z"/>
+    <path fill="url(#ivory)" d="M6 66 33 46 40 50 47 46 74 66Q73 67 71 67H9Q7 67 6 66Z"/>
+    <path fill="url(#foil)" d="M9 64 33 48 40 52 47 48 71 64Z" stroke="none"/>
+    <circle cx="40" cy="50" r="10" fill="url(#silk)" stroke="url(#foil)" stroke-width="2"/>
+    <path fill="url(#seal)" stroke="none" d="M40 55 35 50C32 46 37 43 40 47 43 43 48 46 45 50Z"/>
+  </g>
+  <path id="gleam" d="M5 29 40 50 75 29V64Q75 67 72 67H8Q5 67 5 64ZM6 66 33 46M47 46 74 66" fill="none" stroke="#fffceb" stroke-width="2.3"/>
+  <path id="star" fill="#fff6cc" stroke="#dfb260" stroke-width=".65" d="M69 1Q69.8 10.2 78 11Q69.8 12 69 21Q68 12 60 11Q68 10 69 1Z"/>
+</svg>

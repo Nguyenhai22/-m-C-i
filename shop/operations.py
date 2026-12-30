@@ -47,7 +47,8 @@ def setup(db, column):
       CREATE VIEW owner_storage_with_wishes AS
         SELECT owner_id, count(*) AS purchases, sum(coalesce(length(cover_jpeg),0)+coalesce(
           (SELECT sum(coalesce(r2_size,length(content))) FROM media WHERE order_id=o.id),0)
-          +coalesce((SELECT sum(coalesce(r2_size,length(attachment))) FROM rsvps WHERE invite=o.invite),0)) AS bytes_used
+          +coalesce((SELECT sum(coalesce(r2_size,length(attachment))) FROM rsvps WHERE invite=o.invite),0)
+          +coalesce((SELECT sum(coalesce(r2_size,length(content))) FROM recycle WHERE order_id=o.id),0)) AS bytes_used
         FROM orders o WHERE owner_id IS NOT NULL GROUP BY owner_id;
     """)
 
@@ -325,6 +326,9 @@ def notify_expiring(connect):
 
 def maintenance(connect,folder,bucket=None):
     def clear_removed():
+        import workspace
+        with closing(connect()) as db, db:
+            workspace.cleanup(db)
         if bucket:
             with closing(connect()) as db:
                 r2_store.cleanup(db,bucket,500)

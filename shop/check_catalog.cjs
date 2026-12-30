@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const read = file => fs.readFileSync(path.resolve(__dirname, file), "utf8");
+const faq = read("index.html").match(/<section id="faq"[^>]*>([\s\S]*?)<\/section>/);
+assert.ok(faq && /<details\b/.test(faq[1]), "Missing FAQ");
+assert.doesNotMatch(faq[1], /<details\b[^>]*\sopen\b/i, "FAQ must start collapsed");
 const context = vm.createContext({
   document: { documentElement: { lang: "vi" } },
   URL, URLSearchParams, location: { href: "http://localhost/shop/" }
@@ -15,11 +18,50 @@ for (const file of ["../js/folio.js", "catalog.js", "experience.js", "collection
 const { templates, kinds, invitation, layouts, openingModes, weddingFrame } =
   vm.runInContext("({templates,kinds,invitation,layouts,openingModes,weddingFrame})", context);
 
+for(const t of templates){
+  const code=context.sampleCode(t.id);
+  assert.equal(code,t.id>280?"HN-S"+String(t.id-280).padStart(2,"0"):"HN-"+String(t.id).padStart(2,"0"));
+  const aliases=t.id>280?[code,code.toLowerCase().replace("-",""),code.slice(3)]:[code,code.replace("HN-","NG–"),"hn"+t.id,"NG-"+t.id];
+  for(const key of aliases){
+    assert.equal(context.sampleIdFromQuery(key),t.id);
+  }
+}
+assert.equal(context.sampleIdFromQuery("Hội An"),null);
 const listedPrices = JSON.parse(read("design-prices.json"));
+const {signatures,signatureScene,signatureTime}=context.Folio;
+assert.equal(signatures.length,10);
+for(const key of ["opening","photo","form","title","code","effectIndex"]){
+  assert.equal(new Set(signatures.map(s=>s[key])).size,10,key);
+}
+const paintings=signatures.map(s=>{
+  const design=templates[s.id-1];
+  assert.equal(design.price,399000);
+  assert.equal(design.openingMode,s.opening);
+  assert.equal(design.paper.signature,s.key);
+  const svg=signatureScene(s.id);
+  assert.doesNotMatch(svg,/undefined|NaN/);
+  assert.ok(svg.includes("sigScene"));
+  return svg;
+});
+assert.equal(new Set(paintings).size,10);
+for(const [iso,phase,today] of [
+  ["2027-04-17T16:59:59Z","night",false],["2027-04-17T17:00:00Z","night",true],
+  ["2027-04-17T22:59:59Z","night",true],["2027-04-17T23:00:00Z","morning",true],
+  ["2027-04-18T04:59:59Z","morning",true],["2027-04-18T05:00:00Z","sunset",true],
+  ["2027-04-18T10:59:59Z","sunset",true],["2027-04-18T11:00:00Z","night",true],
+  ["2027-04-18T17:00:00Z","night",false]
+]){
+  for(const mode of ["auto","day","night"]){
+    const scene=signatureTime("2027-04-18",mode,new Date(iso));
+    assert.equal(scene.phase,mode==="day"?"morning":mode==="night"?"night":phase);
+    assert.equal(scene.today,today);
+  }
+}
 const tiers=context.Folio.packages;
 assert.deepEqual(Array.from(tiers,t=>t[0]),Object.keys(listedPrices).map(Number));
 for(const [i,[base]] of tiers.entries()){
   const plan=context.Folio.packageFor(base);
+  assert.equal(plan.liveWedding,i===6);
   assert.equal(plan.photos,[4,8,12,16,20,24,24][i]);
   for(const [start,feature] of ["mp3","video","intro","chapters","album","signature"].entries()){
     assert.equal(plan[feature],i>start);
@@ -28,6 +70,10 @@ for(const [i,[base]] of tiers.entries()){
   assert.equal(context.Folio.finish({...templates[0].paper,offer:base}).price,base);
 }
 assert.equal(context.Folio.packageFor(null).photos,24);
+assert.equal(context.Folio.packageFor(null).liveWedding,false);
+assert.equal(context.Folio.packageFor(398999).liveWedding,false);
+assert.deepEqual(Array.from(templates.filter(t=>context.Folio.packageFor(t.price).liveWedding),t=>t.id),
+  [259,280,...Array.from(signatures,s=>s.id)]);
 const pricedIds = Object.values(listedPrices).flat();
 const interiors = new Set(templates.map(t=>context.Folio.interior(t.paper)));
 assert.ok(!interiors.has(undefined));
@@ -42,10 +88,20 @@ for(const t of templates){
   const finish=context.Folio.finish(t.paper);
   for(const live of [false,true]){
     const markup=context.Folio.design(t.paper,{name:"Lan & Minh",title:"Thiệp",date:"18.04",live});
-    assert.ok(markup.includes('data-surface="'+finish.surface+'"'),"Missing finish for NG-"+t.id);
-    assert.ok(markup.includes("paperDetail") || markup.includes("coverFinish"),"Missing detail for NG-"+t.id);
+    assert.ok(markup.includes('data-surface="'+finish.surface+'"'),"Missing finish for HN-"+t.id);
+    assert.ok(markup.includes("paperDetail") || markup.includes("coverFinish"),"Missing detail for HN-"+t.id);
   }
-  assert.ok(listedPrices[t.price]?.includes(t.id), "Price mismatch for NG-"+t.id);
+  assert.ok(listedPrices[t.price]?.includes(t.id), "Price mismatch for HN-"+t.id);
+  // The same design can be repriced while an older invitation keeps its offer.
+  for(const [level,[offer]] of tiers.entries()){
+    const paper={...t.paper,offer};
+    const surface=context.Folio.finish(paper);
+    assert.equal(surface.price,offer,"Wrong price band for HN-"+t.id);
+    const markup=context.Folio.design(paper,{name:"Lan & Minh",title:"Thiệp",date:"18.04",live:true});
+    const finishName=["inkStroke","foldedCorners","pressedSeal","mountCorners","ornamentalWings","portraitMount","gildedEdge"][level];
+    assert.ok(markup.includes("paperDetail "+finishName),"Wrong detail for HN-"+t.id+" at "+offer);
+    assert.equal(markup.includes("gildedEdge"),level===6);
+  }
 }
 function luminance(hex) {
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
@@ -56,11 +112,11 @@ function luminance(hex) {
 }
 const names = new Set(), designs = new Set(), formats = new Set(), assets = new Set();
 const ranges = [[100,"wedding"],[130,"birthday"],[150,"baby"],[170,"opening"],
-                [185,"graduate"],[200,"gala"],[220,"anniversary"],[280,"wedding"]];
+                [185,"graduate"],[200,"gala"],[220,"anniversary"],[290,"wedding"]];
 const styles = read("../css/folio.css");
-assert.equal(templates.length, 280);
+assert.equal(templates.length, 290);
 for (const [i, t] of templates.entries()) {
-  const p = t.paper, label = "NG-" + t.id;
+  const p = t.paper, label = "HN-" + t.id;
   assert.equal(t.id, i + 1);
   assert.equal(t.kind, ranges.find(([last]) => t.id <= last)[1], label);
   assert.equal(t.layout, p.form, label);
@@ -84,6 +140,12 @@ for (const [i, t] of templates.entries()) {
   assert.ok(tile.includes("&lt;tag&gt;") && tile.includes("25 · 11 · 2031"), label);
   assert.ok(!tile.includes("undefined") && !tile.includes("grayscale"), label);
   assert.equal(tile.includes('class="miniPicture"><span class="eventPainting'),p.media==="art",label);
+  const personal = {...details,photo:"blob:local-preview"};
+  const tryOn = invitation(t,personal);
+  assert.ok(tryOn.includes('src="blob:local-preview"') && !tryOn.includes("folioMini illustrated"),label+" preview photo");
+  assert.ok(tryOn.includes("&lt;tag&gt;") && tryOn.includes("25 · 11 · 2031"),label+" preview details");
+  assert.equal(invitation(t,details),tile,label+" original restored");
+  assert.equal(weddingFrame(t,personal),weddingFrame(t,details),label+" local photo excluded from URL");
   if(p.wedding){
     assets.add(p.photo+".jpg");
     assets.add(p.photo+"-small.jpg");
@@ -93,6 +155,7 @@ for (const [i, t] of templates.entries()) {
   assert.equal(src.pathname,p.wedding?"/index.html":"/shop/event.html",label);
   assert.equal(src.searchParams.get("design"),String(t.id),label);
   const fields = new URLSearchParams(src.hash.slice(1));
+  assert.equal(fields.get("offer"),String(t.price),label+" preview price");
   for (const [key,value] of Object.entries({...details,layout:t.layout,opening:t.openingMode,ground:p.paper,ink:p.ink})) {
     assert.equal(fields.get(key),value,label+" "+key);
   }
@@ -101,6 +164,23 @@ for(const [kind,meta] of Object.entries(kinds)) {
   assert.equal(templates.filter(t=>t.kind===kind).length,meta.count,kind);
 }
 assert.equal(formats.size,16);
+const scenes=context.Folio.journeys;
+assert.equal(scenes.length,6);
+assert.equal(new Set(scenes.map(s=>s[5])).size,6);
+for(const [i,[key]] of scenes.entries()){
+  const line=templates.filter(t=>t.kind==="wedding" && context.Folio.journeyFor(t.id)===i);
+  const illustration=context.Folio.landscape(i);
+  assert.ok(illustration.includes("jFar")&&illustration.includes("jNear")&&!/undefined|NaN/.test(illustration),key);
+  const art=Array.from({length:4},(_,frame)=>context.Folio.journeyPrint(line[0].id,frame));
+  assert.equal(new Set(art).size,4,key+" repeats a printed chapter");
+  for(const item of art)assert.match(item,/placePainting.*(atelierPrint|gardenPrint|silkPrint)/,key);
+  for(const price of [99000,149000,199000,249000,299000,349000]){
+    assert.ok(line.some(t=>t.price===price),key+" missing price "+price);
+  }
+}
+for(const t of templates)assert.ok(scenes[context.Folio.journeyFor(t.id)],"Missing backdrop HN-"+t.id);
+assert.equal(context.Folio.fullPhoto("images/hanoi-3-small.jpg"),"images/hanoi-3.jpg");
+assert.equal(context.Folio.fullPhoto("/shop/api/media/sample/photo1"),"/shop/api/media/sample/photo1");
 const houses = new Set(templates.filter(t=>t.collection).map(t=>t.collection));
 assert.equal(houses.size,10);
 for(let i=0;i<houses.size;i++)assets.add("collection-"+i+".jpg");
@@ -124,7 +204,7 @@ context.location.href="https://example.github.io/-m-C-i/shop/";
 for (const t of templates) {
   const preview=new URL(weddingFrame(t).match(/src="([^"]+)"/)[1].replaceAll("&amp;","&"));
   const file=t.kind==="wedding"?"index.html":"shop/event.html";
-  assert.equal(preview.pathname,"/-m-C-i/"+file,"Project path for NG-"+t.id);
+  assert.equal(preview.pathname,"/-m-C-i/"+file,"Project path for HN-"+t.id);
 }
 context.location.href=home;
 const savedOpening = weddingFrame(templates[258],{extra:{opening:"book"}},"review");

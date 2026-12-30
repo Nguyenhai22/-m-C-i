@@ -152,8 +152,25 @@ Cách đặt thiệp|How to order
 THIỆP MỜI TRỰC TUYẾN|DIGITAL INVITATIONS
 Lời mời nhỏ,|A little note,
 ngày thật to.|a big day.
-Từ lễ cưới đến sinh nhật, chọn trong 280 mẫu thiệp và gửi lời mời bằng một đường link.|From weddings to birthdays, choose one of 280 invitations and share it with a single link.
+Từ lễ cưới đến sinh nhật, chọn trong 290 mẫu thiệp và gửi lời mời bằng một đường link.|From weddings to birthdays, choose one of 290 invitations and share it with a single link.
 Chọn thiệp|Browse designs
+Khám phá bộ sưu tập|Browse collection
+Mở menu|Open menu
+Đóng menu|Close menu
+Điều hướng chính|Main navigation
+Tìm mẫu hợp gu|Find your style
+So sánh 7 gói|Compare 7 plans
+Phong cách & hiệu ứng|Styles & effects
+Album yêu thích|Favourites
+← Bộ sưu tập|← Collection
+Mới lưu trước|Recently saved
+Rê chuột lên thiệp để xem chuyển động|Hover over a design to preview motion
+Nhấn giữ để xem nhanh · Chạm để mở thiệp|Hold for a quick preview · Tap to open
+Theo dịp|By occasion
+Album còn trống|Your album is empty
+Xem tất cả mẫu →|See all designs →
+Chạm vào trái tim trên mẫu bạn thích để lưu vào đây.|Tap the heart on a design to save it here.
+Đã lưu vào album yêu thích|Saved to your favourites
 Tìm mẫu hợp gu ↗|Find my style ↗
 Mở thử thiệp|Preview invitation
 Bộ sưu tập thiệp|The collection
@@ -177,6 +194,12 @@ Hoa lá|Botanical
 Cổ điển|Classic
 Hiện đại|Modern
 Thử tên hai bạn|Preview your names
+Thử tên và ảnh|Try a name & photo
+Thử ảnh|Try photo
+Đổi ảnh thử|Change photo
+Ảnh thử chỉ ở trên máy bạn|Preview photos stay on this device
+Vuốt xem mẫu|Swipe designs
+Xem mẫu|Preview
 Thử tên trên thiệp|Preview a name
 Tên, mã mẫu, hiệu ứng…|Name, design number or effect…
 Ví dụ: Minh Anh & Đức Huy|e.g. Anna & James
@@ -229,6 +252,9 @@ Hỗ trợ Zalo|Chat on Zalo
 HỎI ĐÁP NHANH|HELP
 Câu hỏi thường gặp|Frequently asked questions
 Về bộ sưu tập ↑|Back to collection ↑
+Về bộ sưu tập|Back to collection
+Lên đầu trang|Back to top
+Hiệu ứng|Effects
 Thiệp mời điện tử Hải Nguyễn|Hải Nguyễn Digital Invitations
 Chọn mẫu này|Choose this design
 Ảnh của bạn|Your photo
@@ -427,7 +453,7 @@ Tím|Purple
 Hình bìa|Cover
 Ảnh chụp|Photography
 Tranh vẽ|Illustration
-10 bộ sưu tập cưới cao cấp|10 signature wedding collections
+6 phong cách · 10 bộ sưu tập cưới|6 styles · 10 wedding collections
 Bộ sưu tập cưới cao cấp|Signature weddings
 Cao cấp|Premium
 Bán chạy|Best sellers
@@ -449,7 +475,7 @@ Có ảnh|With photos
 THIỆP CƯỚI & SỰ KIỆN|WEDDINGS & CELEBRATIONS
 Ngày mình|The day we
 thành đôi|say I do
-280 mẫu thiệp từ 99.000đ đến 399.000đ. Mở thử để chọn kiểu chuyển cảnh bạn thích.|280 invitations from ₫99,000 to ₫399,000. Open a design to preview its entrance.
+290 mẫu thiệp từ 99.000đ đến 399.000đ. Mở thử để chọn kiểu chuyển cảnh bạn thích.|290 invitations from ₫99,000 to ₫399,000. Open a design to preview its entrance.
 Tắt hiệu ứng|Disable effects
 Bật hiệu ứng|Enable effects
 Đường dẫn riêng|Custom invitation link
@@ -462,7 +488,7 @@ Khách hàng chia sẻ|Customer reviews`;
   if(toggle){
     const copy=(selector,list)=>document.querySelectorAll(selector).forEach((node,i)=>{if(list[i])node.textContent=list[i];});
     if(document.body.classList.contains("adminBody"))document.title="Hải Nguyễn · Store administration";
-    copy(".step-card p",["Explore 280 invitations. Save your favorites and compare up to three designs.","Preview names and dates on a phone or desktop.","Choose your celebration, then enter the time and venue.","Sign in and place your order. Open My invitations after payment to edit and share."]);
+    copy(".step-card p",["Explore 290 invitations. Save your favorites and compare up to three designs.","Preview names and dates on a phone or desktop.","Choose your celebration, then enter the time and venue.","Sign in and place your order. Open My invitations after payment to edit and share."]);
     copy("#about p:not(.label)",["A song, a baby’s first portrait or a graduation day can begin an invitation. Hải Nguyễn brings your story to life, from the first preview to the messages your guests leave."]);
     copy(".faq-list summary",["What can I customize?","How long is my invitation valid?","Where do I change photos and music?","Can I preview on mobile?","Can I share a preview?","Is there a night mode?"]);
     copy(".faq-list p",["Personalize names, dates, photos, venue, message and music.","The default rental is 30 days from payment confirmation. Contact the store with your order number to extend.","Open My invitations, select a paid order and choose Edit invitation.","Use the phone preview inside any design.","Copy the preview link and share it with family or friends.","Choose daytime, nighttime or automatic mode based on your guest’s local time."]);

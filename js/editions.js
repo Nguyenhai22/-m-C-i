@@ -214,7 +214,10 @@ window.InviteEditions=(()=>{
   }
   function chapters(before,sources,notes,style,video){
     if(!before||!sources.length)return;
-    if(sources.length===2)notes=[notes[0],notes.at(-1)];
+    if(sources.length<notes.length){
+      const all=notes;
+      notes=Array.from({length:sources.length},(_,i)=>all[Math.round(i*(all.length-1)/Math.max(1,sources.length-1))]);
+    }
     const root=el("section","memoryReel",before.parentNode);
     root.setAttribute("aria-label",lang("Album theo chương","Story album"));
     before.before(root);
@@ -237,21 +240,33 @@ window.InviteEditions=(()=>{
     next.setAttribute("aria-label",lang("Ảnh sau","Next photo"));
     full.setAttribute("aria-label",lang("Toàn màn hình","Fullscreen"));
     let index=-1,active=false,playing=motion(),last=0,frame=0;
+    const navigation=el("div","chapterNav",stage);
+    navigation.setAttribute("role","group");
+    navigation.setAttribute("aria-label",lang("Chọn chương","Select chapter"));
+    const markers=notes.map((title,n)=>{
+      const button=el("button","",navigation,String(n+1).padStart(2,"0"));
+      button.setAttribute("aria-label",title);
+      button.onclick=()=>show(Math.ceil(n*sources.length/notes.length));
+      return button;
+    });
     function show(n){
       const i=(n+sources.length)%sources.length;
       if(index===i)return;
       index=i;
       const source=sources[i],old=picture.lastElementChild;
       const image=typeof source==="string"?new Image():source.cloneNode(true);
-      if(typeof source==="string") {image.src=source;image.alt=lang("Ảnh số ","Photo ")+(i+1)}
+      if(typeof source==="string") {image.src=Folio.fullPhoto(source);image.alt=lang("Ảnh số ","Photo ")+(i+1)}
       image.hidden=false;
       picture.append(image);
       const chapter=Math.floor(index*notes.length/sources.length);
+      markers.forEach((button,n)=>button.setAttribute("aria-pressed",String(n===chapter)));
+      stage.dataset.shot=String(index%4);
       heading.textContent=notes[chapter].normalize("NFC");
       counter.textContent=lang("CHƯƠNG ","CHAPTER ")+String(chapter+1).padStart(2,"0")+"    /    "+(i+1)+" · "+sources.length;
-      if(motion()&&old){
+      if(motion()&&old&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
         const poses={press:"translateX(100%)",orbit:"scale(1.4)",instant:"translateY(105%) rotate(12deg)",silk:"rotateY(78deg)",garden:"scale(.76) rotate(-8deg)",cinema:"translateX(-28%) scale(1.25)"};
-        image.animate([{opacity:.1,transform:poses[style]||"scale(1.18)"},{opacity:1,transform:"none"}],{duration:900,easing:ease});
+        const shot=["inset(48% 0)","circle(0% at 50% 38%)","inset(0 98% 0 0)","inset(0 0 0 98%)"][chapter%4];
+        image.animate([{opacity:.1,clipPath:shot,transform:poses[style]||"scale(1.18)"},{opacity:1,clipPath:shot.startsWith("circle")?"circle(105% at 50% 38%)":"inset(0 0 0 0)",transform:"none"}],{duration:900,easing:ease});
         heading.animate([{opacity:0,translate:"0 22px"},{opacity:1,translate:"0 0"}],{duration:760,easing:ease});
         setTimeout(()=>old.remove(),900);
       }else old?.remove();
@@ -301,7 +316,7 @@ window.InviteEditions=(()=>{
         const distance=root.offsetHeight-stage.offsetHeight;
         if(distance<=0)return;
         const n=Math.max(0,Math.min(notes.length-1,Math.floor(-root.getBoundingClientRect().top/distance*notes.length)));
-        if(step!==n){step=n;show(Math.floor(n*sources.length/notes.length))}
+        if(step!==n){step=n;show(Math.ceil(n*sources.length/notes.length))}
       });
     },{passive:true});
     sync();
@@ -419,6 +434,7 @@ window.InviteEditions=(()=>{
     const paper=Folio.plan(shop.id);
     paper.offer=shop.offer;
     const front=el("div","atelierFront",gate);
+    if(shop.tier.liveWedding)el("div","signatureToday",front,lang("Chúc mừng ngày thành hôn","Happy wedding day"));
     const sheet=el("div","atelierSheet",front);
     const title=shop.occasion||lang("Thiệp cưới","Wedding");
     sheet.innerHTML=Folio.design(paper,{name:names,title,date:cfg.envelope.dateText,photo:cfg.hero.backgroundImage,live:true});
@@ -460,7 +476,7 @@ window.InviteEditions=(()=>{
       });
     }
     seal.addEventListener("click",()=>{
-      if(!motion())return;
+      if(!motion()||shop.objectOpened)return;
       const host=get("envelopeScreen");
       if(paperOpening(host,shop.opening,paper,photos))return;
       if(shop.opening==="camera"){
@@ -468,18 +484,28 @@ window.InviteEditions=(()=>{
         return;
       }
       if(shop.opening==="bloom")scatter(seal,"petal",50);
+      else if(shop.id===1 && shop.opening==="envelope")scatter(seal,"petal",8);
       else scatter(seal,"wax");
     });
     const photos=cfg.gallery.photos.map(p=>p.src);
     // A purchased invitation must never mix its owner's photos with demo couples.
-    if(shop.inviteKey&&!shop.album)photos.length=0;
+    if((shop.inviteKey||shop.personal)&&!shop.album)photos.length=0;
     if(shop.customPhoto&&!photos.includes(cfg.hero.backgroundImage))photos.unshift(cfg.hero.backgroundImage);
-    if(shop.inviteKey&&photos.length<2)photos.length=0;
-    const reel=shop.tier.chapters && chapters(get("gallery"),photos,[lang("Lần đầu gặp gỡ","When we met"),lang("Những ngày bên nhau","Together"),lang("Ngày chung đôi","Our wedding")],series||["press","instant","orbit","garden","cinema"][shop.group],shop.film?cfg.film.videoFile:null);
+    const reelPhotos=photos.slice();
+    if(shop.tier.chapters&&(shop.inviteKey||shop.personal)&&photos.length<3){
+      for(const print of [0,1,2,3]){
+        if(reelPhotos.length>=4)break;
+        const holder=document.createElement("template");
+        holder.innerHTML=Folio.journeyPrint(paper.id,print);
+        reelPhotos.push(holder.content.firstElementChild);
+      }
+    }
+    const titles=document.documentElement.lang==="en"?["When we met","Together","The proposal","Our wedding"]:cfg.story.milestones.map(m=>m.title);
+    const reel=shop.tier.chapters && chapters(get("gallery"),reelPhotos,titles,series||(paper.signature==="film"?"cinema":["press","instant","orbit","garden","cinema"][shop.group]),shop.film?cfg.film.videoFile:null);
     if(reel){
       reel.style.order=series?Number(get("gallery").style.order)-1:6;
       const initial=cfg.gallery.photos.map(p=>p.src);
-      if(!shop.inviteKey)document.addEventListener("coverchange",()=>{
+      if(!shop.inviteKey&&!shop.personal)document.addEventListener("coverchange",()=>{
         const list=shop.customPhoto?[cfg.hero.backgroundImage,...initial]:initial;
         reel.updatePhotos([...new Set(list)]);
       });

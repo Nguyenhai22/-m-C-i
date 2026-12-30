@@ -12,6 +12,7 @@ import re
 import time
 from accounts import authenticate, current_user, throttle, Problem
 import rentals
+import workspace
 import r2_store
 import permalinks
 import operations as ops
@@ -27,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv("NEP_DATA", Path.home() / ".nep-giay"))
 SHOP_FILES = {"delivery.js", "index.html", "catalog.js", "store.js", "style.css", "admin.html", "admin.js", "experience.js", "studio.css", "account.js", "account.css","office.js","about.html","about.js","premium.css","brand.js","event.html","event.js","event.css","collections.js","language.js"}
 
+SHOP_FILES.update(("workspace.js","workspace.css"))
+
 def connect():
     db = sqlite3.connect(DATA / "store.sqlite", timeout=10)
     db.row_factory = sqlite3.Row
@@ -40,7 +43,7 @@ def ensure_column(db, table, col, definition):
 def initialize_prices(db):
     groups = json.loads(Path(__file__).with_name("design-prices.json").read_text(encoding="utf8"))
     prices = {product: int(price) for price, products in groups.items() for product in products}
-    if set(prices) != set(range(1, 281)) or not all(99000 <= p <= 399000 for p in prices.values()):
+    if set(prices) != set(range(1, 291)) or not all(99000 <= p <= 399000 for p in prices.values()):
         raise ValueError("Bảng giá mẫu không hợp lệ.")
     db.executemany("INSERT OR IGNORE INTO products(id,price) VALUES(?,?)", prices.items())
     ensure_column(db, "settings", "catalog_version", "INTEGER NOT NULL DEFAULT 0")
@@ -105,9 +108,12 @@ def initialize():
         ensure_column(db, "orders", "bank_owner", "TEXT NOT NULL DEFAULT ''")
         rentals.initialize_rentals(db, ensure_column)
         r2_store.setup(db,ensure_column)
+        workspace.setup(db)
         ops.setup(db,ensure_column)
         permalinks.setup(db)
         initialize_prices(db)
+        db.execute("""UPDATE orders SET package_price=list_price WHERE discount='LOCAL-TEST'
+                      AND list_price BETWEEN 99000 AND 399000 AND package_price!=list_price""")
     payment_file = DATA / "payment-key"
     if not payment_file.exists():
         with payment_file.open("x",encoding="utf8") as file:
@@ -141,6 +147,7 @@ def sanitize_extra(raw):
         "occasion": 30,
         "intro": 16,"mode": 12,"effect": 16,"language": 2,
         "album": 220,"photoFx":12,"tone":12,
+        "palette":12,"font":16,"flow":16,
         "story1": 360,"story2": 360,"story3": 360,"story4": 360,
     }
     clean = {}
@@ -163,6 +170,18 @@ def sanitize_extra(raw):
             item for item in clean["album"].split(",") if item.startswith("photo") and item in rentals.SLOTS
         ))
     return clean
+
+def avatar(encoded):
+    if not encoded:
+        return ""
+    if not isinstance(encoded,str) or len(encoded)>96000:
+        raise ValueError("Ảnh đại diện quá lớn.")
+    raw=check_jpeg(base64.b64decode(encoded,validate=True))
+    with Image.open(io.BytesIO(raw)) as im:
+        im.thumbnail((192,192))
+        buf=io.BytesIO()
+        im.convert("RGB").save(buf,"JPEG",quality=82)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
 
 def check_jpeg(raw):
     try:
@@ -197,6 +216,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Security-Policy","script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'")
         if getattr(self,"session_cookie",None):
             self.send_header("Set-Cookie",self.session_cookie)
+        if getattr(self,"pkce_cookie",None):
+            self.send_header("Set-Cookie",self.pkce_cookie)
         super().end_headers()
 
     def log_request(self, code="-", size="-"):
@@ -272,7 +293,9 @@ class Handler(SimpleHTTPRequestHandler):
             with closing(connect()) as db:
                 if kind=="personal":
                     ops.client(db,current_user(self))
-                    order=rentals.owner_order(db,key,current_user(self),True)
+                    order=rentals.owner_order(db,key,current_user(self),True,shared=True)
+                    if order["owner_id"]!=current_user(self)["id"] and slot.endswith("QR"):
+                        raise LookupError()
                 else:
                     order=rentals.public_order(db,key)
                 result=r2_store.get_media(db,order["id"],slot)
@@ -326,27 +349,41 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("Dung lượng tối đa 40 MB.")
         user = current_user(self)
         with closing(connect()) as db, r2_store.changes(db,self.server.bucket) as files:
-            order=rentals.owner_order(db,token,user,True)
+            order=rentals.owner_order(db,token,user,True,shared=True)
+            ops.client(db,user)
+            if user["id"]!=order["owner_id"] and slot.endswith("QR"):
+                raise Problem(403,"Chỉ chủ thiệp được đổi mã QR.")
+            if str(order["version"]) != self.headers.get("X-Version"):
+                raise Problem(409,"Thiệp đã thay đổi, vui lòng tải lại.")
             rentals.check_slot(order["package_price"],slot)
             if length > {"music":12,"film":40}.get(slot,2)*1024*1024:
                 raise ValueError("Tệp vượt giới hạn dung lượng.")
             raw=self.rfile.read(length)
+            if len(raw)!=length:
+                raise ValueError("Tệp bị gián đoạn.")
+            nonce=self.headers.get("X-Upload")
+            if nonce:
+                raw=workspace.chunk(db,user["id"],nonce,raw,token,slot,self.headers)
+                if raw is None:
+                    return self.reply(200,{"partial":True})
             mime=rentals.image_or_media(slot,raw)
             if mime=="image/jpeg":
                 raw=check_jpeg(raw)
-            if str(order["version"]) != self.headers.get("X-Version"):
-                raise Problem(409,"Thiệp đã thay đổi, vui lòng tải lại.")
             old=db.execute("SELECT coalesce(r2_size,length(content)) FROM media WHERE order_id=? AND slot=?",(order["id"],slot)).fetchone()
             orig=db.execute("SELECT coalesce(length(cover_jpeg),0) FROM orders WHERE id=?",(order["id"],)).fetchone()[0] if slot=="cover" else 0
             delta=len(raw)-(old[0] if old else 0)-orig
-            ops.client(db,user,delta)
+            payer={"id":order["owner_id"]}
+            ops.client(db,payer,delta)
             # The slow video upload happens before taking SQLite's write lock.
             stored=files.store(raw,mime)
             db.execute("BEGIN IMMEDIATE")
-            row=rentals.owner_order(db,token,user,True)
+            row=rentals.owner_order(db,token,user,True,shared=True)
             if str(row["version"]) != self.headers.get("X-Version"):
                 raise Problem(409,"Thiệp đã thay đổi, vui lòng tải lại.")
-            ops.client(db,user,delta)
+            ops.client(db,user)
+            ops.client(db,payer,delta)
+            if nonce:
+                db.execute("DELETE FROM upload_parts WHERE uid=?",(user["id"],))
             if slot=="cover":
                 db.execute("UPDATE orders SET cover_jpeg=NULL WHERE id=?",(row["id"],))
             r2_store.put_media(db,row["id"],slot,mime,stored)
@@ -368,6 +405,10 @@ class Handler(SimpleHTTPRequestHandler):
             if self.headers.get_content_type()!="application/json":
                 raise ValueError()
             limit = 2200000 if self.path == "/shop/api/orders" else 16384
+            if self.path=="/shop/api/work/profile":
+                limit=100000
+            elif self.path.startswith(("/shop/api/work/draft/","/shop/api/edit/")):
+                limit=36000
             if self.path.startswith("/shop/api/rsvp/"):
                 limit=420000
             if not 0 < length <= limit:
@@ -432,6 +473,8 @@ class Handler(SimpleHTTPRequestHandler):
                 self.reply(404, {"error":"Không tìm thấy nội dung."})
 
     def dispatch(self, db, path, data, files):
+        if path.startswith("work/"):
+            return workspace.handle(db,path[5:],self.user,data,sanitize_extra,avatar)
         if path in ("mine","orders","review") or path.startswith(("edit/","order/")):
             ops.client(db,self.user)
         result=ops.handle(db,self,path,data,DATA)
@@ -444,10 +487,26 @@ class Handler(SimpleHTTPRequestHandler):
         bank_owner = settings_row["bank_owner"]
 
         if path.startswith("edit/") and data is not None:
-            row = rentals.owner_order(db,path[5:],self.user,True)
+            row = rentals.owner_order(db,path[5:],self.user,True,shared=True)
+            owner=row["owner_id"]==self.user["id"]
+            if "remove" in data:
+                if not owner:
+                    raise Problem(403,"Chỉ chủ thiệp được xóa tệp.")
+                if data.get("trash") is True:
+                    workspace.recycle(db,row,data["remove"])
+            else:
+                workspace.remember(db,row)
+                if not owner:
+                    data["published"]=bool(row["published"])
+                    original=json.loads(db.execute("SELECT details_json FROM orders WHERE id=?",(row["id"],)).fetchone()[0])
+                    workspace.guarded_fields(data["extra"],original)
             result=rentals.edit(db,row,data,sanitize_extra)
+            if "remove" in data and data.get("trash") is True:
+                db.execute("DELETE FROM retired_objects WHERE object_key IN (SELECT r2_key FROM recycle WHERE order_id=?)",(row["id"],))
             if "remove" not in data:
-                permalinks.change(db,row["id"],data)
+                db.execute("DELETE FROM private_drafts WHERE order_id=? AND uid=?",(row["id"],self.user["id"]))
+                if owner:
+                    permalinks.change(db,row["id"],data)
             return result
         if data is None:
             if path == "mine":
@@ -460,7 +519,12 @@ class Handler(SimpleHTTPRequestHandler):
                             WHERE invite=o.invite AND attendance='Sẽ đến chung vui') AS attending
                     FROM orders o WHERE owner_id=? ORDER BY id DESC
                 """,(self.user["id"],))
-                return {"orders":[dict(r,status=rentals.state(r)) for r in rows]}
+                mine=[dict(r,status=rentals.state(r)) for r in rows]
+                shared=db.execute("""SELECT o.id,token,names,template,expires,paid,paused,published,package_price
+                    FROM orders o JOIN editors e ON e.order_id=o.id JOIN clients c ON c.uid=o.owner_id
+                    WHERE e.uid=? AND c.blocked=0 AND paid=1 AND paused=0 AND expires>?""",
+                    (self.user["id"],int(time.time())))
+                return {"orders":mine,"shared":[dict(r,status=rentals.state(r)) for r in shared]}
             if path == "catalog":
                 best=[r[0] for r in db.execute("SELECT template FROM orders WHERE paid=1 GROUP BY template ORDER BY COUNT(*) DESC, MAX(id) DESC LIMIT 12")]
                 return {"best":best,"days":rentals.DEFAULT_DAYS,"prices":dict(db.execute("SELECT id,price FROM products"))}
@@ -516,7 +580,7 @@ class Handler(SimpleHTTPRequestHandler):
                     res["has_cover"]=bool(res["has_cover"] or "cover" in res["slots"])
                     return res
             if kind == "order" and key:
-                owned=rentals.owner_order(db,key,self.user)
+                owned=rentals.owner_order(db,key,self.user,shared=True)
                 row = db.execute(
                     "SELECT id,invite,paid,price,template,package_price,instructions,bank_code,bank_account,bank_owner FROM orders WHERE token=?",
                     (key,)
@@ -532,6 +596,11 @@ class Handler(SimpleHTTPRequestHandler):
                         res["extra"]=json.loads(res.pop("details_json"))
                         res["slots"]=rentals.media_slots(db,owned["id"])
                         res["has_cover"]=bool(res["has_cover"] or "cover" in res["slots"])
+                    if owned["owner_id"] and owned["owner_id"]!=self.user["id"]:
+                        workspace.guarded_fields(res["extra"],{})
+                        res["slots"]=[s for s in res["slots"] if not s.endswith("QR")]
+                        return {k:res[k] for k in ("id","template","package_price","names","date","venue","version",
+                            "slots","extra","has_cover","published","expires","status")} | {"shared":True}
                     views_row = db.execute("SELECT count FROM invite_views WHERE invite=?", (res["invite"],)).fetchone()
                     res["views"] = views_row["count"] if views_row else 0
                     res["rsvps"] = [dict(r) for r in db.execute(
@@ -564,7 +633,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError("Vui lòng kiểm tra tên và địa điểm.")
             date = datetime.date.fromisoformat(data["date"]).isoformat()
             extra = sanitize_extra(data.get("extra"))
-            pkg_price = 399000 if is_test else deal["original"]
+            pkg_price = deal["original"]
             rentals.check_options(pkg_price,extra)
             cover = None
             if data.get("cover"):

@@ -3,16 +3,19 @@
 <title>Quản trị · Hải Nguyễn</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="account.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="../css/editions.css"><link rel="stylesheet" href="../css/folio.css">
 <link rel="icon" type="image/svg+xml" href="../images/invitation.svg">
 </head>
-<body class="adminBody"><header><div class="bar"><a class="brand" href="./"><svg class="letterMark" viewBox="0 0 54 46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-      <path d="M3 17 27 2l24 15v25H3Z"/><path d="M9 22V6h36v16L27 33Z" fill="#fffaf1" stroke="#bd975b"/>
-      <text x="27" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="-1" stroke="none" fill="#772638">HN</text>
-      <path d="m3 17 24 16 24-16M4 41l17-12m29 12L33 29"/></svg> Hải Nguyễn</a><button id="language" style="color:inherit" type="button">EN</button><a href="./">Xem cửa hàng ↗</a></div></header>
+<body class="adminBody"><header><div class="bar"><a class="brand" href="./"><svg class="letterMark" viewBox="0 0 80 72" aria-hidden="true" focusable="false">
+        <use class="hnLining" href="../images/hn-letter.svg#lining"/>
+        <g class="hnLift"><use class="hnPaper" href="../images/hn-letter.svg#stationery"/></g>
+        <use href="../images/hn-letter.svg#pocket"/>
+        <use class="hnGleam" href="../images/hn-letter.svg#gleam"/>
+        <use class="hnStar" href="../images/hn-letter.svg#star"/>
+      </svg> Hải Nguyễn</a><button id="language" style="color:inherit" type="button">EN</button><a href="./">Xem cửa hàng ↗</a></div></header>
 <main><h1>Quản trị cửa hàng</h1>
 <form id="login"><h2>Đăng nhập</h2><label class="field">Mã quản trị<input id="key" type="password" required autocomplete="current-password"></label><label class="field">OTP nếu đã bật xác thực hai lớp<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="primary">Đăng nhập</button></form>
 <div id="workspace" hidden><div class="adminNav" aria-label="Khu vực quản trị">
 <button data-page="products" aria-selected="true">Mẫu &amp; giá</button><button data-page="activity">Lịch sử giá</button><button data-page="sales">Đơn &amp; thời hạn</button><button data-page="billing">Thanh toán</button><button id="logout">Đăng xuất</button></div>
 <div id="products" class="adminLayout" data-pane>
-<section class="board"><h2>Thư viện thiệp</h2><label class="field">Tìm theo tên hoặc mã mẫu<input id="find" type="search" placeholder="Ví dụ: Nắng trong vườn, NG-01"></label><label class="field">Dòng thiệp<select id="productKind"></select></label><label class="changedFilter"><input type="checkbox" id="changedOnly"> Chỉ hiện mẫu đã đổi giá</label><div class="templateList" id="productList"></div></section>
+<section class="board"><h2>Thư viện thiệp</h2><label class="field">Tìm theo tên hoặc mã mẫu<input id="find" type="search" placeholder="Ví dụ: Bức thư mùa xuân, HN-01"></label><label class="field">Dòng thiệp<select id="productKind"></select></label><label class="changedFilter"><input type="checkbox" id="changedOnly"> Chỉ hiện mẫu đã đổi giá</label><div class="templateList" id="productList"></div></section>
 <section class="adminPanel"><div id="picked"></div><form id="pricing"><label class="field">Giá mới (đồng)<input id="price" type="number" min="99000" max="399000" step="1" required></label><p class="summaryPrice" id="delta" aria-live="polite"></p><button class="primary" id="savePrice">Lưu giá mẫu</button></form><h3 style="margin-top:18px">Lịch sử mẫu này</h3><div id="recent"></div></section></div>
 <section class="board" id="activity" data-pane hidden><h2>Lịch sử thay đổi giá</h2><div id="history"></div></section>
 <section class="board" id="sales" data-pane hidden><h2>Quản lý thuê thiệp</h2><div id="counts"></div>

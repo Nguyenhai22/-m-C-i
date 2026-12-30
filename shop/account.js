@@ -92,6 +92,7 @@ function authForm(next = myOrders, signup = false, email = "", verify = false) {
       <button type="button" class="textBtn" id="switchAuth">${signup?"Đã có tài khoản":"Tạo tài khoản"}</button></div>
     </form></section>`);
   const form=byId("accountForm");
+  if(!signup)loginOptions(form);
   byId("switchAuth").onclick=()=>authForm(next,!signup,form.elements.email.value);
   form.onsubmit=async e=>{
     e.preventDefault();
@@ -99,7 +100,7 @@ function authForm(next = myOrders, signup = false, email = "", verify = false) {
     e.submitter.disabled=true;
     try {
       const result=await request(signup?"auth/signup":"auth/login",fields);
-      accountLabel(result.email);
+      if(result.email)await syncMember(result.email);
       if (!form.isConnected) return;
       if (result.verify) return authForm(next,false,fields.email,true);
       next();
@@ -111,25 +112,10 @@ function authForm(next = myOrders, signup = false, email = "", verify = false) {
 }
 async function myOrders(){
   try {
-    const {email}=await request("auth/session");
-    accountLabel(email);
-    if(!email) return authForm();
-    const {orders}=await request("mine");
-    show(`<h2>Thiệp của tôi</h2><div class="accountHead"><span>${escapeText(email)}</span><button class="textBtn" id="signOut">Đăng xuất</button></div>
-    ${orders.filter(o=>o.paid && o.expires*1000>Date.now() && o.expires*1000-Date.now()<=604800000).map(o=>`<p class="noticeBox">NG-${o.id} sắp hết hạn vào ${until(o.expires)}. Liên hệ cửa hàng để gia hạn.</p>`).join("")}
-    ${orders.map(o=>`<a class="mineRow" href="#order=${o.token}"><span><small>NG-${o.id} · ${escapeText(templates[o.template-1].name)} · ${Folio.packageFor(o.package_price).name}</small><strong>${escapeText(o.names)}</strong>
-    ${o.paid?`<span class="mineGuests">${o.attending} người dự · ${o.replies} phản hồi</span>`:""}</span>
-    <span>${stateLabels[o.status]}<small>${o.paid?"Hạn "+until(o.expires):money(o.price)}</small></span> ↗</a>`).join("")||'<p>Bạn chưa đặt thiệp. Hãy chọn một mẫu để bắt đầu.</p>'}
-    <button class="primary" id="browseMore">Chọn mẫu thiệp</button>`);
-    dialog.querySelectorAll(".mineRow").forEach(a=>a.onclick=()=>{ if(a.hash===location.hash) route(); });
-    byId("browseMore").onclick=()=>{dialog.close();location.hash="catalog";};
-    byId("signOut").onclick=async()=>{
-      try {
-        await request("auth/logout",{});
-        details={};liveDetails={};customPhotoDataUrl="";
-        accountLabel(null); dialog.close();
-      } catch(err){toast(err.message);}
-    };
+    const user=await request("auth/session");
+    if(!user.email)return authForm();
+    const [info,orders]=await Promise.all([syncMember(user.email),request("mine")]);
+    await memberHome(user,info,orders);
   } catch(err){ if(err.status===401) authForm(); else toast(err.message); }
 }
 
@@ -170,7 +156,7 @@ function downloadGuests(id,replies) {
   const csv=rows.map(row=>row.map(cell).join(",")).join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
-  a.download="Khach-moi-NG-"+id+".csv";
+  a.download="Khach-moi-don-"+id+".csv";
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -182,8 +168,8 @@ function guestDashboard(data,token,url,template) {
     <button id="mine" class="textBtn">‹ Thiệp của tôi</button>
     ${planNote(Folio.packageFor(data.package_price))}
     <div class="bookCover">
-      <div class="bookMeta">${data.extra?.occasion?escapeText(data.extra.occasion)+" · ":""}NG-${data.id} &nbsp; / &nbsp; ${escapeText(template.name)} &nbsp; · &nbsp; ${money(data.price)}</div>
-      <h2>${escapeText(data.names||"Đơn NG-"+data.id)}</h2>
+      <div class="bookMeta">${data.extra?.occasion?escapeText(data.extra.occasion)+" · ":""}${sampleCode(template.id)} &nbsp; / &nbsp; ${escapeText(template.name)} &nbsp; · &nbsp; ${money(data.price)}</div>
+      <h2>${escapeText(data.names||"Đơn #"+data.id)}</h2>
       <div><strong>${stateLabels[data.status]}</strong> · Hạn thuê ${new Date(data.expires*1000).toLocaleDateString("vi-VN")}</div>
       <div class="bookActions">
         ${canEdit?'<button class="primary" id="manage">Chỉnh sửa thiệp</button>':""}
@@ -397,6 +383,7 @@ function rentalEditor(form,o){
   form.elements.opening.value=o.extra.opening||template.openingMode;
   const slug=form.elements.slug;
   function slugPreview(){
+    if(o.shared)return;
     slug.value=normalize(slug.value).replace(/[^a-z0-9-]+/g,"-").replace(/-+/g,"-");
     byId("shareSampleTitle").textContent=slug.value?form.elements.names.value+" · Thiệp mời — "+new URL("/"+slug.value,o.origin||location.origin).href:"";
   }
@@ -406,7 +393,7 @@ function rentalEditor(form,o){
   function readForm(){
     const {names,date,venue,published,slug,shareCover,...extra}=Object.fromEntries(new FormData(form));
     if (extra.music==="localPreview") delete extra.music;
-    return {names,date,venue,slug:slug.replace(/^-|-$/g,""),shareCover:!!shareCover,published:!!published,extra:{...extra,album:album.join(","),opening:extra.opening||template.openingMode},version:o.version};
+    return {names,date,venue,slug:(slug||"").replace(/^-|-$/g,""),shareCover:!!shareCover,published:o.shared?!!o.published:!!published,extra:{...extra,album:album.join(","),opening:extra.opening||template.openingMode},version:o.version};
   }
   let busy=false;
   async function change(fn,doneMsg="Đã lưu."){
@@ -422,6 +409,7 @@ function rentalEditor(form,o){
   const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"Nhạc riêng (MP3/M4A/WAV) · 12 MB",film:"Video MP4 · tối đa 40 MB"};
   if(template.kind!=="wedding") for(const k of ["groom","bride","groomQR","brideQR"]) delete labels[k];
   const photoSlots=Object.keys(labels).filter(k=>!["music","film"].includes(k));
+  if(o.shared&&photoSlots.includes("groomQR"))photoSlots.splice(photoSlots.indexOf("groomQR"));
   const mediaLabels={music:"nhạc nền",film:"video",cover:"ảnh bìa",groom:"ảnh chú rể",bride:"ảnh cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu"};
   let pendingRemove="",removeTimer;
   function clearConfirm(){
@@ -477,7 +465,7 @@ function rentalEditor(form,o){
     const present=o.slots.includes(slot)||(slot==="cover"&&o.has_cover);
     const isAlbum=typeof index==="number";
     const src=`${slotURL(slot)}?v=${o.version}`;
-    return `<div class="asset ${present?"hasFile":""}" data-drop="${slot}">
+    return `<div class="asset ${present?"hasFile":""}" data-drop="${slot}" draggable="${isAlbum&&present}">
       ${isAlbum?`<span class="assetIndex">#${index+1}</span>`:""}
       <strong class="assetTitle">${labels[slot]||"Ảnh album "+(index+1)}</strong>
       ${present?`<img alt="" src="${src}">`:`<div class="assetEmpty">Chưa có ảnh</div>`}
@@ -502,6 +490,7 @@ function rentalEditor(form,o){
       <div class="assetMediaGrid">${mediaTile("film")}${mediaTile("music")}</div>
       <h3 class="assetHeading">Album ảnh · ${album.length}/${tier.photos} ảnh</h3>
       <div class="assetGrid">${album.map(tile).join("")}${free?tile(free,album.length):""}</div>`;
+    if(o.shared)form.querySelectorAll("[data-remove]").forEach(b=>b.remove());
   }
   files();
   const crop=byId("crop");
@@ -521,6 +510,7 @@ function rentalEditor(form,o){
     crop.oninput=null;
     crop.replaceChildren();
     files();
+    form.dispatchEvent(new Event("assetChange"));
     if(busy) assets.querySelectorAll("button,input").forEach(el=>el.disabled=true);
   }
   function slotFriendly(slot){
@@ -555,6 +545,7 @@ function rentalEditor(form,o){
       const i=Number(moveBtn.dataset.pos),j=i+Number(moveBtn.dataset.move);
       [album[i],album[j]]=[album[j],album[i]];
       files();
+      form.dispatchEvent(new Event("assetChange"));
       setStatus("Đã đổi vị trí ảnh · Bấm Lưu thiệp để lưu thứ tự.","ok");
       return;
     }
@@ -571,11 +562,17 @@ function rentalEditor(form,o){
       }
       clearConfirm();
       change(async()=>{
-        o.version=(await request("edit/"+o.token,{remove:slot,version:o.version})).version;
+        o.version=(await request("edit/"+o.token,{remove:slot,trash:true,version:o.version})).version;
         update(slot,true);
+        await studio.refresh();
       },`Đã xóa ${slotFriendly(slot)} khỏi thiệp.`);
     }
   };
+  assets.addEventListener("dragstart",e=>{
+    const item=e.target.closest('[draggable="true"]');
+    if(!item||busy)return e.preventDefault();
+    e.dataTransfer.setData("application/x-album",item.dataset.drop);
+  });
   assets.addEventListener("dragover",e=>{
     const card=e.target.closest("[data-drop]:not(.assetLocked)");
     if(!card)return;
@@ -591,14 +588,18 @@ function rentalEditor(form,o){
     if(!card)return;
     e.preventDefault();
     card.classList.remove("is-dragover");
+    const from=album.indexOf(e.dataTransfer.getData("application/x-album")),to=album.indexOf(card.dataset.drop);
+    if(!busy&&from>=0&&to>=0&&from!==to){
+      album.splice(to,0,album.splice(from,1)[0]);files();
+      form.dispatchEvent(new Event("assetChange"));
+      return;
+    }
     const file=e.dataTransfer?.files?.[0];
     if(file) handleFile(card.dataset.drop,file);
   });
   async function storeAsset(slot,blob){
     if(!blob||(!["music","film"].includes(slot)&&blob.size>2097152)) throw Error("Ảnh quá lớn, vui lòng cắt nhỏ hơn.");
-    const res=await fetch("api/upload/"+o.token+"/"+slot,{method:"POST",headers:{"X-Version":String(o.version)},body:blob});
-    if(!res.ok) throw Error((await res.json()).error||"Không tải được tệp.");
-    o.version=(await res.json()).version;
+    o.version=await uploadAsset(o,slot,blob,t=>setStatus(t,"busy"),form);
     if(form.isConnected) update(slot,false);
   }
   const batch=byId("albumUpload"),progress=byId("batchProgress"),batchBox=form.querySelector(".albumBatch");
@@ -646,7 +647,8 @@ function rentalEditor(form,o){
     e.target.value="";
     handleFile(slot,file);
   };
-  byId("back").onclick=route;
+  const studio=studioTools(form,o,readForm,album,files,update);
+  byId("back").onclick=async()=>{await studio.save();o.shared?myOrders():route()};
   byId("tryCard").onclick=()=>{
     if(crop.childElementCount)return toast("Dùng ảnh hoặc hủy chỉnh ảnh trước khi xem.");
     if(!form.reportValidity()) return;
@@ -658,9 +660,15 @@ function rentalEditor(form,o){
   form.onsubmit=e=>{
     e.preventDefault();
     if(crop.childElementCount)return toast("Dùng ảnh hoặc hủy chỉnh ảnh trước khi lưu.");
+    if(readForm().published){
+      const {names,venue,date,extra}=readForm();
+      if(!names.trim()||!venue.trim()||!date)return toast("Bổ sung tên, ngày, giờ và địa điểm trước khi chia sẻ.");
+      if(extra.intro==="movie"&&!o.slots.includes("film")&&!confirm("Chưa có video riêng. Dùng cảnh mở đầu của mẫu?"))return;
+      for(const side of ["groom","bride"])if(Boolean(extra[side+"Bank"])!==Boolean(extra[side+"Account"]))return toast("Nhập đủ ngân hàng và số tài khoản nhận tiền mừng.");
+    }
     change(async()=>{
-      await request("edit/"+o.token,readForm());
-      if(form.isConnected){ await route();toast("Đã lưu thiệp."); }
+      await studio.commit();
+      if(form.isConnected){ await (o.shared?myOrders():route());toast("Đã lưu thiệp."); }
     });
   };
 }
@@ -669,16 +677,21 @@ async function cropPhoto(host,file,upload){
   host.innerHTML=`<canvas></canvas>
     <label>Thu phóng<input type="range" min="100" max="300" value="100"></label>
     <label>Ngang<input type="range" value="50"></label><label>Dọc<input type="range" value="50"></label>
-    <button type="button" class="primary">Dùng ảnh</button> <button type="button" class="textBtn">Hủy</button>`;
+    <button type="button" class="outlineBtn">Xoay 90°</button> <button type="button" class="primary">Dùng ảnh</button> <button type="button" class="textBtn">Hủy</button>`;
   const canvas=host.querySelector("canvas"),ctx=canvas.getContext("2d");
   const ratio=Math.min(1,1600/Math.max(image.width,image.height));
   canvas.width=Math.max(1,Math.round(image.width*ratio));
   canvas.height=Math.max(1,Math.round(image.height*ratio));
   const [zoom,x,y]=host.querySelectorAll("input");
+  let turn=0;
+  host.querySelector(".outlineBtn").onclick=()=>{turn=(turn+1)%4;host.oninput()};
   host.oninput=()=>{
+    const cw=Math.max(1,Math.round(image.width*ratio)),ch=Math.max(1,Math.round(image.height*ratio));
+    canvas.width=turn%2?ch:cw;canvas.height=turn%2?cw:ch;
     const w=image.width*100/zoom.value,h=image.height*100/zoom.value;
     ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(image,(image.width-w)*x.value/100,(image.height-h)*y.value/100,w,h,0,0,canvas.width,canvas.height);
+    ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(turn*Math.PI/2);
+    ctx.drawImage(image,(image.width-w)*x.value/100,(image.height-h)*y.value/100,w,h,-cw/2,-ch/2,cw,ch);
   };
   host.oninput();
   host.querySelector(".primary").onclick=async()=>{
@@ -701,5 +714,5 @@ document.addEventListener("DOMContentLoaded",()=>{
     return;
   }
   byId("accountBtn").onclick=myOrders;
-  request("auth/session").then(u=>accountLabel(u.email)).catch(()=>{});
+  startMember();
 });

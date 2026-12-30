@@ -30,6 +30,16 @@ def check_slot(price,slot):
 
 
 def check_options(price,extra):
+    for field,minimum,choices in (
+        ("palette",149000,("rose","jade","iris","honey","sea")),
+        ("font",199000,("calligraphy","editorial","magazine","clean-modern","classic-serif")),
+        ("flow",249000,("photo-first","story-lead","event-first","modern-mix","classic")),
+    ):
+        if field in extra:
+            if extra[field] not in choices:
+                raise ValueError("Tùy chỉnh không hợp lệ.")
+            if price is not None and price<minimum:
+                raise Problem(403,"Tùy chỉnh này chưa có trong gói đã mua.")
     if price is None:
         return
     if extra.get("intro")=="movie" and price<249000:
@@ -86,7 +96,7 @@ def public_order(db, invite):
     return row
 
 
-def owner_order(db, token, user, editable=False):
+def owner_order(db, token, user, editable=False, *, shared=False):
     row = db.execute("""SELECT id,owner_id,paid,expires,paused,published,invite,version,package_price
                         FROM orders WHERE token=?""",(token,)).fetchone()
     if not row:
@@ -95,7 +105,11 @@ def owner_order(db, token, user, editable=False):
         if not user:
             raise Problem(401,"Vui lòng đăng nhập bằng tài khoản đã mua thiệp.")
         if row["owner_id"] != user["id"]:
-            raise Problem(403,"Đơn này thuộc tài khoản khác.")
+            if not shared or not db.execute("""SELECT 1 FROM editors JOIN clients ON clients.uid=?
+                WHERE order_id=? AND editors.uid=? AND clients.blocked=0""",
+                (row["owner_id"],row["id"],user["id"])).fetchone():
+                raise Problem(403,"Đơn này thuộc tài khoản khác.")
+            editable=True
     if editable and state(row) not in ("active","draft"):
         raise Problem(403,"Quyền chỉnh sửa đã tạm dừng. Hãy liên hệ quản trị viên.")
     return row

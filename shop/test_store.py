@@ -92,6 +92,148 @@ class StoreTest(unittest.TestCase):
         self.api("auth/login",dict(email=name+"@example.test",password="MockAccount"))
         return self.cookie
 
+    def test_signature_catalog(self):
+        user=self.login("signature")
+        self.api("admin/settings",self.payment,self.admin)
+        catalog=self.api("catalog")
+        for key in range(281,291):
+            self.assertEqual(catalog["prices"][str(key)],399000)
+            self.api("work/favorite",{"template":key,"saved":True},user)
+        self.assertEqual(self.api("work/me",headers=user)["favorites"],list(range(281,291)))
+        self.api("work/favorite",{"template":291,"saved":True},user,400)
+        order=dict(self.order,template=290,price=399000,extra={"mode":"auto"})
+        token=self.api("orders",order,user)["token"]
+        self.api("admin/paid",{"id":1},self.admin)
+        self.assertEqual(self.api("order/"+token,headers=user)["template"],290)
+
+    def test_album_save_order(self):
+        user=self.login("collector")
+        for template,saved in [(28,True),(1,True),(7,True),(28,True)]:
+            self.api("work/favorite",{"template":template,"saved":saved},user)
+        self.assertEqual(self.api("work/me",headers=user)["favorites"],[28,1,7])
+        for saved in (False,True):
+            self.api("work/favorite",{"template":1,"saved":saved},user)
+        self.assertEqual(self.api("work/me",headers=user)["favorites"],[28,7,1])
+
+    def test_private_workspace_and_editor(self):
+        self.api("admin/settings",self.payment,self.admin)
+        user=self.login("owner")
+        editor=self.login("partner")
+        stranger=self.login("stranger")
+        self.api("work/profile",{"name":"Owner","avatar":""},user)
+        self.api("work/favorite",{"template":1,"saved":True},user)
+        self.assertEqual(self.api("work/me",headers=user)["favorites"],[1])
+        self.assertEqual(self.api("work/me",headers=editor)["favorites"],[])
+        token=self.api("orders",dict(self.order,extra={"groomAccount":"example"}),user)["token"]
+        self.api("admin/paid",{"id":1},self.admin)
+        self.api("work/editor/"+token,{"email":"partner@example.test"},user)
+        self.assertEqual(len(self.api("mine",headers=editor)["shared"]),1)
+        self.api("order/"+token,headers=stranger,status=403)
+        view=self.api("order/"+token,headers=editor)
+        for k in ("bank_account","rsvps","invite","owner_email"):
+            self.assertNotIn(k,view)
+        self.assertNotIn("groomAccount",view["extra"])
+        body=dict(self.order,version=0,published=False,slug="changed",extra={"groomAccount":"changed"})
+        self.api("work/draft/"+token,body,editor)
+        self.assertIsNone(self.api("work/studio/"+token,headers=user)["draft"])
+        self.api("edit/"+token,body,editor)
+        self.api("edit/"+token,body,user,409)
+        check=self.api("order/"+token,headers=user)
+        self.assertTrue(check["published"])
+        self.assertEqual(check["slug"],"")
+        self.assertEqual(check["extra"]["groomAccount"],"example")
+        self.assertEqual(len(self.api("work/studio/"+token,headers=user)["history"]),1)
+        self.api("work/editor/"+token,{"email":""},user)
+        self.api("order/"+token,headers=editor,status=403)
+        self.api("edit/"+token,dict(body,version=1),editor,403)
+        for key,val in (("palette","jade"),("font","editorial"),("flow","photo-first")):
+            self.api("edit/"+token,dict(body,version=1,template=280,extra={key:val}),user,403)
+        self.assertEqual(self.api("order/"+token,headers=user)["template"],1)
+
+    def test_resumable_and_recycle(self):
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("uploader")
+        with server.closing(server.connect()) as db,db:
+            db.execute("UPDATE products SET price=399000 WHERE id=1")
+        token=self.api("orders",dict(self.order,price=399000),owner)["token"]
+        self.api("admin/paid",{"id":1},self.admin)
+        bucket=fake_bucket()
+        with patch.object(server.ShopServer,"bucket",bucket):
+            headers={**owner,"X-Version":"0","X-Upload":"example-test-0002","X-Parts":"2"}
+            path="upload/"+token+"/film"
+            first=b"0000ftyp"+bytes(1048576-8)
+            self.api(path,b"end",{**headers,"X-Part":"1"},409)
+            for _ in range(2):
+                self.assertTrue(self.api(path,first,{**headers,"X-Part":"0"})["partial"])
+            self.api(path,b"end",{**headers,"X-Part":"1"})
+            self.api("edit/"+token,dict(remove="film",version=1,trash=True),owner)
+            self.api("personal/"+token+"/film",headers=owner,status=404)
+            item=self.api("work/studio/"+token,headers=owner)["trash"][0]
+            self.assertEqual(self.api("work/me",headers=owner)["used"],len(first)+3)
+            with server.closing(server.connect()) as db:
+                r2_store.cleanup(db,bucket)
+            self.api("work/restore/"+token,dict(version=2,id=item["id"]),owner)
+            self.assertEqual(self.api("personal/"+token+"/film",headers=owner),first+b"end")
+            self.api("edit/"+token,dict(remove="film",version=3,trash=True),owner)
+            with server.closing(server.connect()) as db,db:
+                db.execute("UPDATE recycle SET until_ts=0")
+                server.workspace.cleanup(db)
+                r2_store.cleanup(db,bucket)
+            self.assertFalse(bucket.client.objects)
+
+    def test_devices(self):
+        first=self.login("connected")
+        second=self.login("connected")
+        other=self.login("another")
+        devices=self.api("auth/devices",headers=first)["devices"]
+        self.assertEqual(len(devices),2)
+        key=next(d["id"] for d in devices if not d["current"])
+        self.api("auth/revoke",{"id":key},other)
+        self.api("mine",headers=second)
+        self.api("auth/revoke",{"id":key},first)
+        self.api("mine",headers=second,status=401)
+        self.api("mine",headers=first)
+
+    def test_price_boundaries_and_local_preview(self):
+        import rentals
+        for price,cap in zip((99000,149000,199000,249000,299000,349000,399000),(4,8,12,16,20,24,24)):
+            self.assertEqual(rentals.album_limit(price),cap)
+            for threshold,fields in [(149000,{"palette":"jade"}),(199000,{"font":"editorial"}),
+                                     (249000,{"flow":"photo-first"}),(249000,{"intro":"movie"})]:
+                if price>=threshold:
+                    rentals.check_options(price,fields)
+                else:
+                    with self.assertRaises(accounts.Problem):
+                        rentals.check_options(price,fields)
+        with patch.object(accounts,"local_test_login",return_value={"id":"local","email":"local@example.test"}):
+            user=self.login("local")
+        token=self.api("orders",dict(self.order,package_price=399000),user)["token"]
+        order=self.api("order/"+token,headers=user)
+        self.assertEqual(order["package_price"],99000)
+        self.api("upload/"+token+"/film",b"0000ftyp",{**user,"X-Version":"0"},403)
+
+    def test_auth_recovery_flow(self):
+        def provider(endpoint,body=None,token=None,method=None):
+            if endpoint=="settings":
+                return {"external":{"google":True}}
+            if endpoint.startswith("recover?"):
+                self.assertEqual(body["code_challenge_method"],"s256")
+                return {}
+            if endpoint=="token?grant_type=pkce":
+                self.assertTrue(body["code_verifier"])
+                return {"access_token":"account@example.test"}
+            if method=="PUT":
+                self.assertEqual(token,"account@example.test")
+                return {}
+            return fake_identity(endpoint,body,token)
+        with patch.object(accounts,"supabase",provider):
+            self.assertTrue(self.api("auth/providers")["google"])
+            self.assertIn("provider=google",self.api("auth/google",{})["url"])
+            self.api("auth/recover",{"email":"account@example.test"})
+            self.assertTrue(self.api("auth/callback",{"code":"test-code"},self.cookie)["recovery"])
+            self.api("auth/password",{"password":"example-test-password"},self.cookie)
+            self.api("mine",headers=self.cookie,status=401)
+
     def test_r2_customer_media(self):
         bucket=fake_bucket()
         bucket.probe()
@@ -379,8 +521,8 @@ class StoreTest(unittest.TestCase):
         import secrets
         self.api("admin/settings",self.payment,self.admin)
         catalog=self.api("catalog")
-        self.assertEqual(len(catalog["prices"]),280)
-        for design in (221, 250, 251, 280):
+        self.assertEqual(len(catalog["prices"]),290)
+        for design in (221, 250, 251, 280, 281, 290):
             price=catalog["prices"][str(design)]
             self.assertEqual(self.api("quote",dict(self.order,template=design,price=price))["price"],price)
         coupon={"code":"HAMAY","percent":25,"end":"2099-01-01"}

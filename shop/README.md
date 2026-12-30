@@ -2,7 +2,7 @@
 
 ## Kho riêng Cloudflare R2
 
-Máy chủ Python lưu tệp khách hàng trên R2 nếu đã cấu hình. SQLite giữ đơn hàng, ngày hết hạn, phản hồi, dung lượng và mã tệp. Ảnh có sẵn của 280 mẫu vẫn nằm trong dự án. GitHub Pages chỉ chạy bản xem thử, không nhận tệp thật.
+Máy chủ Python lưu tệp khách hàng trên R2 nếu đã cấu hình. SQLite giữ đơn hàng, ngày hết hạn, phản hồi, dung lượng và mã tệp. Ảnh có sẵn của 290 mẫu vẫn nằm trong dự án. GitHub Pages chỉ chạy bản xem thử, không nhận tệp thật.
 
 ### Kết nối lần đầu
 
@@ -43,12 +43,20 @@ Giá tại thời điểm tạo đơn quyết định gói, trước khi áp d�
 | Giá từ | Gói | Ảnh album | Quyền lợi thêm |
 | --- | --- | ---: | --- |
 | 99.000đ | Tinh khôi | 4 | Hiệu ứng, nhạc có sẵn, xác nhận tham dự |
-| 149.000đ | Thanh nhã | 8 | MP3 riêng tối đa 12 MB |
-| 199.000đ | Ánh kim | 12 | MP4 tối đa 40 MB |
-| 249.000đ | Điện ảnh | 16 | Tùy chọn phim mở đầu |
+| 149.000đ | Thanh nhã | 8 | Bảng màu, nhạc riêng tối đa 12 MB |
+| 199.000đ | Ánh kim | 12 | Kiểu chữ, MP4 tối đa 40 MB |
+| 249.000đ | Điện ảnh | 16 | Bố trí các phần, tùy chọn phim mở đầu |
 | 299.000đ | Dạ tiệc | 20 | Album kể chuyện theo chương |
 | 349.000đ | Chân dung | 24 | Album lật trang và ảnh kết thiệp |
 | 399.000đ | Dấu ấn | 24 | Bộ ba ảnh kỷ niệm và bố cục vòm lá vàng hoặc tạp chí |
+
+### Hải Nguyễn Signature
+
+Gói cưới Dấu ấn 399.000đ có ánh sáng theo giờ, lời chúc ngày cưới và bản tải PNG minh họa cùng chủ đề. Mức giá này áp dụng mặc định cho HN-259, HN-280 và bộ Signature. Khi quản trị viên đổi giá, đơn cũ giữ quyền lợi theo giá gói lúc mua. Cả gói Chân dung và Dấu ấn đều có tối đa 24 ảnh album.
+
+10 mẫu HN-S01 đến HN-S10 dùng mã nội bộ 281–290 và giá niêm yết ban đầu 399.000đ. Xem cả bộ ở `/shop/#signatureShowcase`. Các nút thời điểm trong bản xem thử chỉ thay đổi khung xem hiện tại.
+
+Ở chế độ tự động, thiệp cưới Dấu ấn dùng múi giờ Việt Nam. Buổi sáng bắt đầu lúc 6h, hoàng hôn từ 12h và buổi tối từ 18h. Lời chúc hiện suốt ngày cưới từ 0h đến trước 0h hôm sau, kể cả khi chủ thiệp chọn ánh sáng cố định. Bản gửi khách lấy ngày từ trường ngày cưới của đơn hàng.
 
 Khi thay đổi quyền lợi, cập nhật `js/folio.js` cùng `shop/rentals.py` và chạy `node shop/check_catalog.cjs`, `python -m unittest discover -s shop`.
 
@@ -65,7 +73,7 @@ python shop/server.py
 
 ## Bộ sưu tập và khách mời
 
-30 mẫu cưới từ NG-251 đến NG-280 thuộc 10 bộ sưu tập. Thứ tự bán chạy lấy tối đa 12 mã có đơn đã thanh toán. Danh sách vừa xem chỉ lưu 12 mã mẫu gần nhất trên trình duyệt.
+30 mẫu cưới từ HN-251 đến HN-280 thuộc 10 bộ sưu tập. Thứ tự bán chạy lấy tối đa 12 mã có đơn đã thanh toán. Danh sách vừa xem chỉ lưu 12 mã mẫu gần nhất trên trình duyệt.
 
 Chủ thiệp mở Thiệp của tôi, chọn đơn đang hoạt động rồi mở mục Tạo lời mời riêng cho từng khách. Tên, nhóm và nội dung được ghi trong phần sau dấu # của liên kết. Bất kỳ ai có liên kết đều xem và thay đổi được nội dung này. Đây là cách cá nhân hóa lời chào, không xác thực danh tính người phản hồi.
 
@@ -79,6 +87,10 @@ Khi thêm mẫu, giữ mã cũ để các đường dẫn đã gửi vẫn mở 
 
 ## Tài khoản khách
 
+**Thiệp của tôi** có tìm kiếm theo tên, mã đơn, mẫu, mục Cùng sửa, mẫu đã lưu, thông báo, hồ sơ và dung lượng sử dụng. Trái tim trước khi đăng nhập lưu trên trình duyệt. Khi đăng nhập, danh sách lấy từ tài khoản. Trong **Hồ sơ** có thể đổi mật khẩu và kết thúc những phiên khác của cửa hàng.
+
+Để dùng Google và khôi phục mật khẩu, cấu hình URL chuyển hướng trong Supabase Auth khớp tuyệt đối với địa chỉ cửa hàng, ví dụ `http://127.0.0.1:8765/shop/`. Trên máy chủ công khai đặt `NEP_DOMAIN` trùng tên miền HTTPS. Khi đã cấu hình Google OAuth trong Supabase, cửa hàng tự hiển thị nút Google. Mở liên kết khôi phục bằng đúng trình duyệt đã gửi yêu cầu. Cả hai luồng sử dụng PKCE.
+
 Máy chủ gọi Supabase Auth bằng địa chỉ dự án và khóa publishable trong `accounts.py`. Có thể thay giá trị mặc định bằng `SUPABASE_URL` và `SUPABASE_PUBLISHABLE_KEY`. Dùng email và mật khẩu từ 10 ký tự để đăng ký, xác nhận qua email rồi đăng nhập lại ở cửa hàng. Khi có tên miền, đặt Site URL trong Supabase Auth trỏ tới cửa hàng để khách quay lại đúng nơi sau khi xác nhận. Phiên đăng nhập có hiệu lực tối đa một giờ và kết thúc khi máy chủ khởi động lại.
 
 ## Nhận tiền và cấp quyền
@@ -89,6 +101,11 @@ Máy chủ gọi Supabase Auth bằng địa chỉ dự án và khóa publishabl
 4. Thời hạn mặc định là 30 ngày từ lúc xác nhận. Có thể chọn 1 đến 3650 ngày. Tạm dừng giữ nguyên mốc hết hạn. Gia hạn tính từ mốc hết hạn hoặc từ hiện tại nếu đã hết hạn, đồng thời gỡ tạm dừng. Bản nháp vẫn cần chủ thiệp bật chia sẻ. Các đơn cũ đã trả tiền chưa có hạn được cấp 30 ngày từ lần nâng cấp đầu tiên.
 
 ## Chỉnh thiệp
+
+- Bản nháp nội dung lưu riêng cho từng người sửa. Khi mở lại có thể nạp hoặc bỏ nháp. Nhấn **Lưu thiệp** để ghi bản chính. Chủ thiệp có thể nạp lại 12 phiên bản nội dung gần nhất. Lịch sử không sao chép tệp hay thay đổi quyền chia sẻ.
+- **Người cùng chỉnh sửa** cho phép một tài khoản đã đăng nhập cửa hàng cùng sửa nội dung và thay ảnh, nhạc hoặc phim trong gói. Mục **Cùng sửa** của người được cấp quyền hiển thị thiệp này. Chỉ chủ thiệp được xuất bản, sửa link riêng, thay thông tin nhận tiền mừng, quản lý thùng rác và xem danh sách phản hồi. Nếu có người lưu trước, hãy mở lại để kiểm tra thay đổi.
+- **Đổi mẫu hoặc nhân bản** tạo biểu mẫu đơn mới cùng loại sự kiện. Sao chép tên, ngày, địa điểm, lời mời và các trường nội dung tương thích. Đơn mới có giá riêng. Không mang theo quyền lợi, thông tin ngân hàng, danh sách khách hay tệp của đơn trước.
+- Tệp xóa bằng trình sửa nằm trong thùng rác 30 ngày và vẫn tính dung lượng. Thay trực tiếp một tệp sẽ đưa tệp cũ vào hàng chờ dọn. Với tệp lớn, giữ trình sửa mở để tiếp tục tải từng phần khi kết nối trở lại. Mỗi tài khoản tải một tệp lớn tại một thời điểm. Dữ liệu tải dở được dọn sau một giờ, bản nháp sau 30 ngày.
 
 Mỗi đơn mới gắn với một tài khoản Supabase. Vào **Thiệp của tôi**, chọn đơn đã được kích hoạt, chọn **Chỉnh sửa thiệp**. Để sửa riêng tư, bỏ chọn chia sẻ và lưu trước. Thêm hoặc xóa tệp có hiệu lực ngay. Bấm **Lưu thiệp** để lưu thứ tự album, bản nhạc đã chọn và thông tin lễ. Dùng **Xem trước** để kiểm tra. Chỉ gửi link mời cho khách dự lễ. Ai có link đều xem được nội dung đã chia sẻ, bao gồm thông tin mừng cưới và ảnh.
 

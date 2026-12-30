@@ -106,7 +106,7 @@
     const detected = [...basePhotos];
 
     // Tự động tìm thêm 7.jpg ... 24.jpg trong media/4-album/
-    for (let i = basePhotos.length + 1; !state.shop?.album && i <= (state.shop?.tier?.photos??24); i++) {
+    for (let i = basePhotos.length + 1; !state.shop && i <= 24; i++) {
       const candidateJpg = `media/4-album/${i}.jpg`;
       if (await fileExists(candidateJpg)) {
         detected.push({ id: `auto_${i}`, src: candidateJpg, caption: `Khoảnh khắc ${i}` });
@@ -697,7 +697,7 @@
         screen.dispatchEvent(new Event("openingfinished"));
       };
       const motionChanged=e=>{if(!e.detail)finishOpening();};
-      const timer=setTimeout(finishOpening,weddingMotion.enabled?1850:0);
+      const timer=setTimeout(finishOpening,weddingMotion.enabled&&!state.shop?.objectOpened?1850:0);
       document.addEventListener("motionchange",motionChanged);
     });
 
@@ -725,16 +725,16 @@
   }
 
   async function initFilmShowcase() {
-    if(state.shop?.tier?.video===false)return;
+    if(state.shop?.tier?.video===false || $("#film")?.hidden)return;
     const videoEl = $("#weddingFilmVideo");
     const embedEl = $("#weddingFilmEmbed");
     const slideEl = $("#cinemaSlideshow");
     const heroVideoBg = $("#heroVideoBg");
 
     const localVideoUrl = state.film?.videoFile || "media/6-video/phim-cuoi.mp4";
-    const embedUrl = toEmbedUrl(state.film?.videoUrl || "");
+    const embedUrl = state.shop ? "" : toEmbedUrl(state.film?.videoUrl || "");
 
-    if (state.shop?.film || await fileExists(localVideoUrl)) {
+    if (state.shop?.film || (!state.shop && await fileExists(localVideoUrl))) {
       hasCustomVideo = true;
       videoEl.src = localVideoUrl;
       videoEl.hidden = false;
@@ -832,16 +832,84 @@
   // ------------------------------------------------------------------------
   // DOWNLOAD PERSONALIZED INVITATION PNG
   // ------------------------------------------------------------------------
+  // The top wedding plan carries the invitation artwork into the guest's saved PNG.
+  // Only the local illustration is decoded. Names and venue stay on the canvas.
+  async function drawWeddingPrint(ctx,styles) {
+    const shop=state.shop;
+    const en=shop.language==="en";
+    const svg=Folio.signatureFor(shop.id)?Folio.signatureScene(shop.id):Folio.landscape(Folio.journeyFor(shop.id));
+    const illustration=new Image();
+    illustration.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
+      svg.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" '));
+    await Promise.all([illustration.decode(),document.fonts.ready]);
+    const ink=styles.getPropertyValue("--pen").trim(),foil=styles.getPropertyValue("--plate").trim();
+    const paper=styles.getPropertyValue("--vellum").trim();
+    ctx.fillStyle=paper;
+    ctx.fillRect(0,0,1080,1480);
+    ctx.strokeStyle=foil;
+    ctx.lineWidth=3;
+    ctx.strokeRect(38,38,1004,1404);
+    ctx.lineWidth=1;
+    ctx.strokeRect(50,50,980,1380);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(82,82,916,458,[225,225,0,0]);
+    ctx.clip();
+    ctx.drawImage(illustration,82,82,916,458);
+    ctx.restore();
+    ctx.stroke();
+    ctx.textAlign="center";
+    ctx.fillStyle=ink;
+    const text=(value,y,size,face="PaperRoman,Georgia,serif")=>{
+      ctx.font=size+"px "+face;
+      ctx.fillText(value,540,y,872);
+    };
+    const guest=guestInfo.name||shop.guest;
+    text(guest?(en?"With love to ":"Kính mời ")+guest:(en?"SAVE THE DATE":"LỄ THÀNH HÔN"),637,34);
+    const names=state.hero.coupleNames.split(/\s*&\s*/);
+    if(names.length===2){
+      text(names[0],773,97);
+      text("&",847,58);
+      text(names[1],955,97);
+    }else text(state.hero.coupleNames,840,96);
+    ctx.fillStyle=foil;
+    ctx.fillRect(392,1021,296,3);
+    ctx.fillStyle=ink;
+    text(state.envelope.dateText,1122,56);
+    const venue=shop.venue||(!shop.inviteKey&&!shop.personal?"Diamond Palace · 11:30":"");
+    ctx.font="32px Arial,sans-serif";
+    const lines=[""];
+    for(const word of venue.trim().split(/\s+/)){
+      const last=lines.length-1,phrase=(lines[last]+" "+word).trim();
+      if(lines[last]&&ctx.measureText(phrase).width>858&&last<4)lines.push(word);
+      else lines[last]=phrase;
+    }
+    lines.forEach((line,i)=>text(line,1212+42*i,32,"Arial,sans-serif"));
+  }
+
   function initDownloadCard() {
     const btn = $("#downloadCardBtn");
     if (!btn) return;
-    btn.addEventListener("click", () => {
+    const illustrated=state.shop?.tier?.liveWedding;
+    if(illustrated)btn.textContent=state.shop.language==="en"?"Save illustrated card (PNG)":"Lưu thiệp minh họa (PNG)";
+    btn.addEventListener("click", async () => {
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1480;
       const ctx = canvas.getContext("2d");
 
       const styles = getComputedStyle(document.documentElement);
+      if(illustrated){
+        btn.disabled=true;
+        try{
+          await drawWeddingPrint(ctx,styles);
+          saveInvitation(canvas);
+          return;
+        }catch{
+          // If SVG decoding is unavailable, keep the standard printable invitation.
+          ctx.resetTransform();
+        }finally{btn.disabled=false}
+      }
       const bg = styles.getPropertyValue("--bg").trim() || "#faf7f2";
       const primary = styles.getPropertyValue("--primary").trim() || "#22201e";
       const accent = styles.getPropertyValue("--accent").trim() || "#b89861";
@@ -911,6 +979,9 @@
       ctx.fillText("“Tình yêu không phải là nhìn nhau,", 540, 1275);
       ctx.fillText("mà là cùng nhau nhìn về một hướng.”", 540, 1318);
 
+      saveInvitation(canvas);
+    });
+    function saveInvitation(canvas){
       const link = document.createElement("a");
       const safeName = (guestInfo.name || "thiep-cuoi").replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, "-");
       link.download = `thiep-cuoi-${safeName}.png`;
@@ -918,8 +989,8 @@
       link.click();
 
       playSfx("success");
-      showToast("Đã tải tấm thiệp mời cá nhân hóa (PNG)!");
-    });
+      showToast(state.shop?.language==="en"?"Invitation saved (PNG)":"Đã tải thiệp mời cá nhân hóa (PNG)!");
+    }
   }
 
   // ------------------------------------------------------------------------
@@ -1089,7 +1160,7 @@
     currentLightboxIndex = (index + galleryPhotos.length) % galleryPhotos.length;
     const p = galleryPhotos[currentLightboxIndex];
     const image = $("#lightboxImg");
-    image.src = p.src;
+    image.src = window.Folio?.fullPhoto(p.src) || p.src;
     const modal=$("#lightboxModal");
     image.alt=p.caption || (document.documentElement.lang==="en"?"Wedding photo":"Ảnh cưới");
     modal.querySelector(".photoCount").textContent=(currentLightboxIndex+1)+" / "+galleryPhotos.length;

@@ -152,108 +152,6 @@ h1 em { color: var(--terracotta); font-weight: 400; font-style: italic; }
 }
 .textBtn:hover { color: var(--terracotta); border-color: var(--terracotta); }
 
-.hero-stats {
-  display: flex;
-  gap: 32px;
-  margin-top: 34px;
-  padding-top: 22px;
-  border-top: 1px solid rgba(170, 145, 122, 0.24);
-}
-.hero-stats div { display: grid; gap: 2px; }
-.hero-stats strong { font: 600 26px/1 Wedding, PaperRoman,Georgia, serif; color: var(--terracotta); }
-.hero-stats span { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-
-/* Hero visual stage */
-.still {
-  position: relative;
-  min-height: 410px;
-  overflow: hidden;
-  background: linear-gradient(125deg, #f3dfd5, #f9eee4 50%, #e6d5c8);
-}
-.photoPrint {
-  position: absolute;
-  width: 55%;
-  height: 70%;
-  top: 6%;
-  left: 36%;
-  transform: rotate(9deg);
-  background: #fdf6ec url(../images/hero.jpg) center/cover;
-  border: 9px solid #fffaf2;
-  border-bottom-width: 24px;
-  box-shadow: 4px 14px 26px rgba(128, 96, 76, 0.16);
-  transition: background-image 0.4s ease, filter 0.35s ease;
-}
-.heroPaper {
-  position: absolute;
-  top: 19%;
-  left: 9%;
-  width: 46%;
-  height: 62%;
-  background: #fffcf7;
-  color: #7c5c52;
-  transform: rotate(-10deg);
-  display: grid;
-  place-content: center;
-  text-align: center;
-  outline: 1px solid #d4bea8;
-  outline-offset: -10px;
-  box-shadow: 6px 12px 24px rgba(128, 96, 76, 0.15);
-  transition: background 0.35s ease, color 0.35s ease, border-radius 0.35s ease, transform 0.35s ease;
-}
-.heroPaper small { font-size: 8px; font-weight: 700; letter-spacing: 0.2em; }
-.heroPaper hr { width: 34px; border: 0; border-top: 1px solid #d4bfa6; margin: 12px auto; }
-.heroPaper strong { font: clamp(28px, 3vw, 46px)/1 Script, cursive; }
-.heroPaper span { font: 15px Wedding, PaperRoman,Georgia, serif; margin: 10px auto 0; letter-spacing: 0.16em; }
-.seal {
-  position: absolute;
-  bottom: 16%;
-  left: 45%;
-  width: 56px;
-  height: 54px;
-  border-radius: 48%;
-  border: 3.5px double #f2d5be;
-  background: #c47a66;
-  display: grid;
-  place-items: center;
-  color: #fff6ea;
-  font: 28px Script, cursive;
-  transform: rotate(-11deg);
-  box-shadow: 2px 5px 12px rgba(140, 92, 72, 0.24);
-}
-.branch { position: absolute; width: 34%; top: -3%; right: -3%; opacity: 0.65; }
-
-.hero-bottom-bar {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  z-index: 3;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  pointer-events: none;
-}
-.hero-look-caption {
-  pointer-events: auto;
-  background: rgba(255, 252, 247, 0.92);
-  backdrop-filter: blur(10px);
-  padding: 7px 12px;
-  border-radius: 10px;
-  min-width: 0;
-  flex: 0 1 auto;
-  box-shadow: 0 4px 14px rgba(120, 92, 72, 0.12);
-}
-.hero-look-caption small {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--terracotta);
-}
-.hero-look-caption span { font-size: 12px; color: #6e6055; line-height: 1.3; display: block; }
-
 /* Catalog header & controls */
 .catalogHead, .tools, .row {
   display: flex;
@@ -381,9 +279,6 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, PaperRoman,Georgia, serif;
 }
 .open:hover .sample-cta { text-decoration: underline; }
 
-/* ==========================================================================
-   BASE ART CONTAINER + 5 LIGHT TEXTURE PATTERNS
-   ========================================================================== */
 .art {
   aspect-ratio: 1.48;
   background: var(--ground);
@@ -394,290 +289,6 @@ h2 { font: 500 clamp(34px, 3.6vw, 54px)/1.12 Wedding, PaperRoman,Georgia, serif;
   color: var(--ink);
   container-type: inline-size;
 }
-.pat-wash {
-  background:
-    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 55%),
-    radial-gradient(circle at 86% 84%, color-mix(in srgb, var(--ink) 16%, transparent), transparent 58%),
-    var(--ground);
-}
-.pat-linen {
-  background:
-    repeating-linear-gradient(0deg, rgba(160, 140, 120, 0.05) 0 1px, transparent 1px 10px),
-    repeating-linear-gradient(90deg, rgba(160, 140, 120, 0.05) 0 1px, transparent 1px 10px),
-    var(--ground);
-}
-.pat-stripe {
-  background:
-    repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent) 0 8px, transparent 8px 22px),
-    var(--ground);
-}
-.pat-dots {
-  background:
-    radial-gradient(color-mix(in srgb, var(--ink) 18%, transparent) 1.1px, transparent 1.2px) 0 0 / 16px 16px,
-    var(--ground);
-}
-.pat-archlines {
-  background:
-    radial-gradient(circle at 50% 110%, transparent 40%, color-mix(in srgb, var(--accent) 32%, transparent) 40.5% 41.5%, transparent 42%),
-    radial-gradient(circle at 50% 110%, transparent 56%, color-mix(in srgb, var(--ink) 14%, transparent) 56.5% 57.5%, transparent 58%),
-    var(--ground);
-}
-
-.tpl { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
-.tpl small { font-size: 2.05cqw; letter-spacing: 0.2em; font-weight: 700; text-transform: uppercase; opacity: 0.86; }
-.tpl time { font: 2.65cqw Wedding, PaperRoman,Georgia, serif; letter-spacing: 0.12em; opacity: 0.9; }
-.tpl-rule { display: block; width: 16cqw; height: 1px; background: currentColor; opacity: 0.45; margin: 2cqw auto; }
-
-/* 1. POSTER — Sunlit full-bleed photo with soft warm translucent band (NO BLACK) */
-.tpl-poster { position: relative; }
-.tpl-photo-bg {
-  position: absolute; inset: 0;
-  background: var(--pic) var(--pos) / cover;
-  transition: transform 0.5s ease;
-}
-.open:hover .tpl-photo-bg { transform: scale(1.04); }
-.tpl-poster-scrim {
-  position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(255,250,244,0.06) 0%, rgba(255,248,240,0.42) 52%, color-mix(in srgb, var(--ink) 78%, var(--ground)) 100%);
-}
-.tpl-poster-copy {
-  position: absolute; inset: auto 7cqw 6cqw;
-  color: #fffdf9; text-align: left;
-  display: grid; gap: 1.2cqw;
-  text-shadow: 0 2px 12px color-mix(in srgb, var(--ink) 45%, transparent);
-}
-.tpl-poster-copy strong { font: 600 7.4cqw/1.02 Wedding, PaperRoman,Georgia, serif; }
-.tpl-poster-copy em { font: 0.9em Script, cursive; color: #fff4df; }
-
-/* 2. SPLIT — Bright diptych (photo / pastel-ink panel) */
-.tpl-split {
-  display: grid;
-  grid-template-columns: 48% 52%;
-  place-items: stretch;
-  width: 100%; height: 100%;
-}
-.tpl-split-photo {
-  width: 100%; height: 100%; min-width: 0; min-height: 0;
-  background: var(--pic) var(--pos) / cover;
-}
-.tpl-split-panel {
-  width: 100%; height: 100%; min-width: 0; min-height: 0;
-  background: color-mix(in srgb, var(--ink) 88%, var(--ground));
-  color: #fffdf9;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 5cqw 4cqw;
-  gap: 1.4cqw;
-}
-.tpl-split-panel small { font-size: 1.9cqw; line-height: 1.25; }
-.tpl-split-panel strong { font: 500 5.4cqw/1.08 Wedding, PaperRoman,Georgia, serif; margin: 0.8cqw 0; overflow-wrap: anywhere; }
-.tpl-split-panel em { font: 1em Script, cursive; color: #fff4df; }
-.art4 .tpl-split { grid-template-columns: 52% 48%; }
-.art4 .tpl-split-panel { order: -1; }
-
-/* 3. ARCH — Cathedral arched window photo + ivory frame */
-.tpl-arch { padding: 3.4cqw; }
-.tpl-arch-card {
-  width: 62%; height: 95%;
-  background: var(--paper);
-  border-radius: 999px 999px 8px 8px;
-  padding: 2cqw 2cqw 2.2cqw;
-  display: flex; flex-direction: column; align-items: center;
-  box-shadow: 0 8px 20px rgba(130, 100, 80, 0.14);
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  overflow: hidden;
-}
-.tpl-arch-window {
-  width: 100%; flex: 1 1 60%; min-height: 48%;
-  background: var(--pic) var(--pos) / cover;
-  border-radius: 999px 999px 4px 4px;
-}
-.tpl-arch-copy {
-  flex: 0 0 auto;
-  text-align: center;
-  padding: 1.8cqw 0.8cqw 0.4cqw;
-  display: flex; flex-direction: column; gap: 0.5cqw;
-  width: 100%;
-}
-.tpl-arch-copy small { font-size: 1.7cqw; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tpl-arch-copy strong { font: 4.5cqw/1.05 Script, cursive; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tpl-arch-copy time { font-size: 2.1cqw; }
-
-/* 4. MINIMAL — Airy typographic layout with oversized pastel monogram */
-.tpl-minimal {
-  background: var(--paper);
-  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
-  margin: 4cqw;
-  width: calc(100% - 8cqw);
-  height: calc(100% - 8cqw);
-  padding: 4.2cqw 5cqw;
-  display: flex; flex-direction: column; justify-content: space-between;
-  align-items: center; text-align: center;
-}
-.tpl-min-top { font-size: 2cqw; letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.76; }
-.tpl-min-mono {
-  font: 500 18cqw/0.85 Wedding, PaperRoman,Georgia, serif;
-  color: color-mix(in srgb, var(--ink) 78%, var(--accent));
-  letter-spacing: -0.04em;
-}
-.tpl-min-bottom {
-  width: 100%;
-  display: flex; justify-content: space-between; align-items: baseline;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
-  padding-top: 2cqw;
-}
-.tpl-min-bottom strong { font: 600 3.5cqw Wedding, PaperRoman,Georgia, serif; }
-
-/* 5. CHAMPAGNE — Luminous pearl card with double gold hairline frame (REPLACED dark velvet) */
-.tpl-champagne {
-  padding: 4.2cqw;
-  background: linear-gradient(145deg, #fffdf8, color-mix(in srgb, var(--accent) 44%, #f8f1e6));
-}
-.tpl-champ-frame {
-  width: 100%; height: 100%;
-  border: 1.2px solid color-mix(in srgb, var(--ink) 50%, var(--accent));
-  outline: 1px solid color-mix(in srgb, var(--accent) 75%, white);
-  outline-offset: -5px;
-  background: rgba(255, 253, 248, 0.72);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  color: var(--ink); text-align: center; padding: 3cqw;
-}
-.tpl-champ-crest {
-  width: 11cqw; height: 11cqw;
-  border-radius: 50%;
-  border: 1px solid var(--ink);
-  background: var(--ground);
-  display: grid; place-items: center;
-  font: 600 3.8cqw Wedding, PaperRoman,Georgia, serif;
-  color: var(--ink);
-  margin-bottom: 2cqw;
-}
-.tpl-champ-frame strong { font: 6.2cqw/1.05 Script, cursive; margin: 1.2cqw 0 0.5cqw; }
-
-/* 6. MAGAZINE — Editorial cover with bold date numeral */
-.tpl-magazine {
-  background: var(--paper);
-  display: grid;
-  grid-template-rows: 58% 42%;
-  place-items: stretch;
-  width: 100%; height: 100%;
-}
-.tpl-mag-photo {
-  width: 100%; height: 100%; min-height: 0;
-  background: var(--pic) var(--pos) / cover;
-}
-.tpl-mag-info {
-  width: 100%; height: 100%; min-height: 0;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 2.2cqw 5cqw; gap: 3cqw;
-  border-top: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
-}
-.tpl-mag-date { display: flex; align-items: baseline; gap: 1.2cqw; color: var(--ink); }
-.tpl-mag-date b { font: 600 10.5cqw/0.85 Wedding, PaperRoman,Georgia, serif; }
-.tpl-mag-date span { font: 600 2.2cqw/1.1 Arial, sans-serif; opacity: 0.76; }
-.tpl-mag-names { text-align: right; }
-.tpl-mag-names strong { font: 600 4.3cqw/1.02 Wedding, PaperRoman,Georgia, serif; display: block; margin-top: 0.8cqw; }
-
-/* 7. MEDALLION — Botanical oval frame with delicate sprig */
-.tpl-medallion { position: relative; }
-.tpl-med-oval {
-  width: 56%; height: 84%;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 1.5px solid color-mix(in srgb, var(--ink) 65%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--accent) 90%, transparent);
-  outline-offset: -6px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 4cqw;
-  z-index: 1;
-  box-shadow: 0 8px 20px rgba(130, 100, 80, 0.12);
-}
-.tpl-med-oval strong { font: 5.5cqw/1.04 Script, cursive; margin: 1.6cqw 0; }
-.tpl-med-orn { color: var(--accent); font-size: 3.4cqw; margin-bottom: 1.2cqw; }
-.tpl-med-sprig {
-  position: absolute; width: 34%; right: -2%; top: -4%;
-  opacity: 0.65; transform: rotate(12deg); pointer-events: none;
-}
-
-/* 8. POLAROID — Layered photo print + overlapping ticket stub */
-.tpl-polaroid { position: relative; }
-.tpl-pol-shot {
-  position: absolute;
-  width: 48%; height: 78%;
-  left: 9%; top: 10%;
-  background: var(--pic) var(--pos) / cover;
-  border: 2cqw solid #fffefb;
-  border-bottom-width: 5cqw;
-  transform: rotate(-6deg);
-  box-shadow: 0 8px 18px rgba(128, 96, 76, 0.16);
-}
-.tpl-pol-ticket {
-  position: absolute;
-  width: 48%; right: 7%; bottom: 16%;
-  background: var(--paper);
-  border-left: 1.2cqw solid var(--ink);
-  padding: 3.5cqw 3.8cqw;
-  box-shadow: 0 10px 22px rgba(128, 96, 76, 0.14);
-  transform: rotate(3deg);
-  display: grid; gap: 1.2cqw;
-}
-.tpl-pol-ticket strong { font: 600 4.3cqw/1.08 Wedding, PaperRoman,Georgia, serif; }
-
-/* 9. DUOTONE — Bright pastel geometric color-block card */
-.tpl-duotone { position: relative; background: #fffdf9; overflow: hidden; }
-.tpl-duo-block {
-  position: absolute;
-  inset: 0 42% 0 0;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--ink) 78%, var(--ground)), color-mix(in srgb, var(--accent) 70%, var(--ink)));
-  border-radius: 0 0 20cqw 0;
-}
-.tpl-duo-photo {
-  position: absolute;
-  width: 42%; height: 72%;
-  right: 6%; top: 14%;
-  background: var(--pic) var(--pos) / cover;
-  border-radius: 14cqw 2cqw 14cqw 2cqw;
-  box-shadow: 0 8px 18px rgba(128, 96, 76, 0.16);
-}
-.tpl-duo-copy {
-  position: absolute;
-  left: 6%; top: 16%; width: 42%;
-  color: #fffdf9;
-  display: grid; gap: 1.4cqw;
-}
-.tpl-duo-copy strong { font: 600 5.4cqw/1.02 Wedding, PaperRoman,Georgia, serif; }
-.tpl-duo-copy em { display: block; font: 0.9em Script, cursive; color: #fff4e0; }
-
-/* 10. HEIRLOOM — Centered letterpress card with pastel wax seal */
-.tpl-heirloom { padding: 4cqw; }
-.tpl-heir-sheet {
-  width: 68%; height: 84%;
-  background: var(--paper);
-  border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--accent) 78%, transparent);
-  outline-offset: -5px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 3cqw; position: relative;
-  box-shadow: 0 10px 24px rgba(130, 100, 80, 0.12);
-}
-.tpl-heir-sheet strong { font: 6.4cqw/1.02 Script, cursive; margin: 1cqw 0 2cqw; }
-.tpl-seal {
-  position: absolute;
-  right: -3.2cqw; bottom: -2.4cqw;
-  width: 9.5cqw; height: 9.5cqw;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #fff9ef;
-  border: 0.8cqw double var(--accent);
-  display: grid; place-items: center;
-  font: 700 2.6cqw Wedding, PaperRoman,Georgia, serif;
-  font-style: normal;
-  box-shadow: 0 4px 10px rgba(128, 92, 72, 0.22);
-}
-
 #more {
   display: flex;
   background: var(--surface);
@@ -696,7 +307,6 @@ footer {
   font-size: 13.5px;
 }
 footer .brand { font-size: 24px; color: #564a42; }
-.footer-note { font-size: 13px; }
 
 /* Dialog & Forms */
 dialog {
@@ -725,13 +335,6 @@ dialog .art { margin: 18px 0; border-radius: 12px; }
 button:disabled { opacity: 0.55; cursor: wait; }
 [hidden] { display: none !important; }
 
-.particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
-.particles i {
-  position: absolute; left: var(--x); top: var(--y);
-  font: var(--size) PaperRoman,Georgia, serif; color: var(--ink);
-  animation: var(--move) 4s var(--d) infinite ease-in-out;
-}
-
 /* Responsive */
 @media (max-width: 900px) {
   #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -739,11 +342,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 @media (max-width: 720px) {
   .hero { grid-template-columns: 1fr; margin: 16px 0 38px; }
-  .still { min-height: 310px; }
-  .hero-stats { gap: 22px; margin-top: 24px; }
   .catalogHead { align-items: stretch; flex-direction: column; }
   .search { min-width: 0; }
-  .footer-note { display: none; }
 }
 @media (max-width: 560px) {
   .bar { height: 62px; }
@@ -752,10 +352,6 @@ button:disabled { opacity: 0.55; cursor: wait; }
   .bar nav button { font-size: 12.5px; }
   .intro { padding: 28px 22px; }
   h1 { font-size: 54px; margin: 16px 0 14px; }
-  .still { min-height: 250px; }
-  .hero-look-caption { max-width: 52%; padding: 5px 9px; }
-  .hero-look-caption span { display: none; }
-  .heroPaper strong { font-size: 28px; }
   #grid { gap: 20px 10px; }
   .row strong { font-size: 19px; }
   .heart { width: 29px; height: 29px; right: 6px; top: 6px; font-size: 17px; }
@@ -765,20 +361,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .particles i { animation: none !important; opacity: 0.3; }
 }
-
-/* Particle animations */
-@keyframes fx0 { 0% { opacity: 0; transform: translate(-18px, -110px) rotate(-30deg); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: translate(20px, 105px) rotate(80deg); } }
-@keyframes fx1 { 0% { opacity: 0; transform: rotate(0) translateX(20px); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: rotate(360deg) translateX(20px); } }
-@keyframes fx2 { 0% { opacity: 0; transform: translateY(65px) scale(0.5); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: translateY(-85px) scale(1.25); } }
-@keyframes fx3 { 0% { opacity: 0; transform: rotate(-35deg) translateX(-12px); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: rotate(35deg) translateX(18px); } }
-@keyframes fx4 { 0% { opacity: 0; transform: scale(0.2); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: scale(1.6); } }
-@keyframes fx5 { 0% { opacity: 0; transform: translateX(-100px); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: translateX(120px); } }
-@keyframes fx6 { 0% { opacity: 0; transform: rotate(-80deg) translateY(40px); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: rotate(90deg) translateY(40px); } }
-@keyframes fx7 { 0% { opacity: 0; transform: scale(0.35) translateX(-10px); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: scale(1.4) translateX(52px); } }
-@keyframes fx8 { 0% { opacity: 0; transform: translate(-55px, 18px) skew(-12deg); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: translate(55px, -30px) skew(15deg); } }
-@keyframes fx9 { 0% { opacity: 0; transform: translateY(45px) rotate(-120deg); } 25%, 70% { opacity: 0.68; } 100% { opacity: 0; transform: translateY(-60px) rotate(180deg); } }
 
 #workspace section { border-top: 1px solid #e4dbcd; padding: 22px 0; margin-top: 18px; }
 #message:not(:empty) { position: sticky; bottom: 12px; padding: 12px 18px; background: var(--sage); color: white; border-radius: 8px; }
@@ -963,26 +546,6 @@ dialog:has(.compare-grid) { width: min(980px, 95vw); }
 }
 .to-top:hover { background: var(--sage); color: #fffdf9; }
 
-/* Quiz trigger button & 3-step style finder modal */
-.quiz-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 20px;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--terracotta);
-  border: 1px solid #e6d1c2;
-  font-weight: 600;
-  font-size: 14px;
-  box-shadow: 0 4px 14px rgba(132, 102, 82, 0.08);
-  transition: transform 0.2s, border-color 0.2s, background 0.2s;
-}
-.quiz-trigger:hover {
-  transform: translateY(-1px);
-  border-color: var(--terracotta);
-  background: #fff6f1;
-}
 dialog:has(.quiz-box) { width: min(720px, 95vw); }
 .quiz-box { display: grid; gap: 18px; margin-top: 8px; }
 .quiz-progress {
@@ -1037,70 +600,6 @@ dialog:has(.quiz-box) { width: min(720px, 95vw); }
 .quiz-card h3 { font: 600 20px/1.15 Wedding, PaperRoman,Georgia, serif; color: #4f443c; }
 .quiz-card small { font-size: 12px; color: var(--muted); }
 .quiz-card .primary { padding: 9px 14px; font-size: 13px; margin-top: auto; }
-
-/* Value propositions strip */
-.value-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin: -34px 0 54px;
-}
-.value-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 16px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 18px rgba(132, 102, 82, 0.05);
-}
-.value-item span {
-  flex: 0 0 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #f5ede2;
-  color: var(--terracotta);
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-}
-.value-item strong { display: block; font-size: 13.5px; color: #4f443c; line-height: 1.25; }
-.value-item small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-@media (max-width: 960px) { .value-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -18px; } }
-@media (max-width: 560px) { .value-strip { grid-template-columns: 1fr; margin: 12px 0 32px; gap: 8px; } }
-
-/* Recipe spec pills inside card meta */
-.card-recipe {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-}
-.card-recipe i {
-  font-style: normal;
-  font-size: 10.5px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #f5efe6;
-  color: #77685c;
-  border: 1px solid #ebe2d4;
-}
-
-/* Hot / New badges inside card tag row */
-.promo-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-left: 4px;
-}
-.promo-badge.is-hot { background: #fde8e2; color: #b65344; border: 1px solid #f2c4b8; }
-.promo-badge.is-new { background: #e8f2ea; color: #4c7554; border: 1px solid #c5dcc8; }
 
 /* Order VietQR & Live RSVP Dashboard */
 .vietqr-box {
@@ -1189,41 +688,23 @@ body:not(.adminBody) .hero {
 .hero .lead {font-size:15px;max-width:330px;color:#543c34}
 .hero .heroActions {gap:22px;margin-top:24px}
 .hero .textBtn {color:#642533;border-color:#995f57}
-.hero-demo {
-  position:absolute;bottom:23px;right:26px;
-  background:#fffaf2ee;border-radius:40px;color:#672432;
-  font-weight:600;font-size:14px;padding:12px 21px;
-  box-shadow:0 4px 14px #51281529;transition:transform .25s;
-}
-.hero-demo:hover{transform:translateY(-3px)}
 .hero .dark:hover,.primary:hover {background:#591b28}
 #catalog,#process,#faq {scroll-margin-top:85px}
 #catalog .catalogHead {align-items:center;gap:16px}
 #catalog h2 {font:500 clamp(36px,3.2vw,50px)/1.1 Wedding,serif;color:#392520;margin:0}
-.landscapes {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin:22px 0 18px}
-.scene-blossom {--position:0% 0%}
-.scene-coast {--position:100% 0%}
-.scene-rose {--position:0% 100%}
-.scene-lotus {--position:100% 100%}
-.scene-silk {--position:84% 50%}
 .landscape {
   position:relative;isolation:isolate;overflow:hidden;
-  aspect-ratio:1.63;display:flex;justify-content:center;align-items:flex-end;
-  border-radius:6px;background:#e7d7c4;padding:0;
+  border-radius:6px;
 }
-.landscape::before,.art::before {
+.art::before {
   content:"";position:absolute;pointer-events:none;
   width:102%;height:auto;aspect-ratio:1;
   left:-1%;top:50%;translate:0 -50%;
   background:url(../images/gardens.webp) var(--position) / 201% 201%;
   transition:scale .65s;
 }
-.landscape::before {z-index:-1}
-.scene-silk::before {background-image:url(../images/stationery.webp);background-size:cover}
-.landscape:hover::before {scale:1.06}
 .landscape span {width:100%;color:white;font:600 clamp(18px,1.7vw,25px)/1.2 Wedding,serif;padding:26% 6px 14px;background:linear-gradient(transparent,#2a130bbb);text-shadow:0 1px 4px #25150b}
 .landscape[aria-pressed=true] {outline:2px solid var(--sage);outline-offset:4px}
-.landscape[aria-pressed=true]::after {content:"✓";position:absolute;right:9px;top:9px;background:white;color:var(--sage);border-radius:50%;width:24px;line-height:24px}
 #catalog .filters {margin:0;gap:6px}
 #catalog .filters button {padding:8px 13px}
 #catalog .filters em {display:none}
@@ -1252,9 +733,6 @@ body:not(.adminBody) .hero {
   .hero .intro {max-width:45%}
   .hero h1 {font-size:48px}
   .hero .lead{max-width:225px;font-size:14px}
-  .landscapes {gap:10px}
-  .landscape {aspect-ratio:1.1}
-  .landscape span{font-size:17px}
 }
 @media(max-width:720px){
   body:not(.adminBody) .bar {height:61px;gap:6px}
@@ -1268,11 +746,10 @@ body:not(.adminBody) .hero {
   .hero h1 {font-size:54px;margin:12px 0}
   .hero .lead {margin:auto;max-width:320px;font-size:14px}
   .hero .heroActions {margin:16px 0 0;gap:18px}
-  .hero-demo {bottom:12px;right:12px;font-size:12px;padding:9px 14px}
   #catalog .catalogHead {flex-direction:row;gap:12px}
   #catalog h2 {font-size:33px}
   #randomBtn {font-size:12px}
-  .landscapes {grid-template-columns:repeat(5,140px);overflow-x:auto;scroll-snap-type:x proximity;margin:10px -4vw 14px;padding:6px 4vw 10px}
+  .landscapes {scroll-snap-type:x proximity;padding:6px 4vw 10px}
   .landscape {scroll-snap-align:center}
   #catalog .search {width:100%}
   #catalog .filters {flex-wrap:wrap}
@@ -1290,10 +767,6 @@ body:not(.adminBody) .hero {
   @keyframes shopEntrance{from{opacity:0;translate:0 12px}}
 }
 
-.art:is(.is-poster,.is-split,.is-magazine,.is-champagne,.is-heirloom,.is-minimal,.is-duotone) .tpl {
-  width:84%;height:83%;box-shadow:2px 6px 17px #462a2438;background-color:var(--paper);
-}
-.art .tpl-minimal {background-color:var(--paper)}
 .photo-choice{display:flex;align-items:center;gap:12px;padding:12px;background:#f2ede4;border-radius:8px;margin:14px 0}
 .photo-choice img{width:60px;height:68px;object-fit:cover;border-radius:5px}
 .photo-choice label{flex:1}
@@ -1303,9 +776,6 @@ body:not(.adminBody) .hero {
 @media(max-width:570px) {
   #grid .tile .row {display:grid;justify-items:start;gap:5px}
   #grid .tile .row strong {font-size:21px;line-height:1.13}
-  .tile .card-recipe {gap:4px}
-  .tile .card-recipe i {background:none;padding:0;white-space:normal;border:0;font-size:11px}
-  .tile .card-recipe i + i::before {content:" · "}
   #grid .tile .tile-actions {margin-top:auto;padding-top:9px}
   .tile .open{padding-bottom:10px}
   .tile .sample-cta {font-size:13px;margin:0;padding:4px 0}
