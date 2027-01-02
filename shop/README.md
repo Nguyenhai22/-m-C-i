@@ -45,9 +45,9 @@ Giá tại thời điểm tạo đơn quyết định gói, trước khi áp d�
 | 99.000đ | Tinh khôi | 4 | Hiệu ứng, nhạc có sẵn, xác nhận tham dự |
 | 149.000đ | Thanh nhã | 8 | Bảng màu, nhạc riêng tối đa 12 MB |
 | 199.000đ | Ánh kim | 12 | Kiểu chữ, MP4 tối đa 40 MB |
-| 249.000đ | Điện ảnh | 16 | Bố trí các phần, tùy chọn phim mở đầu |
-| 299.000đ | Dạ tiệc | 20 | Album kể chuyện theo chương |
-| 349.000đ | Chân dung | 24 | Album lật trang và ảnh kết thiệp |
+| 249.000đ | Điện ảnh | 16 | Bố trí các phần, tùy chọn phim mở đầu và lịch tháng tương tác |
+| 299.000đ | Dạ tiệc | 20 | Album kể chuyện theo chương và khung cảnh ở lịch hẹn |
+| 349.000đ | Chân dung | 24 | Chuyện tình vuốt từng trang cho thiệp cưới, album lật trang và ảnh kết thiệp |
 | 399.000đ | Dấu ấn | 24 | Bộ ba ảnh kỷ niệm và bố cục vòm lá vàng hoặc tạp chí |
 
 ### Hải Nguyễn Signature
@@ -107,7 +107,13 @@ Máy chủ gọi Supabase Auth bằng địa chỉ dự án và khóa publishabl
 - **Đổi mẫu hoặc nhân bản** tạo biểu mẫu đơn mới cùng loại sự kiện. Sao chép tên, ngày, địa điểm, lời mời và các trường nội dung tương thích. Đơn mới có giá riêng. Không mang theo quyền lợi, thông tin ngân hàng, danh sách khách hay tệp của đơn trước.
 - Tệp xóa bằng trình sửa nằm trong thùng rác 30 ngày và vẫn tính dung lượng. Thay trực tiếp một tệp sẽ đưa tệp cũ vào hàng chờ dọn. Với tệp lớn, giữ trình sửa mở để tiếp tục tải từng phần khi kết nối trở lại. Mỗi tài khoản tải một tệp lớn tại một thời điểm. Dữ liệu tải dở được dọn sau một giờ, bản nháp sau 30 ngày.
 
-Mỗi đơn mới gắn với một tài khoản Supabase. Vào **Thiệp của tôi**, chọn đơn đã được kích hoạt, chọn **Chỉnh sửa thiệp**. Để sửa riêng tư, bỏ chọn chia sẻ và lưu trước. Thêm hoặc xóa tệp có hiệu lực ngay. Bấm **Lưu thiệp** để lưu thứ tự album, bản nhạc đã chọn và thông tin lễ. Dùng **Xem trước** để kiểm tra. Chỉ gửi link mời cho khách dự lễ. Ai có link đều xem được nội dung đã chia sẻ, bao gồm thông tin mừng cưới và ảnh.
+Mở **Thiệp của tôi → Sửa thiệp** trên đơn đã kích hoạt.
+
+1. Trong **Nội dung**, chọn ngày và giờ. Kiểm tra dòng ngày giờ tiếng Việt dưới hai ô rồi nhập địa điểm. Nếu thiệp cũ đã ghi giờ ngay trong địa chỉ, hãy kiểm tra lại giờ trước khi gửi.
+2. Mở **Kiểm tra** để xem các mục đã điền. Chạm vào một dòng để chuyển đến ô tương ứng. Giờ, ảnh bìa và lời ngỏ là tùy chọn.
+3. Mở **Xem trước**, chọn phần muốn xem rồi bật **Chạm sửa**. Chạm vào vùng có viền nét đứt để quay về đúng ô nhập hoặc ảnh. Tắt **Chạm sửa** để thử tương tác như khách mời.
+
+Để sửa riêng tư, vào **Chia sẻ**, bỏ chọn **Mở link thiệp cho khách mời** và lưu trước. Thêm hoặc xóa tệp có hiệu lực ngay. Bấm **Lưu thiệp** để lưu thứ tự album, bản nhạc đã chọn và thông tin lễ. Dùng **Xem trước** để kiểm tra. Chỉ gửi link mời cho khách dự lễ. Ai có link đều xem được nội dung đã chia sẻ, bao gồm thông tin mừng cưới và ảnh.
 
 Ảnh được xử lý trên trình duyệt thành JPEG. Mỗi đơn có tối đa 24 ảnh album, một MP3 tối đa 12 MB và một MP4 tối đa 40 MB. Khi thiệp hết hạn, máy chủ chặn link, ảnh, nhạc, phim, gửi phản hồi và chỉnh sửa. Các tệp đã tải về trước đó vẫn ở thiết bị khách.
 
@@ -149,7 +155,7 @@ Máy chủ tạo bản sao SQLite trong thư mục backups thuộc NEP_DATA lúc
 
 ## Link riêng và ảnh chia sẻ
 
-Trong **Thiệp của tôi → Chỉnh sửa thiệp → Đường dẫn riêng**, nhập 4 đến 54 ký tự gồm chữ thường không dấu, số và gạch nối. Lưu và bật chia sẻ. Ví dụ ở máy cục bộ là `http://localhost:8765/minh-anh`. Liên kết gốc theo mã thiệp vẫn chạy. Đường dẫn cũ bị giữ riêng cho đơn khi đổi tên. Tên đường dẫn ngắn dễ đoán, chỉ dùng khi chấp nhận thiệp công khai. Thông tin khách được đặt sau dấu #. Máy chủ xuất thẻ Open Graph cho đường dẫn riêng. Mặc định dùng ảnh hoa. Chỉ dùng ảnh bìa thật trong thẻ og:image nếu chủ thiệp chọn. Nền tảng chia sẻ có thể lưu bản xem trước.
+Trong **Thiệp của tôi → Sửa thiệp → Chia sẻ → Đường dẫn riêng**, nhập 4 đến 54 ký tự gồm chữ thường không dấu, số và gạch nối. Lưu và bật chia sẻ. Ví dụ ở máy cục bộ là `http://localhost:8765/minh-anh`. Liên kết gốc theo mã thiệp vẫn chạy. Đường dẫn cũ bị giữ riêng cho đơn khi đổi tên. Tên đường dẫn ngắn dễ đoán, chỉ dùng khi chấp nhận thiệp công khai. Thông tin khách được đặt sau dấu #. Máy chủ xuất thẻ Open Graph cho đường dẫn riêng. Mặc định dùng ảnh hoa. Chỉ dùng ảnh bìa thật trong thẻ og:image nếu chủ thiệp chọn. Nền tảng chia sẻ có thể lưu bản xem trước.
 
 Khi triển khai đặt NEP_DOMAIN, dùng HTTPS và chuyển tiếp cả /ten-thiep và /ten-thiep/cover.jpg cho máy chủ cửa hàng. Không dùng chuyển hướng tĩnh thay thế hai đường dẫn này. Kiểm tra trên tên miền thật sau khi DNS hoạt động.
 

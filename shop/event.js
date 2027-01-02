@@ -474,6 +474,19 @@
   });
   Atelier.setup({guest:fields.get("guest"),note:fields.get("note"),id:template.id,language:en?"en":"vi",effect:extra.effect,teaser:fields.get("edition")==="teaser",
     letterPhotos:photos,letterDate:dateLine,letterCover:()=>heroSource},get("eventReply"));
+  Atelier.dateCard(document.querySelector(".eventLetter .when"),template.paper,date,en);
+  const samplePart=fields.get("edition")==="preview"&&!owner&&fields.get("sampleSection");
+  const previewPart=owner&&fields.get("edition")==="review"?fields.get("reviewSection"):samplePart;
+  if(!invite&&["hero","letter","gallery","film","reply"].includes(previewPart)){
+    if(!openedForReel){buildReel();openedForReel=true}
+    gate.hidden=true;
+    gate.inert=true;
+    content.hidden=false;
+    opened=true;
+    updateControls();
+    revealSections();
+    InviteScene.reviewSection(previewPart,false);
+  }
   get("eventReply").onsubmit=async e=>{
     e.preventDefault();
     const form=e.target, fields=Object.fromEntries(new FormData(form)),button=form.querySelector("button:not([type])");

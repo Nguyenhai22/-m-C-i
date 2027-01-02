@@ -1,0 +1,242 @@
+/* The invitation's date uses real text so long names, translations and touch editing work. */
+html[data-date-layout] #mainContent #events .event-card.dateCard,
+html[data-date-layout] #eventBody .eventLetter .when.dateCard{
+  --edgeColor:color-mix(in srgb,var(--plate) 67%,transparent);
+  --pale:color-mix(in srgb,var(--vellum) 36%,#fffaf3);
+  --margin:clamp(20px,3.8vw,38px);
+  display:flex;flex-direction:column;gap:0;align-items:center;text-align:center;
+  padding:var(--margin);min-width:0;position:relative;isolation:isolate;
+  background:var(--pale);color:var(--pen);border:1px solid var(--edgeColor);outline:none
+}
+html[data-date-layout] #eventBody .eventLetter .when.dateCard{width:100%;--margin:clamp(12px,3vw,25px)}
+html[data-date-layout] #mainContent #events .dateCard .event-badge{
+  font:600 11px/1.45 Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em;margin:0 0 9px;padding:0;border:0
+}
+html[data-date-layout] #mainContent #events .dateCard h3{margin:0;font-size:clamp(25px,2.4vw,35px);text-align:center}
+html[data-date-layout] #mainContent #events .dateCard .event-location,
+html[data-date-layout] #eventBody .eventLetter .when.dateCard>p{
+  text-align:center;margin:0 0 16px;font:500 clamp(17px,1.65vw,21px)/1.44 PaperRoman,Georgia,serif;
+  color:var(--detailInk);overflow-wrap:anywhere;max-width:100%;text-wrap:balance
+}
+html[data-date-layout] #eventBody .eventLetter .when.dateCard>p:last-child{margin-bottom:4px}
+html[data-date-layout] #events .dateCard .event-actions{width:100%;max-width:440px;padding-top:5px}
+html[data-date-layout] #events .dateCard .event-map-wrap{width:100%}
+html[data-date-layout] #events .dateCard .printedDate,
+html[data-date-layout] #eventBody .when.dateCard .printedDate{
+  display:flex;align-items:center;flex-direction:column;position:relative;
+  gap:13px;width:100%;max-width:370px;margin:19px auto 16px;line-height:1;
+  font:500 16px/1.2 PaperRoman,Georgia,serif;color:var(--pen);letter-spacing:normal;text-transform:none
+}
+html[data-date-layout] #eventBody .when.dateCard .printedDate{margin-top:0}
+.dateInk{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:100%;color:inherit}
+.dateInk>span{display:block;line-height:1.2;min-width:0;text-wrap:balance}
+.dateInk .dateWeek,.dateInk .dateMonth{font-size:clamp(15px,1.35vw,19px);font-style:italic;text-transform:capitalize}
+.dateInk .dateNumber{font:500 clamp(44px,5vw,64px)/1 PaperRoman,Georgia,serif;letter-spacing:-.04em;padding:1px 13px 5px;border-inline:1px solid var(--edgeColor);font-variant-numeric:lining-nums}
+.dateInk .dateHour{grid-column:1/-1;justify-self:center;font:600 14px/1.3 Arial,sans-serif;letter-spacing:.14em;margin-top:4px;font-variant-numeric:tabular-nums}
+.dateSeal,.replyCrest{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;color:var(--plate);pointer-events:none}
+.dateSeal::before,.dateSeal::after,.replyCrest::before,.replyCrest::after{content:"";width:18%;height:1px;background:currentColor;opacity:.65}
+.dateSeal .engraving,.replyCrest .engraving{display:block;width:36px;height:36px;flex:none}
+.replyCrest{margin:0 auto 18px}
+.replyCrest .engraving{width:43px;height:43px}
+html[data-date-layout] #rsvp .replySlip,html[data-date-layout] #eventBody #eventReply.replySlip{position:relative;isolation:isolate}
+
+/* Eight typesettings for the same date. */
+[data-date-layout=column] .dateInk,[data-date-layout=fold] .dateInk{grid-template-columns:auto 1fr;column-gap:16px;width:fit-content;max-width:100%;text-align:left}
+[data-date-layout=column] .dateNumber,[data-date-layout=fold] .dateNumber{grid-column:1;grid-row:1/3;border-left:0;padding-left:0}
+[data-date-layout=column] .dateHour,[data-date-layout=fold] .dateHour{grid-column:1/-1;justify-self:stretch;text-align:center;padding-top:10px;border-top:1px solid var(--edgeColor)}
+[data-date-layout=fold] .dateNumber{background:var(--pen);border:0;box-shadow:5px 5px var(--silk);color:var(--vellum);padding:5px 12px 9px;border-radius:2px 2px 20px}
+[data-date-layout=oval] .dateNumber,[data-date-layout=ring] .dateNumber{display:grid;place-items:center;min-width:1.6em;aspect-ratio:1;border-radius:50%;border:1px solid var(--plate);padding:0 0 .1em}
+[data-date-layout=oval] .dateNumber{aspect-ratio:4/5;border:3px double var(--edgeColor);font-style:italic}
+[data-date-layout=ring] .dateNumber{box-shadow:inset 0 0 0 3px var(--pale),inset 0 0 0 4px var(--edgeColor);background:var(--vellum)}
+[data-date-layout=bar] .dateInk{border-block:1px solid var(--edgeColor);padding:13px 0}
+[data-date-layout=bar] .dateNumber{border:0}
+[data-date-layout=ticket] .dateInk{grid-template-columns:auto minmax(0,1fr);text-align:left;column-gap:12px;padding:13px 0;border-block:1px dashed var(--plate)}
+[data-date-layout=ticket] .dateNumber{grid-row:1/3;grid-column:1;padding-left:0;border-width:0 1px 0 0;border-style:dashed}
+[data-date-layout=ticket] .dateHour{grid-column:2;justify-self:start;letter-spacing:.07em;margin:0}
+[data-date-layout=plaque] .dateInk{width:fit-content;max-width:100%;grid-template-columns:1fr;gap:4px}
+[data-date-layout=plaque] .dateNumber{border:0;font-style:italic}
+[data-date-layout=plaque] .dateWeek{text-transform:uppercase;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.15em}
+[data-date-layout=ruler] .dateInk{padding-inline:4%;border-block:3px double var(--edgeColor);padding-block:12px}
+[data-date-layout=ruler] .dateNumber{grid-column:1;grid-row:1;border:0;padding:0;font-weight:600}
+[data-date-layout=ruler] .dateWeek{grid-column:2;grid-row:1;border-inline:1px solid var(--plate);padding:6px 10px}
+[data-date-layout=ruler] .dateMonth{grid-column:3}
+[data-date-layout=ruler] .dateHour{background:var(--pen);color:var(--vellum);padding:4px 12px;border-radius:2px}
+@media(max-width:440px){
+  .dateInk{gap:7px}
+  .dateInk .dateWeek,.dateInk .dateMonth{font-size:15px}
+  [data-date-layout=ruler] .dateInk{padding-inline:0}
+  [data-date-layout=ruler] .dateWeek{max-width:80px}
+  .dateInk .dateNumber{font-size:41px}
+}
+@media(max-width:350px){
+  .dateInk .dateNumber{font-size:34px}
+  .dateInk .dateWeek,.dateInk .dateMonth{font-size:14px}
+}
+/* The material follows the purchased price even when a model is repriced. */
+html[data-tier="0"][data-date-layout] #mainContent #events .dateCard.event-card,
+html[data-tier="0"][data-date-layout] #eventBody .eventLetter .when.dateCard{
+  border-width:1px 0;border-radius:0;box-shadow:none;background:var(--paperLight)
+}
+[data-tier="0"] .dateSeal .engraving{width:26px;height:26px}
+[data-tier="1"] :is(.dateCard,.replySlip)::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--plate) 0 19px,transparent 20px),linear-gradient(315deg,var(--silk) 0 26px,transparent 27px);
+  border-radius:inherit;pointer-events:none
+}
+[data-tier="1"] .dateInk{color:var(--pen);background:var(--vellum);padding:14px 9px;box-shadow:5px 5px 0 var(--silk);margin-bottom:6px}
+:is([data-tier="2"],[data-tier="6"]) :is(.dateSeal,.replyCrest) .engraving{
+  width:54px;height:54px;border:1px solid var(--plate);border-radius:50%;padding:8px;
+  color:var(--pen);background:linear-gradient(125deg,#efcc88,#fff6de 38%,#e6bd75 61%,#fff4c4);
+  outline:1px solid var(--plate);outline-offset:3px;box-shadow:0 7px 12px #70291015
+}
+html[data-tier="2"][data-date-layout] #mainContent #events .event-card.dateCard,
+html[data-tier="2"][data-date-layout] #eventBody .eventLetter .when.dateCard{
+  border:3px double var(--edgeColor);background:linear-gradient(125deg,var(--pale),var(--vellum),var(--pale))
+}
+[data-tier="3"] :is(.dateCard,.replySlip){box-shadow:5px 5px var(--silk),10px 10px 0 -1px var(--plate)!important}
+[data-tier="3"] .dateSeal::before,[data-tier="3"] .dateSeal::after{height:5px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px)}
+.dateCard .monthSheet{width:min(100%,300px);margin:0 auto 14px;position:relative;text-align:center}
+.monthSheet summary{display:inline-flex;align-items:center;gap:9px;list-style:none;color:var(--pen);cursor:pointer;padding:10px 6px;font:600 13px/1.4 Arial,sans-serif}
+.monthSheet summary::-webkit-details-marker{display:none}
+.monthSheet summary::after{content:"";border:solid currentColor;border-width:0 1px 1px 0;width:6px;height:6px;transform:translateY(-2px) rotate(45deg)}
+.monthSheet[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.monthSheet[open]{border-block:1px solid var(--edgeColor);padding-bottom:12px}
+.sheetTitle{font:500 22px/1.5 PaperRoman,Georgia,serif;text-transform:capitalize}
+.sheetDays{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;row-gap:4px;margin-top:10px}
+.sheetDays :is(span,mark,small){justify-self:center;font:400 14px/1 Arial,sans-serif;color:var(--pen)}
+.sheetDays small{padding-bottom:6px;font-weight:700;font-size:11px}
+.sheetDays :is(span,mark){width:min(30px,100%);aspect-ratio:1;display:grid;place-items:center}
+.sheetDays mark{border-radius:50%;background:var(--pen);color:var(--vellum);outline:1px solid var(--plate);outline-offset:1px}
+.dateScene{position:relative;display:block;width:100%;aspect-ratio:2.4;max-width:480px;margin:0 auto 18px;overflow:hidden;border-radius:48% 48% 0 0 / 85% 85% 0 0;isolation:isolate;outline:1px solid var(--edgeColor);outline-offset:4px}
+.dateScene :is(.placePainting,.eventPainting,.journeyArt,.sigScene,.datePortrait){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%;margin:0;max-width:none}
+[data-tier="4"] .dateScene{border-bottom:4px solid var(--plate)}
+[data-tier="4"] .dateScene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 24%,var(--pale) 24% 25%,transparent 25% 75%,var(--pale) 75% 76%,transparent 76%);pointer-events:none}
+[data-tier="4"] .replyCrest::before,[data-tier="4"] .replyCrest::after{border-block:1px solid;height:5px;background:transparent}
+[data-tier="5"] .dateScene{width:min(72%,260px);aspect-ratio:5/4;border:6px solid var(--pale);border-bottom-width:15px;border-radius:0;rotate:-3deg;box-shadow:8px 8px var(--silk),7px 14px 24px #74401224;margin:6px auto 28px}
+[data-tier="5"] .replyCrest .engraving{background:var(--vellum);rotate:-6deg;outline:1px solid;outline-offset:4px}
+html[data-tier="6"][data-date-layout] #mainContent #events .event-card.dateCard,
+html[data-tier="6"][data-date-layout] #eventBody .eventLetter .when.dateCard{
+  background:linear-gradient(150deg,var(--vellum),var(--pale) 50%,var(--vellum));border-radius:6px;
+  outline:1px solid var(--edgeColor);outline-offset:-8px;box-shadow:0 14px 38px #5122161f
+}
+[data-tier="6"] .dateScene{aspect-ratio:2;border-radius:0;outline:3px double var(--plate)}
+[data-tier="6"][data-surface=garden] .dateScene{border-radius:50% 50% 0 0 / 70% 70% 0 0}
+.dateInitials{position:absolute;z-index:1;bottom:6%;left:50%;translate:-50% 0;white-space:nowrap;color:var(--vellum);background:var(--pen);border:1px solid #ffdd96;font:500 14px/1.4 PaperRoman,Georgia,serif;letter-spacing:.16em;padding:3px 16px;border-radius:40px}
+[data-tier="6"] .replySlip{box-shadow:0 10px 32px #47210520,inset 0 0 0 5px var(--vellum),inset 0 0 0 6px var(--plate)!important}
+@media(min-width:840px){
+  html[data-tier="5"] #mainContent #events .event-card.dateCard:only-child{
+    display:grid;grid-template-columns:42% minmax(0,1fr);column-gap:7%;align-content:center;justify-items:center
+  }
+  html[data-tier="5"] .dateCard:only-child>*{grid-column:2}
+  html[data-tier="5"] #events .dateCard:only-child .dateScene{grid-column:1;grid-row:1/7;width:100%;aspect-ratio:3/4}
+  html[data-tier="5"] #events .dateCard:only-child .event-map-wrap{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-entrance=rise]{--printIn:markRise}
+  html[data-entrance=unroll]{--printIn:markDrop}
+  html[data-entrance=iris]{--printIn:markTurn}
+  html[data-entrance=tilt]{--printIn:markTilt}
+  html[data-entrance=sweep]{--printIn:markSweep}
+  html[data-entrance=dawn]{--printIn:markLight}
+  html:not(.motion-off) .dateCard.inScene .dateSeal path{animation:traceMark 1.4s .2s ease-out backwards}
+  html:not(.motion-off) .dateCard.inScene .dateNumber{animation:var(--printIn) .85s .08s cubic-bezier(.18,.75,.24,1) backwards}
+  html:not(.motion-off) .monthSheet[open] .sheetDays{transform-origin:top;animation:calendarTurn .48s ease-out}
+  html:not(.motion-off) .dateCard.inScene .dateScene{animation:sceneLift 1.25s cubic-bezier(.16,.77,.19,1)}
+  html:not(.motion-off) .replySlip.is-visible .replyCrest path{animation:traceMark 1.35s .15s ease-out backwards}
+}
+@keyframes calendarTurn{from{opacity:0;transform:perspective(620px) rotateX(-70deg)}}
+@keyframes sceneLift{from{clip-path:inset(0 50% 0 50%);opacity:0}to{clip-path:inset(0);opacity:1}}
+/* Story prints and the opening portrait carry the same mark as the date. */
+html[data-tier] :is(.hero-ornament,.section-divider) .engraving{display:block;width:34px;height:34px;flex:none}
+.portraitPin .engraving{width:72%;height:72%}
+.signatureCrest .engraving{width:100%}
+html[data-tier]:has(.dateCard.inScene) :is(#petalsCanvas,.atmosphere){opacity:.18}
+.dateInk .dateMonth,.dateInk .dateWeek{font-weight:600}
+html[data-tier] #mainContent #story .timeline-media{position:relative;isolation:isolate}
+html[data-tier] #mainContent #story .timeline-media:has(.placePainting){aspect-ratio:1.5}
+#timelineContainer .timeline-media .placePainting,
+#timelineContainer .timeline-media .placePainting :is(.eventPainting,.sigScene){position:absolute;display:block;inset:0;width:100%;height:100%;border-radius:inherit}
+html[data-tier] #timelineContainer .timeline-date:empty{display:none}
+#timelineContainer .storyNumber{
+  position:absolute;top:14px;left:14px;z-index:2;min-width:39px;padding:7px;
+  text-align:center;font:500 17px/1.2 PaperRoman,Georgia,serif;letter-spacing:.04em;
+  color:var(--pen);background:var(--vellum);border:1px solid var(--plate);border-radius:50%
+}
+[data-tier="1"] #story .timeline-media{border:7px solid var(--paperLight);outline:1px solid var(--plate);box-shadow:7px 7px var(--silk)!important}
+[data-tier="2"] #story .storyNumber{background:linear-gradient(135deg,#e4ad62,#fff5cc,#dda355);box-shadow:0 2px 7px #39180341}
+html[data-tier="3"] #story .timeline-media{border-block:12px solid var(--pen);border-radius:0!important;aspect-ratio:16/9;padding:0}
+html[data-tier="3"] #story .storyNumber{border-radius:2px;padding:3px 12px;color:#ffecbd;background:var(--pen)}
+html[data-tier="4"] #story .timeline-media{border-radius:50% 50% 4px 4px / 35% 35% 0 0!important;outline:3px double var(--plate);outline-offset:4px}
+html[data-tier="4"] #story .storyNumber{inset:auto auto 10px 50%;translate:-50% 0}
+html[data-tier] #mainContent #story .boundStory{
+  max-width:960px;margin:auto;padding:0;display:block;position:relative
+}
+#story .boundStory::before,#story .boundStory .timeline-dot,#story #timelineContainer.boundStory .timeline-item[hidden]{display:none!important}
+#story .storyIndex{display:flex;gap:10px;justify-content:center;margin:0 auto 28px}
+#story .storyIndex button{
+  display:grid;place-items:center;width:45px;height:45px;cursor:pointer;padding:0;
+  background:var(--paperLight);color:var(--pen);border:1px solid var(--plate);border-radius:50%;
+  font:600 17px/1 PaperRoman,Georgia,serif;letter-spacing:.02em
+}
+#story .storyIndex button[aria-pressed=true]{background:var(--pen);color:var(--vellum);outline:1px solid var(--plate);outline-offset:3px}
+html[data-tier] #mainContent #story .boundStory .timeline-item:not([hidden]){
+  display:grid!important;grid-template-columns:1fr 1fr;gap:0;align-items:center;
+  padding:clamp(15px,3vw,34px);width:100%;margin:0 auto;box-sizing:border-box;
+  background:var(--paperLight);border:1px solid var(--plate);border-radius:6px;
+  box-shadow:0 5px 0 -1px var(--vellum),0 6px var(--plate),0 9px var(--vellum),0 10px var(--plate),0 20px 42px #502c2221
+}
+html[data-tier] #story .boundStory .timeline-item :is(.timeline-media,.timeline-content){
+  min-width:0;width:100%;grid-column:auto;grid-row:1;order:0!important;text-align:center!important;box-sizing:border-box
+}
+html[data-tier] #story .boundStory .timeline-item .timeline-content{grid-column:2;padding:10px clamp(12px,3vw,46px);overflow-wrap:anywhere}
+html[data-tier] #story .boundStory .timeline-item .timeline-media{
+  grid-column:1;aspect-ratio:5/4;rotate:none;transform:none;box-shadow:none;padding:0;border:1px solid var(--fineLine);border-radius:3px!important
+}
+html[data-tier] #story .boundStory .timeline-item .timeline-media img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+html[data-tier="6"] #mainContent #story .boundStory .timeline-item:not([hidden]){
+  background:linear-gradient(90deg,var(--paperLight) 45%,var(--paperShade) 50%,var(--paperLight) 54%);
+  border:4px double var(--plate);outline:1px solid var(--plate);outline-offset:4px
+}
+html[data-surface=garden] #story .boundStory .timeline-item .timeline-media{border-radius:50% 50% 3px 3px / 40% 40% 0 0!important;outline:1px solid var(--plate);outline-offset:5px}
+html[data-surface=garden] #story .storyNumber{inset:auto auto 12px 50%;translate:-50% 0}
+html[data-surface=editorial] #story .boundStory .timeline-media{border-block:8px solid var(--pen)}
+html[data-surface=editorial] #story .storyIndex button{border-radius:0}
+#story .chapterMark{display:block;color:var(--plate);margin:0 auto 12px;width:45px}
+#story .chapterMark svg{display:block;width:100%}
+@media(max-width:760px){
+ html[data-tier] #mainContent #story .boundStory .timeline-item:not([hidden]){grid-template-columns:100%;background:var(--paperLight);gap:15px}
+ html[data-tier] #story .boundStory .timeline-item .timeline-content{grid-column:1;grid-row:2;padding:5px}
+ html[data-tier] #story .boundStory .timeline-item .timeline-media{max-height:40svh}
+ #story .chapterMark{width:32px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) #story .boundStory .timeline-item:not([hidden]) .timeline-media{animation:turnStory .67s cubic-bezier(.18,.85,.27,1) both;transform-origin:right}
+ html:not(.motion-off) #story .boundStory .timeline-item:not([hidden]) .timeline-content{animation:storyType .55s ease-out .1s backwards}
+ html:not(.motion-off)[data-tier="6"] #story .chapterMark path{animation:traceMark 1.2s .2s backwards}
+}
+@keyframes turnStory{from{opacity:.5;transform:perspective(1050px) rotateY(67deg)}to{transform:none}}
+@keyframes storyType{from{opacity:0;translate:0 18px}}
+/* Party invitations share the price finishes but keep the occasion's own artwork. */
+html[data-date-layout] .eventPage #eventBody .eventFrame{min-width:0}
+html[data-date-layout] .eventPage #eventBody .eventFrame h1{line-height:1.18;text-wrap:balance;font-size:clamp(38px,6.4vw,88px)}
+html[data-tier="0"] .eventPage #eventBody .eventFrame h1{font-weight:500}
+html[data-tier="1"] .eventPage #eventBody .heroPortrait .portrait{box-shadow:9px 9px color-mix(in srgb,var(--plate),transparent 28%)}
+html[data-tier="2"] .eventPage #eventBody .heroPortrait .portrait{outline:4px double var(--plate);outline-offset:5px}
+html[data-tier="3"] .eventPage #eventBody .heroPortrait .portrait{border-radius:2px;aspect-ratio:5/4}
+html[data-tier="4"] .eventPage #eventBody .heroPortrait .portrait{border-radius:50% 50% 1% 1% / 44% 44% 0 0;outline:4px double var(--plate)}
+@media(min-width:761px){
+ html:is([data-date-layout=oval],[data-date-layout=ring],[data-date-layout=column],[data-date-layout=fold]) #eventBody .heroPortrait{order:-2}
+ html:is([data-date-layout=bar],[data-date-layout=ticket]) #eventBody .eventFrame{text-align:left;border-block:1px solid var(--heroDetail);border-radius:0}
+ html:is([data-date-layout=bar],[data-date-layout=ticket]) #eventBody .eventFrame .eventEmblem{margin-inline:0}
+}
+@media(max-width:760px){
+ html:is([data-date-layout=column],[data-date-layout=bar],[data-date-layout=fold]) .eventPage #eventBody .eventHero{gap:24px}
+ html:is([data-date-layout=column],[data-date-layout=bar],[data-date-layout=fold]) #eventBody .eventHero .eventFrame{display:contents}
+ html:is([data-date-layout=column],[data-date-layout=bar],[data-date-layout=fold]) #eventBody .eventHero .heroPortrait{grid-row:auto;order:0;max-width:min(80%,350px)}
+ html:is([data-date-layout=column],[data-date-layout=bar],[data-date-layout=fold]) #eventBody .eventFrame>small{order:-3}
+ html:is([data-date-layout=column],[data-date-layout=bar],[data-date-layout=fold]) #eventBody .eventFrame>h1{order:-2;max-width:100%;margin:0}
+ html[data-date-layout=bar] #eventBody .eventFrame>p{order:-1;margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-tier]:not(.motion-off) #eventBody:not([hidden]) .eventHero .eventFrame h1{animation:storyType .75s .22s ease-out backwards}
+ html[data-tier]:not(.motion-off) #eventBody:not([hidden]) .eventHero .heroPortrait{animation:var(--printIn) .86s ease-out}
+}

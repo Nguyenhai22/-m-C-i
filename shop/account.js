@@ -19,10 +19,8 @@ function songPicker(selected, rental) {
   const hasUploaded = Boolean(tier.mp3 && rental?.slots.includes("music"));
   if (hasUploaded) tracks.upload = "Nhạc của tôi";
   else if (tier.mp3 && !rental && localMusicUrl) tracks.localPreview = "Nhạc nghe thử";
-  const quickBtn = tier.mp3
-    ? (rental
-        ? `<button type="button" id="quickMusicUpload" class="assetBtn is-primary">${hasUploaded?"Đổi nhạc riêng":"+ Tải nhạc riêng"}</button>`
-        : `<label class="assetBtn is-primary quickMusicPick">${localMusicUrl?"Đổi nhạc thử":"+ Tải nhạc thử"}<input type="file" id="tryMusicInput" accept="${AUDIO_ACCEPT}" hidden></label>`)
+  const quickBtn = tier.mp3&&!rental
+    ? `<label class="assetBtn is-primary quickMusicPick">${localMusicUrl?"Đổi nhạc thử":"+ Tải nhạc thử"}<input type="file" id="tryMusicInput" accept="${AUDIO_ACCEPT}" hidden></label>`
     : "";
   const note = tier.mp3
     ? (rental
@@ -57,12 +55,6 @@ function songPicker(selected, rental) {
     } else weddingPlayer.start(select.value);
     playing = true;
     play.textContent = "Ⅱ Dừng";
-  };
-  const qBtn = byId("quickMusicUpload");
-  if (qBtn) qBtn.onclick = () => {
-    const input = document.querySelector('#fileList input[data-slot="music"]');
-    if (input) input.click();
-    else toast("Không tìm thấy ô tải nhạc.");
   };
   const tryInput = byId("tryMusicInput");
   if (tryInput) tryInput.onchange = () => {
@@ -351,6 +343,49 @@ function guardInvite(frame,key,expires) {
 function openRental(token,data){
   customize({...data,token,slots:data.slots.slice()});
 }
+// Keep the original single venue value for older invitations and the calendar.
+function editorSchedule(form){
+  const place=form.elements.venue;
+  const label=place.closest("label");
+  const clock=document.createElement("input");
+  clock.type="time";clock.id="editClock";
+  const timeLabel=document.createElement("label");
+  timeLabel.className="field";timeLabel.append("Giờ tổ chức",clock);
+  label.firstChild.textContent="Địa điểm *";
+  place.placeholder="Tên nhà hàng, số nhà, đường, quận…";
+  const pattern=/\b([01]?\d|2[0-3])\s*[:h]\s*([0-5]\d)\b/i;
+  const toTime=m=>m?m[1].padStart(2,"0")+":"+m[2]:"";
+  let prefix="";
+  function load(value){
+    const m=value.match(pattern);
+    prefix=m?.index===0&&value.startsWith(m[0]+", ")?m[0]+", ":"";
+    place.value=value.slice(prefix.length);
+    clock.value=toTime(m);
+    validate();
+  }
+  function combined(){
+    if(!clock.value||pattern.test(place.value))return place.value;
+    return (prefix||clock.value.replace(":","h")+", ")+place.value;
+  }
+  function validate(){
+    const address=place.value.replace(pattern,"").replace(/^[,\s·-]+/,"");
+    place.setCustomValidity(!address.trim()?"Nhập địa điểm tổ chức.":combined().length>240?"Rút gọn giờ và địa điểm còn tối đa 240 ký tự.":"");
+  }
+  clock.oninput=()=>{
+    prefix="";
+    // A free-form address can already include a time, e.g. “Đón khách lúc 18h30”.
+    place.value=place.value.replace(pattern,clock.value.replace(":","h"));
+    validate();
+  };
+  place.addEventListener("input",()=>{
+    const m=place.value.match(pattern);
+    if(m){prefix="";clock.value=toTime(m)}
+    validate();
+  });
+  load(place.value);
+  return {timeLabel,clock,combined,load};
+}
+
 function rentalEditor(form,o){
   const tier=Folio.packageFor(o.package_price);
   const template = templates[o.template-1];
@@ -358,11 +393,15 @@ function rentalEditor(form,o){
   const slotURL=slot=>"api/personal/"+o.token+"/"+slot;
   const album=Array.from(new Set([...(o.extra.album||"").split(","),...o.slots])).filter(s=>s.startsWith("photo")&&o.slots.includes(s));
   if(template.kind==="wedding") form.querySelector(".extra-grid").insertAdjacentHTML("beforeend",[1,2,3,4].map(i=>`<label class="field">Chuyện tình · Mốc ${i}<textarea rows="3" maxlength="360" name="story${i}"></textarea></label>`).join(""));
-  form.querySelector(".actions").outerHTML=`<fieldset id="assets"><legend>${tier.name} · ${tier.video?"Ảnh, phim &amp; âm nhạc":tier.mp3?"Ảnh &amp; âm nhạc":"Ảnh"}</legend>
-    <p>Tệp tải lên hoặc xóa có hiệu lực ngay. Để sửa riêng tư, bỏ chọn chia sẻ rồi lưu trước khi thay ảnh.</p>
-    <label class="albumBatch">+ Thêm nhiều ảnh vào album<input type="file" id="albumUpload" accept="image/jpeg,image/png,image/webp" multiple></label>
-    <span role="status" id="batchProgress"></span><div id="fileList"></div><div id="crop"></div>
-    <p id="fileStatus" role="status"></p></fieldset>
+  form.querySelector(".actions").outerHTML=`<fieldset id="assets"><legend>Ảnh chính</legend>
+    <div id="portraitSlots" class="assetGrid"></div>
+    <div class="albumHeading"><h3>Album ảnh</h3><span id="albumCount"></span></div>
+    <label class="albumBatch albumDrop">+ Thêm nhiều ảnh<input type="file" id="albumUpload" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <span role="status" id="batchProgress"></span><div class="assetGrid" id="albumSlots"></div>
+    </fieldset>
+    <div id="giftSlots" class="assetGrid"></div>
+    <div id="soundSlots" class="assetMediaGrid"></div>
+    <div id="crop"></div><p id="fileStatus" role="status"></p>
     <fieldset class="shortAddress">
       <legend>Đường dẫn riêng</legend>
       <label class="field">Tên đường dẫn
@@ -390,37 +429,43 @@ function rentalEditor(form,o){
   slug.oninput=slugPreview;
   form.elements.names.addEventListener("input",slugPreview);
   slugPreview();
+  const schedule=editorSchedule(form);
   function readForm(){
     const {names,date,venue,published,slug,shareCover,...extra}=Object.fromEntries(new FormData(form));
     if (extra.music==="localPreview") delete extra.music;
-    return {names,date,venue,slug:(slug||"").replace(/^-|-$/g,""),shareCover:!!shareCover,published:o.shared?!!o.published:!!published,extra:{...extra,album:album.join(","),opening:extra.opening||template.openingMode},version:o.version};
+    return {names,date,venue:schedule.combined(),slug:(slug||"").replace(/^-|-$/g,""),shareCover:!!shareCover,published:o.shared?!!o.published:!!published,extra:{...extra,album:album.join(","),opening:extra.opening||template.openingMode},version:o.version};
   }
   let busy=false;
-  async function change(fn,doneMsg="Đã lưu."){
+  async function change(fn,doneMsg="Đã lưu.",media=true){
     if(busy) return;
     busy=true;
-    const buttons=[...form.querySelectorAll("button,input[type=file]")].filter(el=>!el.disabled);
+    const buttons=[...form.closest(".studioEditor").querySelectorAll("button,input[type=file]")].filter(el=>!el.disabled);
     buttons.forEach(el=>el.disabled=true);
     setStatus("Đang lưu…","busy");
-    try{ await fn(); setStatus(doneMsg,"ok"); toast(doneMsg); }
+    try{
+      if(media)await studio.mediaChange(fn);else await fn();
+      if(form.isConnected){setStatus(doneMsg,"ok");toast(doneMsg)}
+    }
     catch(err){setStatus(err.message,"error");toast(err.message);}
-    finally{busy=false;buttons.forEach(el=>el.disabled=false);assets.querySelectorAll("button,input").forEach(el=>el.disabled=false);}
+    finally{busy=false;buttons.forEach(el=>el.disabled=false);assets.querySelectorAll("[data-drop] button,[data-drop] input").forEach(el=>el.disabled=false);}
   }
   const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"Nhạc riêng (MP3/M4A/WAV) · 12 MB",film:"Video MP4 · tối đa 40 MB"};
   if(template.kind!=="wedding") for(const k of ["groom","bride","groomQR","brideQR"]) delete labels[k];
   const photoSlots=Object.keys(labels).filter(k=>!["music","film"].includes(k));
   if(o.shared&&photoSlots.includes("groomQR"))photoSlots.splice(photoSlots.indexOf("groomQR"));
   const mediaLabels={music:"nhạc nền",film:"video",cover:"ảnh bìa",groom:"ảnh chú rể",bride:"ảnh cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu"};
-  let pendingRemove="",removeTimer;
+  let pendingRemove="",removeTimer,statusTimer;
   function clearConfirm(){
     pendingRemove="";
     clearTimeout(removeTimer);
   }
   function setStatus(text,kind=""){
-    const message=form.querySelector("#fileStatus");
+    const message=form.closest(".studioEditor")?.querySelector("#fileStatus");
     if(!message)return;
     message.textContent=text;
     message.dataset.kind=kind;
+    clearTimeout(statusTimer);
+    if(kind==="ok")statusTimer=setTimeout(()=>{message.textContent=""},3800);
   }
   function fileActionText(slot,present){
     if(slot==="film") return present?"Đổi video":"+ Tải video";
@@ -468,7 +513,9 @@ function rentalEditor(form,o){
     return `<div class="asset ${present?"hasFile":""}" data-drop="${slot}" draggable="${isAlbum&&present}">
       ${isAlbum?`<span class="assetIndex">#${index+1}</span>`:""}
       <strong class="assetTitle">${labels[slot]||"Ảnh album "+(index+1)}</strong>
-      ${present?`<img alt="" src="${src}">`:`<div class="assetEmpty">Chưa có ảnh</div>`}
+      <button type="button" class="assetPick" data-replace="${slot}" aria-label="${present?"Đổi":"Tải"} ${slotFriendly(slot)}">
+        ${present?`<img alt="" src="${src}">`:`<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M3 17l5-5 5 5 4-4 4 4M18 2v6m-3-3h6"/><circle cx="10" cy="8.5" r="1.2"/></svg>Chọn ảnh`}
+      </button>
       <div class="assetActions">
         <button type="button" class="assetBtn is-primary" data-replace="${slot}">${fileActionText(slot,present)}</button>
         ${isAlbum&&present&&index>0?`<button type="button" class="assetBtn" data-move="-1" data-pos="${index}" aria-label="Đưa lên trước" title="Đưa lên trước">←</button>`:""}
@@ -480,21 +527,19 @@ function rentalEditor(form,o){
   }
   function files(){
     const free=Array.from({length:tier.photos},(_,i)=>"photo"+(i+1)).find(s=>!album.includes(s));
-    const batchLabel=form.querySelector(".albumBatch");
-    batchLabel.hidden=!free;
-    batchLabel.classList.add("albumDrop");
-    form.querySelector("#fileList").innerHTML=`
-      <h3 class="assetHeading">Ảnh chính &amp; thông tin</h3>
-      <div class="assetGrid">${photoSlots.map(slot=>tile(slot)).join("")}</div>
-      <h3 class="assetHeading">Video &amp; nhạc nền</h3>
-      <div class="assetMediaGrid">${mediaTile("film")}${mediaTile("music")}</div>
-      <h3 class="assetHeading">Album ảnh · ${album.length}/${tier.photos} ảnh</h3>
-      <div class="assetGrid">${album.map(tile).join("")}${free?tile(free,album.length):""}</div>`;
+    form.querySelector(".albumBatch").hidden=!free;
+    byId("portraitSlots").innerHTML=photoSlots.filter(s=>!s.endsWith("QR")).map(s=>tile(s)).join("");
+    const qr=byId("giftSlots");
+    if(qr)qr.innerHTML=photoSlots.filter(s=>s.endsWith("QR")).map(s=>tile(s)).join("");
+    byId("soundSlots").innerHTML=[...(tier.mp3?["music"]:[]),...(tier.video?["film"]:[])].map(mediaTile).join("");
+    byId("albumCount").textContent=album.length+" / "+tier.photos+" ảnh";
+    byId("albumSlots").innerHTML=album.map(tile).join("")+(free?tile(free,album.length):"");
     if(o.shared)form.querySelectorAll("[data-remove]").forEach(b=>b.remove());
   }
   files();
   const crop=byId("crop");
-  const assets=byId("fileList");
+  // Media controls are grouped by task, so delegate their events to the stable form.
+  const assets=form;
   function update(slot,removed){
     if (!form.isConnected) return;
     clearConfirm();
@@ -510,8 +555,8 @@ function rentalEditor(form,o){
     crop.oninput=null;
     crop.replaceChildren();
     files();
-    form.dispatchEvent(new Event("assetChange"));
-    if(busy) assets.querySelectorAll("button,input").forEach(el=>el.disabled=true);
+    form.dispatchEvent(new CustomEvent("assetChange",{detail:{slot}}));
+    if(busy) assets.querySelectorAll("[data-drop] button,[data-drop] input").forEach(el=>el.disabled=true);
   }
   function slotFriendly(slot){
     return mediaLabels[slot] || (slot.startsWith("photo")?"ảnh album":"tệp");
@@ -529,7 +574,9 @@ function rentalEditor(form,o){
       if(!isAudioFile(file)) return toast("Chỉ hỗ trợ nhạc định dạng MP3, M4A, WAV hoặc OGG.");
       return upload(file);
     }
-    cropPhoto(crop,file,upload).catch(()=>toast("Không đọc được ảnh này."));
+    if(crop.childElementCount)return toast("Hãy dùng ảnh hoặc hủy lần chỉnh ảnh trước.");
+    assets.querySelector('[data-drop="'+slot+'"]').closest(".assetGrid").before(crop);
+    cropPhoto(crop,file,upload).catch(()=>{crop.replaceChildren();toast("Không đọc được ảnh này.")});
   }
   assets.onclick=e=>{
     const replaceBtn=e.target.closest("button[data-replace]");
@@ -643,19 +690,17 @@ function rentalEditor(form,o){
   });
   assets.onchange=e=>{
     const file=e.target.files?.[0],slot=e.target.dataset.slot;
-    if(!file) return;
+    if(!file||!slot) return;
     e.target.value="";
     handleFile(slot,file);
   };
-  const studio=studioTools(form,o,readForm,album,files,update);
+  const studio=editorToolbar(form,o,readForm,album,files,update,schedule);
   byId("back").onclick=async()=>{await studio.save();o.shared?myOrders():route()};
   byId("tryCard").onclick=()=>{
     if(crop.childElementCount)return toast("Dùng ảnh hoặc hủy chỉnh ảnh trước khi xem.");
     if(!form.reportValidity()) return;
     stopSampleMusic();
-    const current={...o,...readForm()};
-    show(`<div class="wedding-view"><div class="sample-toolbar"><button id="resumeEdit" class="primary">‹ Sửa tiếp</button> Xem thử riêng tư</div><div class="frame-wrap">${weddingFrame(template,current,"review")}</div></div>`);
-    byId("resumeEdit").onclick=()=>openRental(o.token,current);
+    studio.preview();
   };
   form.onsubmit=e=>{
     e.preventDefault();
@@ -664,45 +709,77 @@ function rentalEditor(form,o){
       const {names,venue,date,extra}=readForm();
       if(!names.trim()||!venue.trim()||!date)return toast("Bổ sung tên, ngày, giờ và địa điểm trước khi chia sẻ.");
       if(extra.intro==="movie"&&!o.slots.includes("film")&&!confirm("Chưa có video riêng. Dùng cảnh mở đầu của mẫu?"))return;
-      for(const side of ["groom","bride"])if(Boolean(extra[side+"Bank"])!==Boolean(extra[side+"Account"]))return toast("Nhập đủ ngân hàng và số tài khoản nhận tiền mừng.");
+      for(const side of ["groom","bride"])if(Boolean(extra[side+"Bank"]?.trim())!==Boolean(extra[side+"Account"]?.trim())){
+        studio.reveal(form.elements[side+(extra[side+"Bank"]?.trim()?"Account":"Bank")]);
+        return toast("Nhập đủ ngân hàng và số tài khoản nhận tiền mừng.");
+      }
     }
     change(async()=>{
       await studio.commit();
       if(form.isConnected){ await (o.shared?myOrders():route());toast("Đã lưu thiệp."); }
-    });
+    },"Đã lưu thiệp.",false);
   };
 }
 async function cropPhoto(host,file,upload){
+  host.textContent="Đang mở ảnh…";
   const image=await createImageBitmap(file);
-  host.innerHTML=`<canvas></canvas>
+  if(!host.isConnected){image.close();return}
+  host.innerHTML=`<div class="cropChoices"><label>Khung ảnh<select aria-label="Khung ảnh">
+    <option value="0">Tỉ lệ gốc</option><option value="0.8">Dọc 4:5</option>
+    <option value="1">Vuông 1:1</option><option value="1.5">Ngang 3:2</option></select></label>
+    <button type="button" class="outlineBtn">↻ Xoay 90°</button></div>
+    <canvas aria-label="Ảnh sau khi cắt"></canvas>
+    <small>Phóng to rồi kéo ảnh để căn khung.</small>
     <label>Thu phóng<input type="range" min="100" max="300" value="100"></label>
-    <label>Ngang<input type="range" value="50"></label><label>Dọc<input type="range" value="50"></label>
-    <button type="button" class="outlineBtn">Xoay 90°</button> <button type="button" class="primary">Dùng ảnh</button> <button type="button" class="textBtn">Hủy</button>`;
+    <details><summary>Căn ảnh chính xác</summary>
+    <label>Ngang<input type="range" value="50"></label><label>Dọc<input type="range" value="50"></label></details>
+    <button type="button" class="primary">Dùng ảnh</button> <button type="button" class="textBtn">Hủy</button>`;
   const canvas=host.querySelector("canvas"),ctx=canvas.getContext("2d");
-  const ratio=Math.min(1,1600/Math.max(image.width,image.height));
-  canvas.width=Math.max(1,Math.round(image.width*ratio));
-  canvas.height=Math.max(1,Math.round(image.height*ratio));
-  const [zoom,x,y]=host.querySelectorAll("input");
-  let turn=0;
-  host.querySelector(".outlineBtn").onclick=()=>{turn=(turn+1)%4;host.oninput()};
-  host.oninput=()=>{
-    const cw=Math.max(1,Math.round(image.width*ratio)),ch=Math.max(1,Math.round(image.height*ratio));
-    canvas.width=turn%2?ch:cw;canvas.height=turn%2?cw:ch;
-    const w=image.width*100/zoom.value,h=image.height*100/zoom.value;
-    ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(turn*Math.PI/2);
-    ctx.drawImage(image,(image.width-w)*x.value/100,(image.height-h)*y.value/100,w,h,-cw/2,-ch/2,cw,ch);
+  const [zoom,x,y]=host.querySelectorAll("input"),format=host.querySelector("select");
+  let turn=0,drag=null,panX=0,panY=0;
+  host.querySelector(".outlineBtn").onclick=()=>{
+    turn=(turn+1)%4;
+    const oldX=x.value;x.value=100-y.value;y.value=oldX;
+    host.oninput();
   };
+  host.oninput=()=>{
+    // Work in the rotated coordinate system so drag directions follow the screen.
+    const w=turn%2?image.height:image.width,h=turn%2?image.width:image.height;
+    const aspect=Number(format.value)||w/h;
+    const sw=Math.min(w,h*aspect)*100/zoom.value,sh=sw/aspect;
+    const scale=Math.min(1,1600/Math.max(sw,sh));
+    canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));
+    panX=Math.max(0,w-sw);panY=Math.max(0,h-sh);
+    ctx.fillStyle="white";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.scale(canvas.width/sw,canvas.height/sh);
+    ctx.translate(w/2-panX*x.value/100,h/2-panY*y.value/100);
+    ctx.rotate(turn*Math.PI/2);
+    ctx.drawImage(image,-image.width/2,-image.height/2);
+    canvas.classList.toggle("canMove",panX>.01||panY>.01);
+    canvas.onpointerdown=e=>{
+      if(!e.isPrimary||!canvas.classList.contains("canMove"))return;
+      canvas.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:+x.value,top:+y.value,width:sw,height:sh};
+    };
+  };
+  canvas.onpointermove=e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(panX>.01)x.value=drag.left-(e.clientX-drag.x)*drag.width*100/(canvas.clientWidth*panX);
+    if(panY>.01)y.value=drag.top-(e.clientY-drag.y)*drag.height*100/(canvas.clientHeight*panY);
+    host.oninput();
+  };
+  canvas.onlostpointercapture=()=>{drag=null};
   host.oninput();
   host.querySelector(".primary").onclick=async()=>{
     for(const quality of [.86,.73,.6,.48]){
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
-      if(blob&&blob.size<=1450000){await upload(blob);return}
+      if(blob&&blob.size<=1450000){await upload(blob);if(!host.childElementCount)image.close();return}
     }
     toast("Không nén được ảnh này. Vui lòng thử ảnh khác.");
   };
   host.querySelector(".textBtn").onclick=()=>{image.close();host.replaceChildren();host.oninput=null;};
-  host.scrollIntoView({block:"center"});
+  const scroll=host.closest(".editorScroll");
+  scroll.scrollTop+=host.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;
 }
 document.addEventListener("DOMContentLoaded",()=>{
   if(Folio.pages){

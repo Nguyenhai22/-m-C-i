@@ -581,3 +581,85 @@ html[data-design="1"] .atelierButtons button.enterGuest{text-decoration-color:#a
 }
 @keyframes sigFall{0%{opacity:0;transform:translate(-12px,-40px)}30%,65%{opacity:1}100%{opacity:0;transform:translate(22px,86px)}}
 @keyframes sigSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+
+/* Hand-drawn marks stay in the margin, outside the photograph and names. */
+.folio .printMark{
+  position:absolute;display:grid;place-items:center;z-index:3;pointer-events:none;
+  width:10cqmin;aspect-ratio:1;right:2cqmin;top:2cqmin;
+  color:var(--pen);background:var(--vellum);border:1px solid var(--plate);border-radius:50%
+}
+.printMark .engraving{width:76%;height:76%;display:block}
+.folio[data-surface=ink] .printMark{background:transparent;border:0;width:8cqmin;top:6cqmin;right:6cqmin}
+.folio[data-cutout=poster] .printMark{color:#ffebc0;filter:drop-shadow(0 1px 2px #58261e)}
+.folio[data-surface=inlay] .printMark{border-radius:0 0 50% 50%;height:13cqmin;top:0;right:7cqmin}
+.folio[data-surface=embossed] .printMark{color:var(--plate);border-style:double;border-width:3px}
+.folio[data-surface=mounted] .printMark{border-radius:0;outline:1px solid var(--plate);outline-offset:2px;rotate:6deg;top:6cqmin;right:6cqmin}
+.folio[data-surface=theatre] .printMark{width:12cqmin;color:var(--vellum);background:var(--pen);border-radius:50% 50% 4% 4%;top:4cqmin;right:4cqmin}
+.folio:is([data-surface=portrait],[data-surface=garden],[data-surface=editorial]) .printMark{
+  width:12cqmin;color:var(--pen);background:linear-gradient(130deg,#ffe1a8,#fff7df,var(--plate));
+  border:1px solid #fff5d8;outline:1px solid var(--plate);outline-offset:2px;
+  box-shadow:0 .8cqmin 1.5cqmin #58351330;top:5cqmin;right:5cqmin
+}
+.folio[data-surface=portrait] .printMark{border-radius:3px 3px 50% 50%;left:6cqmin;right:auto}
+.folio[data-surface=editorial] .printMark{border-radius:0;rotate:45deg;top:7cqmin;right:7cqmin}
+.folio[data-surface=editorial] .printMark svg{rotate:-45deg}
+.folio[data-model="1"] .printMark{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.motion-off) .folioLive .printMark path{animation:traceMark 1.8s ease-out .2s backwards}
+ html:not(.motion-off) .folioLive[data-entrance=rise] .printMark{animation:markRise .9s ease-out}
+ html:not(.motion-off) .folioLive[data-entrance=unroll] .printMark{animation:markDrop 1.15s ease-out}
+ html:not(.motion-off) .folioLive[data-entrance=iris] .printMark{animation:markTurn 1.25s ease-out}
+ html:not(.motion-off) .folioLive[data-entrance=tilt] .printMark{animation:markTilt 1.4s ease-out}
+ html:not(.motion-off) .folioLive[data-entrance=sweep] .printMark{animation:markSweep 1s ease-out}
+ html:not(.motion-off) .folioLive[data-entrance=dawn] .printMark{animation:markLight 1.5s ease-out}
+}
+@keyframes traceMark{from{stroke-dasharray:0 1}to{stroke-dasharray:1 1}}
+@keyframes markRise{from{opacity:0;transform:translateY(75%)}}
+@keyframes markDrop{from{transform:translateY(-170%)}}
+@keyframes markTurn{from{opacity:0;transform:rotate(-125deg) scale(.4)}}
+@keyframes markTilt{from{transform:perspective(250px) rotateY(90deg)}}
+@keyframes markSweep{from{opacity:0;transform:translateX(110%) rotate(30deg)}}
+@keyframes markLight{from{opacity:0;transform:scale(1.6);filter:brightness(2)}}
+
+.folio .garland{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  --petal:color-mix(in srgb,var(--pen) 55%,#ffd3b1);--bud:color-mix(in srgb,var(--silk) 42%,#fff1d6)
+}
+.folio .marginArt{position:absolute;inset:0 auto auto 0;width:22cqmin;max-width:none;overflow:visible;filter:drop-shadow(.25cqmin .55cqmin .3cqmin #44200835)}
+.folio .marginArt+.marginArt{left:auto;right:0;scale:-1 1}
+.folio:has(.garland) .printMark{inset:auto 4.5cqmin 4cqmin auto;width:8cqmin;height:8cqmin;rotate:0;border-radius:50%;opacity:.92}
+.folio:has(.garland) .printMark svg{rotate:0}
+.folio[data-surface=portrait] .marginArt{width:32cqmin}
+.folio[data-surface=garden] .marginArt{width:32cqmin}
+.folio[data-surface=editorial] .marginArt{width:23cqmin}
+.folio:is([data-cutout=press],[data-cutout=cinema],[data-cutout=garden],[data-cutout=split],[data-cutout=magazine]) .marginArt{width:14cqmin}
+.folio[data-cutout=press] .garland{top:34%}
+.folio[data-cutout=split] .marginArt{width:18cqmin}
+.folio[data-cutout=split][data-flip="1"] .marginArt:first-child{left:auto;right:0;scale:-1 1}
+.folio[data-cutout=split][data-flip="1"] .marginArt+.marginArt{right:auto;left:0;scale:1}
+.folio[data-cutout=silk]:has(.garland) .folioCorner{display:none}
+.folio[data-surface=theatre] .ornamentalWings i{opacity:.54}
+.folio[data-scale]:not([data-scale=""]):has(.garland) .printMark{display:none}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.motion-off) .folioLive .marginArt{animation:unfurlTrim 1.55s cubic-bezier(.15,.73,.28,1) backwards}
+  html:not(.motion-off) .folioLive .marginArt+.marginArt{animation-delay:.18s}
+}
+@keyframes unfurlTrim{from{opacity:0;clip-path:inset(0 85% 100% 0)}to{opacity:1;clip-path:inset(-10%)}}
+
+/* Leave the portrait itself clear of the garden inscription. */
+.folio[data-cutout=garden] .miniPicture{inset:0 0 34%}
+.folio[data-cutout=garden] .miniPicture img{object-position:50% 52%}
+.folio[data-cutout=garden] .imprint{inset:57% 9% 4%;border-radius:45% 45% 2px 2px / 28% 28% 2px 2px;gap:1.3cqmin}
+.folio[data-cutout=garden] .imprint .insignia{display:none}
+.folio[data-model="289"] .imprint .folioName{font-style:italic}
+.folio[data-model="289"] .miniPicture::after{background:linear-gradient(transparent 30%,#5a272237 41%,#562425ec 79%)}
+.folio[data-model="289"] .imprint{inset:51% 7% 6%}
+.folio[data-cutout=press]:not(:has(.garland)) .printMark{top:auto;bottom:4cqmin}
+@media(min-width:760px) and (min-aspect-ratio:11/10){
+ .folioLive[data-cutout=garden] .miniPicture{inset:0 43% 0 0}
+ .folioLive[data-cutout=garden] .imprint{inset:13% 6% 10% 53%;gap:3cqmin}
+ .folioLive[data-cutout=garden] .imprint .insignia{display:block}
+ .folioLive[data-model="289"] .miniPicture{inset:0 49% 0 0}
+ .folioLive[data-model="289"] .miniPicture::after{background:none}
+ .folioLive[data-model="289"] .imprint{inset:10% 5% 10% 55%;text-shadow:none}
+}

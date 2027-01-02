@@ -1083,3 +1083,28 @@ body:has(#mobileNav[open]){overflow:hidden}
 @media(max-width:440px){
  #modal .planCompare h2{font-size:clamp(24px,7.5vw,31px);padding-right:32px}
 }
+
+/* Compare the same page of successive invitations without reopening every cover. */
+.planCompare .planList .priceTrial{border:0;background:none;color:#752039;gap:4px;cursor:pointer;padding:8px 0}
+.planCompare .tierMini .art.folioTile{margin:0;border-radius:2px}
+.planCompare .tierMini{display:block;width:60px;box-shadow:0 2px 6px #5a251b25;transition:transform .25s ease}
+.planCompare .priceTrial:is(:hover,:focus-visible) .tierMini{transform:translateY(-2px) rotate(-3deg)}
+.planCompare .priceTrial:is(:hover,:focus-visible)>span:last-child{text-decoration:underline}
+.tourPicker{display:flex;align-items:center;gap:7px;color:#752039;font:600 13px Arial,sans-serif}
+.tourPicker select{border:1px solid #ccb59a;border-radius:18px;padding:7px 9px;min-height:35px;font:600 13px Arial,sans-serif;color:#73243c;background:#fffaf4;cursor:pointer}
+.spec-drawer .tourPicker{justify-content:space-between;margin:5px 0 14px}
+.priceTour .tourPicker{white-space:nowrap}
+@media(max-width:840px){
+ .priceTour{justify-content:space-between}
+ .priceTour .tourBenefit{display:none}
+ .priceTour .tourPicker span{display:none}
+ .priceTour .tourPicker select{font-size:12px;max-width:115px}
+ .priceTour b{font-size:13px}
+}
+@media(max-width:350px){
+ .priceTour{gap:4px}
+ .priceTour b{font-size:11px}
+ .priceTour #backToPrices{padding:4px 6px}
+ .priceTour .tourPicker select{max-width:102px}
+}
+@media(prefers-reduced-motion:reduce){.planCompare .tierMini{transition:none}}

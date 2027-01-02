@@ -92,6 +92,16 @@ class StoreTest(unittest.TestCase):
         self.api("auth/login",dict(email=name+"@example.test",password="MockAccount"))
         return self.cookie
 
+    def test_invitation_stylesheet(self):
+        conn=http.client.HTTPConnection("127.0.0.1",self.port,timeout=5)
+        try:
+            conn.request("GET","/css/date-card.css")
+            response=conn.getresponse()
+            self.assertEqual(response.status,200)
+            self.assertIn(b".dateCard",response.read())
+        finally:
+            conn.close()
+
     def test_signature_catalog(self):
         user=self.login("signature")
         self.api("admin/settings",self.payment,self.admin)

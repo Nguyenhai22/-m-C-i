@@ -139,7 +139,24 @@ window.InviteScene=(()=>{
     addEventListener("scroll",()=>{if(window.weddingMotion?.enabled!==false&&!pending){pending=true;requestAnimationFrame(update);}},{passive:true});
     update();
   }
-  return {calendar,swipe,atmosphere,movie,album};
+  // Only a buyer's private review can open on a particular section.
+  function reviewSection(key,wedding){
+    const sections=wedding?
+      {hero:"#hero",letter:"#invitation",events:"#events",story:"#story",contact:"#concierge",gallery:"#gallery",film:"#film",gifts:"#gifts",reply:"#rsvp"}:
+      {hero:".eventHero",letter:".eventLetter",gallery:".albumBlock",film:"#eventBody>video",reply:"#eventReply"};
+    if(!Object.hasOwn(sections,key))return;
+    function jump(){
+      const section=document.querySelector(sections[key]);
+      if(!section||section.hidden)return;
+      const header=document.getElementById("siteHeader");
+      const y=scrollY+section.getBoundingClientRect().top-(header?.offsetHeight||0);
+      scrollTo({top:Math.max(0,y),behavior:"instant"});
+    }
+    const ready=()=>document.fonts.ready.then(()=>requestAnimationFrame(jump));
+    if(document.readyState==="complete")ready();
+    else window.addEventListener("load",ready,{once:true});
+  }
+  return {calendar,swipe,atmosphere,movie,album,reviewSection};
 })();
 document.addEventListener("DOMContentLoaded",()=>{
   const cfg=window.DEFAULT_WEDDING_CONFIG;

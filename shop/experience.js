@@ -13,11 +13,11 @@ function sampleIdFromQuery(text) {
 
 // Load the original wedding page in its own viewport, including its guest gate,
 // opening animation, custom section flow, typography, gallery/story layouts & effects.
-function weddingFrame(template, personal = {}, edition = "preview") {
+const customPalettes={rose:["#92374e","#c88679","#fff2f0"],jade:["#285947","#b59c63","#edf6ee"],
+  iris:["#694680","#be939d","#f6f0fc"],honey:["#884325","#cd923f","#fff4df"],sea:["#235775","#ac936a","#ecf7fa"]};
+function weddingFrame(template, personal = {}, edition = "preview", section = "") {
   const tier=Folio.packageFor(personal.package_price===null?null:personal.package_price??template.price);
-  const palettes={rose:["#92374e","#c88679","#fff2f0"],jade:["#285947","#b59c63","#edf6ee"],
-    iris:["#694680","#be939d","#f6f0fc"],honey:["#884325","#cd923f","#fff4df"],sea:["#235775","#ac936a","#ecf7fa"]};
-  const palette=tier.level>=1&&Object.hasOwn(palettes,personal.extra?.palette)?palettes[personal.extra.palette]:null;
+  const palette=tier.level>=1&&Object.hasOwn(customPalettes,personal.extra?.palette)?customPalettes[personal.extra.palette]:null;
   const url = new URL(template.kind==="wedding"?"../index.html":"../shop/event.html", location.href);
   url.searchParams.set("design", template.id);
   url.searchParams.set("v","10");
@@ -53,7 +53,12 @@ function weddingFrame(template, personal = {}, edition = "preview") {
   }
   if (personal.has_cover && edition.startsWith("invite-")) fields.set("photo","1");
   if (personal.slots) fields.set("slots",[...personal.slots,...(personal.has_cover?["cover"]:[])].join(","));
-  if (edition==="review" && personal.token) fields.set("personal",personal.token);
+  if(edition==="preview"&&!personal.token&&section&&section!=="cover")fields.set("sampleSection",section);
+  if (edition==="review" && personal.token) {
+    fields.set("personal",personal.token);
+    if(section&&section!=="cover")fields.set("reviewSection",section);
+    if(section==="story"&&personal.reviewPage)fields.set("reviewPage",String(personal.reviewPage));
+  }
   // Keep private order data and guest information out of frame URLs and history.
   if (edition.startsWith("invite-") || personal.token || personal.extra?.groomAccount || personal.extra?.brideAccount) {
     window.currentCardFields = fields.toString();

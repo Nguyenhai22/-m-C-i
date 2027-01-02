@@ -21,7 +21,20 @@ window.Folio=(()=>{
     ["#7c2739","#bf8b4c","#fce6d5","#e2a692"]
   ];
   const hues=["rose","blue","purple","gold","blue","green","red","rose","green","gold","rose","blue","blue","gold","purple","red"];
-  const photos=["hanoi-9","hanoi-0","hanoi-3","hanoi-1"];
+  // Photo plates are selected by crop. Never change an owner's uploaded source.
+  const coverPhotos={
+    1:"hanoi-9", 3:"hanoi-4", 4:"vow-2", 5:"hanoi-2", 8:"hanoi-6", 9:"hanoi-1", 10:"hanoi-3",
+    13:"wedding-1", 14:"wedding-5", 15:"hanoi-2", 18:"hanoi-4", 19:"wedding-3", 20:"hanoi-8",
+    23:"hanoi-2", 24:"vow-8", 25:"hanoi-1", 28:"hanoi-6", 29:"vow-1", 30:"hanoi-0",
+    33:"hanoi-5", 34:"wedding-3", 35:"hanoi-1", 38:"wedding-0", 39:"vow-3", 40:"hanoi-7",
+    43:"hanoi-6", 44:"hanoi-4", 45:"wedding-4", 48:"wedding-0", 49:"hanoi-3", 50:"hanoi-8",
+    53:"wedding-10", 54:"wedding-6", 55:"hanoi-0", 58:"hanoi-8", 59:"wedding-1", 60:"hanoi-1",
+    63:"hanoi-7", 64:"vow-2", 65:"hanoi-5", 68:"hanoi-4", 69:"vow-2", 70:"wedding-2",
+    73:"vow-3", 74:"hanoi-9", 75:"vow-8", 78:"hanoi-0", 79:"wedding-9", 80:"wedding-8",
+    83:"wedding-7", 84:"hanoi-6", 85:"vow-3", 88:"hanoi-7", 89:"hanoi-3", 90:"wedding-2",
+    93:"vow-1", 94:"hanoi-2", 95:"vow-2", 98:"wedding-3", 99:"wedding-4", 100:"hanoi-0",
+    221:"hanoi-6", 222:"hanoi-4", 223:"hanoi-7", 224:"vow-4", 225:"hanoi-0", 226:"vow-3", 227:"hanoi-2", 229:"hanoi-5", 231:"vow-1", 234:"hanoi-2", 236:"vow-4", 238:"hanoi-9", 239:"hanoi-0", 241:"wedding-7", 243:"wedding-4", 246:"vow-8", 248:"vow-1", 250:"hanoi-3"
+  };
   const ornaments=["lily","sun","fan","sprig","knot","shell","star","lotus"];
   const cut=["arches","emboss","facets","dawn","lace","ripple","weave","pearl","wave","lattice"];
   const occasions=[101,131,151,171,186,201];
@@ -65,7 +78,7 @@ window.Folio=(()=>{
     ["hy","Hỷ Sự Hoàng Gia",0,"silk","seal","red","vow-4","8a1729 d69a3e fff0ce f0a48c",0,"silk","roman","Phượng vàng và mái điện son","Gilded phoenix and palace roofs"],
     ["paris","Paris Romance",1,"heirloom","envelope","rose","hanoi-3","713543 b48156 fbe9dc d6a797",3,"keepsake","italic","Thư tình bên dòng Seine","Love letters on the Seine"],
     ["cloud","Cloud Nine",5,"orbit","bloom","purple","vow-8","554272 a38057 f4eefe c2b7e2",7,"celestial","modern","Bậc thang giữa tầng mây","A staircase above the clouds"],
-    ["film","The Wedding Film",2,"cinema","contact","red","hanoi-7","6d2834 c28d59 fde6cc df9987",9,"editorial","roman","Khung phim và ánh đèn máy chiếu","A film reel and projector light"],
+    ["film","The Wedding Film",2,"cinema","contact","red","wedding-6","6d2834 c28d59 fde6cc df9987",9,"editorial","roman","Khung phim và ánh đèn máy chiếu","A film reel and projector light"],
     ["tale","Once Upon A Time",1,"split","book","purple","wedding-3","55356b b18b49 f7e8f7 c7addd",8,"keepsake","quill","Sách mở và lâu đài cổ tích","A storybook castle"]
   ].map(([key,title,journey,form,opening,hue,photo,colors,scene,interior,font,vi,en],i)=>({
     id:281+i,code:"HN-S"+String(i+1).padStart(2,"0"),key,title,journey,form,opening,hue,photo,
@@ -296,7 +309,6 @@ window.Folio=(()=>{
     const palette=series?([8,4,0,6,5,7][i%6]+chapter*3)%16:(form*7+chapter*5+(kind+1)*3+2)%16;
     const dye=id===1?["#3b523f","#ad7646","#fff7e6","#aebea0"]:dyes[palette];
     const shade=id===1?"Xuân":["Đào","Biển","Tím","Mật","Lam","Lá","Son","Hồng","Ngọc","Mơ","Hồng","Lam","Biển","Đào","Tím","Son"][palette];
-    const image=wedding?(series?([0,1,2,3,0,1][i%6]+chapter)%4:(form+chapter)%4):-1;
     let print=wedding?(chapter+form)%4:((i%15+chapter)%3===0?-1:4+kind*2+((i%15+chapter)%3-1));
     if(kind===4&&print<0)print=12;
     // Alternate photography, painted landscapes and silk panels within each run.
@@ -306,7 +318,7 @@ window.Folio=(()=>{
     const trim=cut[(chapter+form*3+kind+1)%10];
     const hue=id===1?"green":hues[palette];
     const media=wedding&&!painted?"photo":"art";
-    return {id,wedding,kind,shade,painted,hue,media,form:formats[form],chapter,trim,stamp,dye,print,photo:photos[image],
+    return {id,wedding,kind,shade,painted,hue,media,form:formats[form],chapter,trim,stamp,dye,print,photo:wedding?(coverPhotos[id]||"hanoi-9"):undefined,
       ink:dye[0],metal:dye[1],paper:dye[2],silk:dye[3],
       font:["quill","roman","italic","modern"][(form+chapter+kind+1)%4],
       sequence:(form+chapter*3+kind+1)%6};
@@ -357,6 +369,73 @@ window.Folio=(()=>{
   function insignia(p){
     return '<svg class="insignia" viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" fill="none">'+motifs[p.stamp]+'</svg>';
   }
+  // Matched to the subjects on each plate, independent of the shop's current price.
+  const engravings=[
+    // Letters, gardens, studio portraits and Vietnamese textile collections
+    "daisy orchid olive lattice shell ribbon willow olive sun deco",
+    "orchid daisy willow shell shell lattice olive orbit daisy orbit",
+    "ribbon orbit sun willow sun fan orchid daisy olive olive",
+    "ribbon orbit orchid sun daisy deco orchid olive lattice orbit",
+    "ribbon willow orchid lattice deco orbit olive willow deco sun",
+
+    "deco olive ribbon orbit sun daisy willow shell lantern olive",
+    "orchid daisy ribbon orbit sun daisy willow shell lantern olive",
+    "deco daisy ribbon orbit sun daisy willow shell lantern olive",
+    "orchid daisy ribbon orbit sun daisy willow shell lantern olive",
+    "orchid daisy orbit orbit sun daisy willow shell lantern olive",
+    // Birthday, first birthday, opening, graduation, gala, anniversary
+    "lantern fan ribbon ribbon orchid orbit ribbon shell sun lattice",
+    "lantern daisy sun ribbon orchid orbit ribbon deco sun lattice",
+    "orchid daisy sun ribbon orchid orbit ribbon deco sun lattice",
+    "daisy orbit ribbon orchid orbit daisy willow sun lattice olive",
+    "daisy orbit orbit orchid orbit daisy daisy sun lattice olive",
+
+    "sun lantern sun willow willow olive lattice daisy deco fan",
+    "ribbon orchid sun lattice willow olive lattice daisy deco fan",
+    "orbit daisy deco olive orchid sun willow daisy orbit ribbon",
+    "daisy orbit shell olive deco lantern orbit deco willow orbit",
+    "ribbon deco fan lantern orbit ribbon willow lattice fan olive",
+
+    "shell ribbon olive willow ribbon lattice orbit orbit deco daisy",
+    "orchid orchid fan fan ribbon lattice sun orbit deco fan",
+    // Newspaper, stars, instant camera, silk, garden and cinema
+    "olive daisy sun sun willow lattice shell orbit ribbon olive",
+    "ribbon fan deco willow sun lattice olive lattice lattice willow",
+    "orbit olive olive shell deco orbit sun olive sun olive",
+    // Three cards from each of the ten ateliers
+    "ribbon fan lattice willow orchid willow olive daisy orchid sun",
+    "sun olive orchid fan deco lantern lantern orchid shell shell",
+    "shell willow daisy willow orbit deco orbit deco deco ribbon",
+    // Signature
+    "deco olive orchid ribbon shell lattice lantern orbit deco fan",
+  ].join(" ").split(" ");
+  function styling(p){
+    const cut=formats.indexOf(p.form);
+    const mark=engravings[p.id-1];
+    const calendar=["column","oval","bar","ticket","ring","fold","plaque","ruler"][(p.chapter+cut*3+2*(p.kind+1))%8];
+    const entrance=["rise","unroll","iris","tilt","sweep","dawn"][(p.sequence+ornaments.indexOf(p.stamp)+p.chapter)%6];
+    return {mark,calendar,entrance};
+  }
+  // The same engraving is printed on the cover, the date and the reply slip.
+  // Only local paths are rendered in these SVGs.
+  const linework={
+    olive:"M9 79Q44 55 69 14M25 66Q7 54 14 34Q30 43 25 66ZM26 66Q47 47 62 58Q51 73 26 66ZM46 44Q32 30 42 15Q52 22 46 44ZM49 41Q62 24 79 31Q69 45 49 41ZM60 27Q59 10 76 5Q73 19 60 27Z",
+    daisy:"M42 30C15-18 73 2 48 31C77-12 98 37 55 38C108 33 79 88 54 48C96 84 37 101 46 54C45 102 0 79 36 50C-6 88-8 22 32 43C-11 23 34-2 37 32M53 42a10 10 0 1 1-20 0 10 10 0 1 1 20 0",
+    shell:"M38 72Q29 67 8 42Q-1 25 18 26Q17 12 32 16Q43 1 54 16Q70 11 68 26Q88 26 78 42L49 72ZM18 26L40 69 32 16M43 12V70M54 16L46 69 68 26M30 78Q43 75 56 78M24 83H62",
+    orbit:"M43 4Q46 37 74 43Q46 47 43 82Q39 47 12 43Q39 38 43 4ZM65 12V29M57 20H74M20 58V75M12 66H28M74 43A31 31 0 0 1 43 74M12 43A31 31 0 0 1 43 12M35 43L43 31 51 43 43 55Z",
+    orchid:"M43 49Q18 25 43 5Q68 25 43 49C29 3-14 31 31 49C-4 64 31 88 42 54C51 91 91 65 55 49C97 34 58 3 43 49ZM34 47Q43 42 52 47L43 59ZM18 33L33 42M68 33L53 42M43 16V31",
+    sun:"M4 58H82M13 65H73M30 72H56M22 58a21 21 0 0 1 42 0M43 7V28M26 12L33 30M10 23L24 37M3 41L16 47M60 12L53 30M76 23L62 37M83 41L70 47M29 58a14 14 0 0 1 28 0",
+    fan:"M43 71L3 32Q43-9 83 32ZM43 71L14 23M43 71L27 17M43 71V13M43 71L59 17M43 71L72 23M14 43Q43 15 72 43M18 47Q43 23 68 47M36 77L50 65M50 77L36 65",
+    lattice:"M10 43L43 10 76 43 43 76ZM4 43L43 4 82 43 43 82ZM29 18H18V29H68V18H57V68H68V57H18V68H29ZM34 43L43 34 52 43 43 52Z",
+    willow:"M43 80Q38 48 49 7M41 65Q13 61 10 46Q28 46 41 65ZM42 57Q58 34 77 40Q66 59 42 57ZM43 46Q18 37 20 17Q38 22 43 46ZM45 34Q55 10 69 13Q66 32 45 34ZM36 72L12 68M51 68Q64 67 73 57",
+    deco:"M7 67V32H17V20H31L43 6 55 20H69V32H79V67M14 67V39H24V27H35L43 18 51 27H62V39H72V67M22 67H64M28 59L43 29 58 59ZM43 38V60M12 75H74",
+    ribbon:"M39 44C16 3 3 22 7 42C13 57 26 49 39 44ZM48 44C69 2 89 26 79 44C70 56 61 46 48 44ZM39 39H48V49H39ZM39 48Q28 63 13 64L20 67 18 77Q36 67 43 49M48 48Q60 63 74 64L67 67 69 77Q52 68 43 49M7 42Q13 22 37 44M79 44Q72 20 49 44",
+    lantern:"M43 2V12M31 12H55V18H31ZM31 18C3 19 2 53 31 56H55C84 53 83 19 55 18ZM33 18C19 25 19 49 33 56M53 18C67 25 67 49 53 56M43 18V56M31 56H55V62H31ZM43 62V81M38 67V78M48 67V78"
+  };
+  function engraving(mark){
+    return '<svg class="engraving" viewBox="0 0 86 86" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="'+linework[mark]+'"/></svg>';
+  }
+
   const finishes = {
     ink:      [99000, "Nét mực trên giấy", "Ink on paper"],
     inlay:    [149000, "Góc giấy phối hai màu", "Two-tone folded corners"],
@@ -454,8 +533,33 @@ window.Folio=(()=>{
       default: return "";
     }
   }
+  // A border lies outside the lettering. Plain plates keep the lighter ink line.
+  function marginArt(p,surface,mark){
+    if(!["theatre","portrait","garden","editorial"].includes(surface))return "";
+    const rich=surface==="garden"||surface==="editorial";
+    const brass=mark==="lattice"||mark==="deco"||mark==="lantern"||mark==="fan";
+    const celestial=mark==="orbit"||mark==="shell";
+    const leaves=brass?"#e5bb70":celestial?"#80aaaf":"#7f9166";
+    const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join("");
+    const at=(x,y,a,scale,content)=>'<g transform="translate('+x+" "+y+") rotate("+a+") scale("+scale+')">'+content+'</g>';
+    const sprout='<path fill="'+leaves+'" d="M0 0Q3-12 24-6Q14 8 0 0Z"/><path stroke="#ffe5ad" d="M0 0L20-5" fill="none"/>';
+    const star='<path d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12Z" fill="#fff3cd" stroke="#c7994b"/>';
+    const floral=repeat(mark==="orchid"?5:8,i=>'<path transform="rotate('+i*(mark==="orchid"?72:45)+')" d="M0 0C-9-7-11-19 0-16C11-19 9-7 0 0" fill="'+(i%2?"var(--petal)":"var(--bud)")+'" stroke="#ffedbc" stroke-width=".65"/>')+
+      '<circle r="6" fill="#c99749"/>'+repeat(8,i=>'<circle transform="rotate('+i*45+')" cy="-4" r="1.25" fill="#fff1b1"/>');
+    const jewel=brass?'<path d="M0-19L14 0L0 19L-14 0Z" stroke="#ffdf98" stroke-width="3" fill="var(--pen)"/>'+star:celestial?star:floral;
+    let trail='<path d="M8 143Q53 75 11 14Q51 39 103 9M13 127Q8 55 65 39M22 42Q56 76 75 31" stroke="#d6a85b" fill="none" stroke-width="1.6"/>';
+    trail+=[[19,123,-80],[24,96,-125],[25,88,-44],[24,65,-115],[42,51,-12],[22,29,44],[56,25,-61],[74,20,-28],[29,77,41]].map(([x,y,a],i)=>at(x,y,a,i%2?.88:1.15,sprout)).join("");
+    trail+=at(25,58,15,1.05,jewel)+at(53,25,-15,.66,jewel)+at(14,109,38,.52,jewel);
+    if(rich){
+      trail+=at(14,17,10,.67,jewel)+at(43,74,26,.65,floral)+at(68,43,5,.65,star);
+      trail+='<path d="M2 53Q21 123 55 54M31 9Q56 61 98 8" fill="none" stroke="#fff0c7" stroke-width="3" stroke-dasharray=".1 4" stroke-linecap="round"/>';
+    }
+    const drawing='<svg aria-hidden="true" class="marginArt" viewBox="0 0 110 150">'+trail+'</svg>';
+    return '<span class="garland" aria-hidden="true">'+drawing+(surface==="portrait"?"":drawing)+'</span>';
+  }
   function design(p,{name,title,date,photo,live=false}){
     const {surface}=finish(p);
+    const {mark,entrance}=styling(p);
     const titleLen=Array.from(name).length;
     const when='<time>'+esc(date)+'</time>';
     if(p.wedding&&p.form==="silk")title=document.documentElement.lang==="en"?"Double happiness":"Song hỷ";
@@ -464,9 +568,9 @@ window.Folio=(()=>{
     const textSize=titleLen>56?"long":titleLen>28?"medium":"";
     const main='<span class="miniPicture">'+(p.painted&&!samplePhoto?painting(p):"")+image+'</span>';
     const edition=p.wedding&&["polaroid","instant"].includes(p.form)?'<span class="crestScene">'+painting(p.painted?{...p,print:(p.print+1)%4}:p)+'</span>':"";
-    return '<span class="folio '+(live?"folioLive":"folioMini")+(p.painted&&!samplePhoto?" illustrated":"")+'" data-surface="'+surface+'" data-model="'+p.id+'" data-cutout="'+p.form+'" data-face="'+p.font+'" data-trim="'+p.trim+'" data-scale="'+textSize+'" data-flip="'+(p.chapter%2)+'" style="'+vars(p)+'">'+
+    return '<span class="folio '+(live?"folioLive":"folioMini")+(p.painted&&!samplePhoto?" illustrated":"")+'" data-surface="'+surface+'" data-entrance="'+entrance+'" data-model="'+p.id+'" data-cutout="'+p.form+'" data-face="'+p.font+'" data-trim="'+p.trim+'" data-scale="'+textSize+'" data-flip="'+(p.chapter%2)+'" style="'+vars(p)+'">'+
       '<span class="inkBorder"></span>'+edition+main+
-      paperDetail(p,surface)+
+      paperDetail(p,surface)+marginArt(p,surface,mark)+'<span class="printMark">'+engraving(mark)+'</span>'+
       ((p.id===256 && surface==="portrait") || ["garden","editorial"].includes(surface)?'<span aria-hidden="true" class="coverFinish"><i></i><i></i><i></i><i></i></span>':"")+
       '<span class="imprint">'+insignia(p)+'<span class="folioLabel">'+esc(title)+'</span><b class="folioName">'+esc(name)+'</b><span class="folioLine"></span>'+(p.form==="press"?"":when)+'</span>'+(p.form==="press"?when:"")+
       '<span class="folioCorner" aria-hidden="true">'+insignia(p)+'</span></span>';
@@ -487,6 +591,9 @@ window.Folio=(()=>{
   function theme(p){
     const html=document.documentElement;
     if(p.signature)html.dataset.signature=p.signature;
+    const style=styling(p);
+    html.dataset.dateLayout=style.calendar;
+    html.dataset.entrance=style.entrance;
     html.dataset.interior=interior(p);
     html.dataset.journey=journeys[journeyFor(p.id)][0];
     html.dataset.surface=finish(p).surface;
@@ -501,5 +608,5 @@ window.Folio=(()=>{
     return src.replace("-small.jpg",".jpg");
   }
   const pages=Boolean(globalThis.location?.hostname?.endsWith(".github.io"));
-  return {pages,signatures,signatureFor,signatureScene,signatureTime,journeys,journeyFor,landscape,journeyPrint,fullPhoto,plan,design,finish,interior,packages,packageFor,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
+  return {pages,styling,engraving,signatures,signatureFor,signatureScene,signatureTime,journeys,journeyFor,landscape,journeyPrint,fullPhoto,plan,design,finish,interior,packages,packageFor,openingNames,openingFor,openingAction,painting,theme,insignia,formats,storyArt,atelier};
 })();

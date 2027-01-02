@@ -110,11 +110,18 @@
   const slots = prefix ? (fields.get("slots")||"").split(",") : [];
   config.shop = {
     guest:fields.get("guest"),note:fields.get("note"),side:fields.get("side"),
-    id, tier, offer:paper.offer, series, group, variant, ink, accent, ground, music:"piano", language:fields.get("lang"),
+    id, tier, paper, offer:paper.offer, series, group, variant, ink, accent, ground, music:"piano", language:fields.get("lang"),
     layout, opening, cover, hero, flow, font,
     couple, events, countdown, header, gallery, story,
     effectIndex, scope: id + "-" + edition, inviteKey, personal: Boolean(personal)
   };
+  if(personal&&edition==="review"){
+    config.shop.reviewSection=fields.get("reviewSection");
+    config.shop.reviewPage=Number(fields.get("reviewPage"))||0;
+  }
+  if(edition==="preview"&&!personal&&!inviteKey&&["hero","letter","events","story","gallery","reply"].includes(fields.get("sampleSection"))){
+    config.shop.sampleSection=fields.get("sampleSection");
+  }
   config.shop.teaser=edition==="teaser";
   if(config.shop.teaser)config.shop.music="off";
   config.theme = "shop";
@@ -176,6 +183,49 @@
     config.gallery.subtitle = english ? "Tap a print to see it up close." : "Chạm vào từng tấm ảnh để xem trọn khung hình.";
   }
   if(!inviteKey&&!personal){
+    // These short narratives belong to the store samples, never to a paid invitation.
+    if(!english&&id!==1){
+      const stories=[
+        [
+          ["Mùa cũ bên hiên","Hôm ấy cả nhà bận gói bánh. Hai đứa được giao rửa lá rồi ngồi nói chuyện đến khi nước trong chậu nguội hẳn."],
+          ["Một chỗ ngồi quen","Từ Tết ấy, mâm cơm nhà mình thường có thêm một chiếc bát và một đôi đũa."],
+          ["Lời thưa","Chúng mình tập nói suốt quãng đường về. Đến cửa, mẹ đã cười hỏi bao giờ cho mẹ ăn cưới."],
+          ["Ngày hai họ gặp nhau","Trầu cau đã sẵn, trà vừa pha. Mời bạn về cùng chúng mình trong ngày vui của hai gia đình."]
+        ],[
+          ["Điệu nhạc đầu tiên","Sàn nhảy đã đông người, còn hai đứa đứng một góc tranh luận xem ai sẽ là người bước chân trái trước."],
+          ["Buổi tập tối thứ Sáu","Chúng mình kê bàn ghế gọn vào góc nhà. Chỉ cần một khoảng sàn nhỏ là đủ cho cả buổi tối."],
+          ["Điệu valse","Khi bản nhạc dừng, một người vẫn nắm tay người kia. Chiếc nhẫn nhỏ đã nằm sẵn trong túi áo."],
+          ["Mở màn","Chúng mình đã tập xong điệu nhảy đầu tiên. Mong bạn ở đó, kể cả khi hai đứa lỡ bước sai nhịp."]
+        ],[
+          ["Cuộn phim đầu","Cả cuộn phim chỉ có một tấm chụp chung. Hai đứa đứng nép bên cửa kính, cười đến nhắm cả mắt."],
+          ["Chuyện ngày thường","Từ đó, cuối tuần nào mình cũng chụp một tấm. Có hôm chỉ là hai cốc cà phê đặt cạnh nhau."],
+          ["Bức ảnh lấy liền","Mặt sau tấm ảnh có một dòng chữ viết tay. Mình đã đọc đi đọc lại trước khi gật đầu."],
+          ["Khung hình còn thiếu","Lần này, chúng mình mong được chụp một tấm thật đông đủ, có cả bạn đứng bên cạnh."]
+        ],[
+          ["Mùa hoa năm ấy","Một cơn gió thổi cánh hoa rơi đầy lên chiếc ô. Hai đứa đi chung một đoạn rồi cùng lỡ chuyến xe."],
+          ["Cây cầu nhỏ","Mỗi lần trở lại, chúng mình đều dừng giữa cầu và chụp một bức ảnh từ cùng một góc."],
+          ["Điều ước","Dưới tán cây cũ, chúng mình hẹn sẽ còn cùng nhau trở lại đây rất nhiều mùa nữa."],
+          ["Hoa lại nở","Mùa hoa này, mời bạn đến chung vui và cùng chúng mình lưu lại một kỷ niệm mới."]
+        ],[
+          ["Chuyến tàu sớm","Hai chiếc vé ngồi cạnh nhau, hai chiếc ba lô cùng màu và cả một buổi sáng để kể chuyện trên đường ra biển."],
+          ["Bản đồ gấp tư","Chúng mình đánh dấu những nơi muốn đi. Mỗi lần mở bản đồ lại có thêm một nét bút chì."],
+          ["Bên bờ nước","Khi thủy triều rút, chúng mình viết lên cát ngày dự định về chung một nhà."],
+          ["Bến hẹn","Ngày ấy đã được in lên tấm thiệp này. Mong bạn cùng đến đón một hành trình mới với chúng mình."]
+        ],[
+          ["Quán bên đồi","Quán chỉ còn một chỗ trống ở chiếc bàn cạnh cửa sổ. Một lời hỏi ngồi cùng đã mở đầu cho câu chuyện của hai đứa."],
+          ["Con dốc nhỏ","Đường về có hai lối. Chúng mình cứ chọn lối vòng qua rặng thông để được đi bên nhau lâu hơn."],
+          ["Một sớm mù sương","Cả ngọn đồi khuất sau màn sương. Mình chỉ thấy bàn tay trước mặt và chiếc nhẫn bé xíu."],
+          ["Về cùng một nhà","Bàn tiệc đã dành sẵn chỗ cho bạn. Mời bạn đến nghe chúng mình kể tiếp câu chuyện bên đồi."]
+        ]
+      ];
+      const story=stories[Folio.journeyFor(id)];
+      config.story.milestones.forEach((item,i)=>{
+        if(story[i])[item.title,item.description]=story[i];
+      });
+    }
+    // Preview addresses match the existing map buttons.
+    config.events.items[0].location=english?"Bride’s home · Sơn Động, Bắc Giang":"Tư gia nhà gái · Sơn Động, Bắc Giang";
+    config.events.items[1].location=english?"Groom’s home · Cầu Giấy, Hà Nội":"Tư gia nhà trai · Cầu Giấy, Hà Nội";
     const image=n=>"images/hanoi-"+n+"-small.jpg";
     // Only samples use these shoots. Customer albums retain the owner's sequence.
     const shoots=[

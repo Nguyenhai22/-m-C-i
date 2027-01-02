@@ -248,7 +248,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/shop/index.html"
             return True
         if path in {"/index.html", "/js/app.js", "/js/config.js", "/js/motion.js",
-                    "/css/atelier.css", "/js/atelier.js", "/css/folio.css", "/js/folio.js", "/js/editions.js", "/css/editions.css", "/js/premium.js","/js/playlist.js", "/js/shop-design.js", "/css/style.css", "/css/cover.css", "/css/motion.css", "/css/shop-design.css"}:
+                    "/css/atelier.css", "/css/date-card.css", "/js/atelier.js", "/css/folio.css", "/js/folio.js", "/js/editions.js", "/css/editions.css", "/js/premium.js","/js/playlist.js", "/js/shop-design.js", "/css/style.css", "/css/cover.css", "/css/motion.css", "/css/shop-design.css"}:
             return True
         if path.startswith("/shop/") and path[6:] in SHOP_FILES:
             return True

@@ -203,7 +203,7 @@ window.Atelier=(()=>{
     trim.setAttribute("aria-hidden","true");
     if(level===2||level===5){
       const pin=add(trim,"span","portraitPin");
-      pin.innerHTML=Folio.insignia(paper);
+      pin.innerHTML=Folio.engraving(Folio.styling(paper).mark);
     }
     if(level===4||level===5||document.documentElement.dataset.surface==="garden"){
       const stem=`<path d="M2 158 Q8 48 179 6 M8 147 Q24 79 77 60" stroke="currentColor" stroke-width="1.2" fill="none"/>`;
@@ -220,7 +220,7 @@ window.Atelier=(()=>{
     if(level>=5)add(trim,"span","tierRibbonFrame");
     if(level===6){
       const crest=add(trim,"span","signatureCrest");
-      crest.innerHTML=Folio.insignia(paper);
+      crest.innerHTML=Folio.engraving(Folio.styling(paper).mark);
       add(trim,"span","signatureHalo");
     }
   }
@@ -234,7 +234,7 @@ window.Atelier=(()=>{
       if(part)picture.append(part);
     }
     finishPortrait(picture,paper);
-    const emblem=Folio.insignia(paper);
+    const emblem=Folio.engraving(Folio.styling(paper).mark);
     const nav=$("#mainNav");
     const links=[...nav.querySelectorAll("a")];
     const order=new Map(links.map(link=>{
@@ -504,6 +504,149 @@ window.Atelier=(()=>{
     new IntersectionObserver(([e])=>section.classList.toggle("inScene",e.isIntersecting)).observe(section);
   }
 
+  // Unfilled milestones use a different illustration on each page, never another
+  // couple's photographs. Existing uploads keep the order chosen in the editor.
+  function storyPages(container,shop){
+    if(!shop||shop.teaser)return;
+    const paper=Folio.plan(shop.id),tier=shop.tier;
+    const entries=Array.from(container.querySelectorAll(".timeline-item"));
+    const seen=new Set();
+    entries.forEach((item,i)=>{
+      const media=item.querySelector(".timeline-media");
+      const image=media.querySelector("img");
+      const source=image.getAttribute("src");
+      if((shop.personal||shop.inviteKey)&&(source.startsWith("data:")||seen.has(source))){
+        media.innerHTML=Folio.journeyPrint(shop.id,(i+paper.sequence)%4);
+      }
+      seen.add(source);
+      if(tier.video){
+        const number=add(media,"span","storyNumber",String(i+1).padStart(2,"0"));
+        number.setAttribute("aria-hidden","true");
+      }
+    });
+    if(!tier.album||entries.length<2)return;
+    const en=shop.language==="en";
+    container.classList.add("boundStory");
+    const nav=document.createElement("nav");
+    nav.className="storyIndex";
+    nav.setAttribute("aria-label",en?"Our story":"Các mốc chuyện tình");
+    container.before(nav);
+    const buttons=entries.map((item,i)=>{
+      const b=add(nav,"button","",String(i+1).padStart(2,"0"));
+      b.type="button";b.setAttribute("aria-label",item.querySelector("h3").textContent);
+      b.setAttribute("aria-controls",container.id);
+      if(tier.signature){
+        const initial=add(item.querySelector(".timeline-content"),"span","chapterMark");
+        initial.innerHTML=Folio.engraving(Folio.styling(paper).mark);
+      }
+      b.onclick=()=>go(i);
+      return b;
+    });
+    let active=0;
+    function go(page){
+      active=(page+entries.length)%entries.length;
+      for(const [i,item] of entries.entries()){
+        item.hidden=i!==active;
+        item.classList.toggle("is-visible",i===active);
+        buttons[i].setAttribute("aria-pressed",String(i===active));
+      }
+    }
+    go(Number(shop.reviewPage)||0);
+    swipePhotos(container,step=>go(active+step));
+  }
+
+  // Keep dates in the local civil calendar even for guests outside Vietnam.
+  function monthSheet(y,m,d,en){
+    const first=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    const days=new Date(Date.UTC(y,m,0)).getUTCDate();
+    const month=new Intl.DateTimeFormat(en?"en-GB":"vi-VN",{month:"long",year:"numeric",timeZone:"UTC"}).format(Date.UTC(y,m-1,1));
+    const page=document.createElement("details");
+    page.className="monthSheet";
+    const summary=add(page,"summary","",en?"View month":"Xem lịch tháng");
+    summary.setAttribute("aria-label",summary.textContent+" · "+month);
+    add(page,"div","sheetTitle",month);
+    const cells=add(page,"div","sheetDays");
+    const labels=en?["Mo","Tu","We","Th","Fr","Sa","Su"]:["T2","T3","T4","T5","T6","T7","CN"];
+    for(const label of labels)add(cells,"small","",label);
+    for(let i=1;i<=days;i++){
+      const cell=add(cells,i===d?"mark":"span","",String(i));
+      if(i===1)cell.style.gridColumnStart=(first+6)%7+1;
+      if(i===d)cell.setAttribute("aria-label",(en?"Event date, ":"Ngày tổ chức, ")+d);
+    }
+    return page;
+  }
+
+  function dateCard(host,p,iso,en){
+    const parts=/^(\d{4})-?(\d{2})-?(\d{2})(?:T(\d{2})(\d{2}))?/.exec(iso);
+    if(!host||!parts)return;
+    const [,year,month,day,hour,minute]=parts;
+    const date=new Date(Date.UTC(+year,+month-1,+day));
+    if(date.getUTCMonth()!==Number(month)-1)return;
+    const tier=Folio.packageFor(Folio.finish(p).price);
+    const design=Folio.styling(p);
+    const label=host.querySelector(".event-time,strong");
+    const location=host.querySelector(".event-location,p:not(.event-time)");
+    const clock=location.textContent.match(/^(\d{1,2})\s*[:h]\s*(\d{2})\s*[,·–-]\s*(.+)$/i);
+    if(clock)location.textContent=clock[3];
+    const time=clock?clock[1].padStart(2,"0")+":"+clock[2]:hour?hour+":"+minute:"";
+    const fmt=options=>date.toLocaleDateString(en?"en-GB":"vi-VN",{...options,timeZone:"UTC"});
+    host.classList.add("dateCard");
+    host.querySelector(".event-icon")?.remove();
+    label.replaceChildren();
+    label.classList.add("printedDate");
+    const value=add(label,"time","dateInk");
+    value.dateTime=year+"-"+month+"-"+day+(time?"T"+time+"+07:00":"");
+    value.setAttribute("aria-label",fmt({dateStyle:"full"})+(time?", "+time:""));
+    add(value,"span","dateWeek",fmt({weekday:"long"}));
+    add(value,"span","dateNumber",day);
+    add(value,"span","dateMonth",fmt({month:"long"})+" · "+year);
+    if(time)add(value,"span","dateHour",time);
+    const seal=add(label,"span","dateSeal");
+    seal.innerHTML=Folio.engraving(design.mark);
+    label.prepend(seal);
+    if(tier.intro)location.after(monthSheet(+year,+month,+day,en));
+    if(tier.chapters){
+      const header=add(host,"div","dateScene");
+      header.setAttribute("aria-hidden","true");
+      host.prepend(header);
+      // Preserve the owner's cover choice, including a live replacement in the editor.
+      const cfg=window.DEFAULT_WEDDING_CONFIG;
+      const art=p.wedding?Folio.journeyPrint(p.id,(p.sequence+1)%4):Folio.storyArt(p)[1].outerHTML;
+      if(tier.signature){
+        header.innerHTML=p.signature?Folio.signatureScene(p.id):Folio.landscape(Folio.journeyFor(p.id));
+        const initial=cfg?.shop?.initials;
+        if(initial)add(header,"span","dateInitials",initial);
+      }else if(tier.album){
+        const refresh=()=>{
+          const src=p.wedding?cfg.hero.backgroundImage:$("#heroPhoto .partyPhoto")?.getAttribute("src");
+          header.innerHTML=art;
+          if(!src||(p.wedding&&p.painted&&!cfg.shop.customPhoto))return;
+          const img=add(header,"img","datePortrait");
+          img.loading="lazy";img.alt="";
+          img.onerror=()=>img.remove();
+          img.src=src;
+        };
+        refresh();
+        document.addEventListener("coverchange",refresh);
+      }else header.innerHTML=art;
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      host.classList.toggle("inScene",entry.isIntersecting);
+    });
+    observer.observe(host);
+  }
+
+  function replySlip(form,p){
+    const wedding=form.id==="rsvpForm";
+    const panel=wedding?form.closest(".rsvp-form-card"):form;
+    if(!panel)return;
+    panel.classList.add("replySlip");
+    const crest=add(panel,"div","replyCrest");
+    crest.setAttribute("aria-hidden","true");
+    crest.innerHTML=Folio.engraving(Folio.styling(p).mark);
+    panel.prepend(crest);
+  }
+
   function dressLetter(shop,wedding){
     const letter=$(wedding?"#invitation .letter-card":".eventLetter");
     if(!letter || letter.querySelector(".letterArt"))return;
@@ -578,6 +721,7 @@ window.Atelier=(()=>{
     dressLetter(shop,wedding);
     scenicEdition(shop,wedding,gate,hero);
     if(!wedding)finishPortrait($("#heroPhoto"),Folio.plan(shop.id));
+    replySlip(form,Folio.plan(shop.id));
     pictureInput(form,en);
     if(shop.guest){
       const text=(en?"For ":"Kính mời ")+shop.guest;
@@ -727,5 +871,5 @@ window.Atelier=(()=>{
     grid.before(spread);
   }
 
-  return {ready,setup,swipePhotos,signatureSpread,renderPrintAlbum};
+  return {ready,setup,dateCard,storyPages,swipePhotos,signatureSpread,renderPrintAlbum};
 })();

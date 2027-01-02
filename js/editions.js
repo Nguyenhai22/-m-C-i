@@ -431,8 +431,7 @@ window.InviteEditions=(()=>{
         seal.click();
       };
     }
-    const paper=Folio.plan(shop.id);
-    paper.offer=shop.offer;
+    const paper=shop.paper;
     const front=el("div","atelierFront",gate);
     if(shop.tier.liveWedding)el("div","signatureToday",front,lang("Chúc mừng ngày thành hôn","Happy wedding day"));
     const sheet=el("div","atelierSheet",front);

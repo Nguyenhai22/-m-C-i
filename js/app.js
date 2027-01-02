@@ -276,7 +276,7 @@
   function applyTheme(themeName, notify = false) {
     document.documentElement.setAttribute("data-theme", themeName);
     if(state.shop){
-      const paper=Folio.plan(state.shop.id);
+      const paper=state.shop.paper;
       const palette=themeName==="shop"
         ? {pen:paper.ink,plate:paper.metal,vellum:paper.paper,silk:paper.silk}
         : {pen:"var(--primary-dark)",plate:"var(--accent)",vellum:"var(--bg-alt)",silk:"var(--accent-soft)"};
@@ -331,6 +331,7 @@
         `;
       })
       .join("");
+    Atelier.storyPages(container,state.shop);
     observeReveals();
   }
 
@@ -369,6 +370,12 @@
       )
       .join("");
 
+    if(state.shop){
+      const paper=state.shop.paper;
+      $$(".event-card",container).forEach((card,i)=>{
+        Atelier.dateCard(card,paper,state.events.items[i].isoStart,state.shop.language==="en");
+      });
+    }
     $$(".add-calendar-btn", container).forEach((btn) => {
       btn.addEventListener("click", () => {
         const ev = state.events.items[Number(btn.dataset.eventIndex)];
@@ -701,6 +708,14 @@
       document.addEventListener("motionchange",motionChanged);
     });
 
+    const previewSection=state.shop?.personal?state.shop.reviewSection:state.shop?.sampleSection;
+    if(previewSection){
+      gate.classList.add("is-hidden");
+      screen.classList.add("is-hidden");
+      lockPage(false);
+      document.body.classList.add("hero-ready");
+      InviteScene.reviewSection(previewSection,true);
+    }
     reopenBtn.addEventListener("click", () => {
       applyGuestPersonalization();
       wrapper.classList.remove("is-opening");

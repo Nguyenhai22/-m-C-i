@@ -74,6 +74,33 @@ assert.equal(context.Folio.packageFor(null).liveWedding,false);
 assert.equal(context.Folio.packageFor(398999).liveWedding,false);
 assert.deepEqual(Array.from(templates.filter(t=>context.Folio.packageFor(t.price).liveWedding),t=>t.id),
   [259,280,...Array.from(signatures,s=>s.id)]);
+// No IDs, titles, palettes, prices, sample photos or animations in these keys.
+const coverSets=new Set(),interiorSets=new Set(),marks=new Set(),calendarLayouts=new Set();
+const stationery=read("../css/date-card.css");
+const frontPhotos=new Set();
+for(const t of templates){
+  const p=t.paper;
+  const {mark,calendar,entrance}=context.Folio.styling(p);
+  assert.ok(mark&&calendar&&entrance,t.id);
+  const art=context.Folio.engraving(mark);
+  assert.doesNotMatch(art,/undefined|NaN/);
+  const plate=context.Folio.design(p,{name:"Lan & Minh",title:"Thiệp",date:"18.04",live:true});
+  assert.ok(plate.includes(art)&&plate.includes('data-entrance="'+entrance+'"'),t.id);
+  assert.ok(stationery.includes("[data-entrance="+entrance+"]"),entrance);
+  assert.ok(stationery.includes("[data-date-layout="+calendar+"]"),calendar);
+  if(t.id<=100&&!p.painted)frontPhotos.add(p.photo);
+  marks.add(art);
+  calendarLayouts.add(calendar);
+  for(const [set,shape] of [[coverSets,p.form],[interiorSets,context.Folio.interior(p)]]){
+    const key=[shape,art,calendar].join("/");
+    assert.ok(!set.has(key),"Repeated composition HN-"+t.id);
+    set.add(key);
+  }
+}
+assert.equal(marks.size,12);
+assert.equal(calendarLayouts.size,8);
+assert.ok(frontPhotos.size>=20);
+console.log(interiorSets.size+" interior combinations, "+marks.size+" engravings, "+calendarLayouts.size+" date layouts, "+frontPhotos.size+" different photos on the first 100 designs");
 const pricedIds = Object.values(listedPrices).flat();
 const interiors = new Set(templates.map(t=>context.Folio.interior(t.paper)));
 assert.ok(!interiors.has(undefined));
@@ -207,6 +234,20 @@ for (const t of templates) {
   assert.equal(preview.pathname,"/-m-C-i/"+file,"Project path for HN-"+t.id);
 }
 context.location.href=home;
+// Jump to the edited section only in a private preview. Guest links keep their opening.
+for (const template of [templates.find(t=>t.kind==="wedding"),templates.find(t=>t.kind!=="wedding")]) {
+  const jump=weddingFrame(template,{},"preview","reply");
+  const previewURL=new URL(jump.match(/src="([^"]+)"/)[1].replaceAll("&amp;","&"));
+  assert.equal(new URLSearchParams(previewURL.hash.slice(1)).get("sampleSection"),"reply");
+  const ownerFrame=weddingFrame(template,{token:"private-test"},"review","gallery");
+  assert.ok(ownerFrame.includes("#embedded") && !ownerFrame.includes("private-test"));
+  assert.equal(new URLSearchParams(context.currentCardFields).get("reviewSection"),"gallery");
+  weddingFrame(template,{token:"private-test"},"review","cover");
+  assert.equal(new URLSearchParams(context.currentCardFields).has("reviewSection"),false);
+  weddingFrame(template,{},"invite-test","gallery");
+  assert.equal(new URLSearchParams(context.currentCardFields).has("reviewSection"),false);
+  assert.equal(new URLSearchParams(context.currentCardFields).has("sampleSection"),false);
+}
 const savedOpening = weddingFrame(templates[258],{extra:{opening:"book"}},"review");
 assert.equal(new URLSearchParams(new URL(savedOpening.match(/src="([^"]+)"/)[1].replaceAll("&amp;","&")).hash.slice(1)).get("opening"),"book");
 const personalized = weddingFrame(templates[250],{guest:"Mỹ & Anh",side:"bride",note:"Hẹn gặp"},"invite-test");

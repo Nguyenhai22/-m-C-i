@@ -61,16 +61,17 @@ const planBenefits=[
   ["Hiệu ứng mở thiệp, nhạc có sẵn và xác nhận tham dự","Opening effects, built-in music and RSVPs"],
   ["Đổi bảng màu, tải nhạc riêng và mở thiệp trên nền chuyển động","Custom colors, music uploads and animated scenery"],
   ["Tải video MP4 đến 40 MB, đổi kiểu chữ và chuyển cảnh theo chủ đề","MP4 up to 40 MB, font options and themed transitions"],
-  ["Phim mở đầu, ảnh chuyển động khi cuộn và sắp xếp các phần","Opening film, parallax photos and flexible section order"],
+  ["Phim mở đầu, lịch tháng tương tác và sắp xếp các phần","Opening film, interactive calendar and flexible section order"],
   ["Album kể chuyện theo chương và khung vòm ba cánh","Interactive story chapters and a three-panel arch"],
-  ["Kéo mở thiệp 3D, lật từng trang album và ảnh kết thiệp","Interactive 3D opening, flip album and closing photo"],
+  ["Mở thiệp 3D, lật từng trang chuyện tình và album ảnh","3D opening, paged love story and flip album"],
   ["Bốn cảnh tiệc, bộ ba ảnh, ánh sáng theo giờ và thiệp minh họa PNG","Four venue scenes, photo triptych, live lighting and illustrated PNG"]
 ];
 const tierBenefit=level=>planText(...planBenefits[level]);
 let priceSamples=[];
 function planNote(tier, browsing=false, wedding=true){
   const next = browsing && !tier.legacy && Folio.packages[tier.level+1];
-  const detail=tier.legacy?tier.detail:!wedding&&tier.signature?
+  const detail=tier.legacy?tier.detail:!wedding&&tier.level===5?
+    planText("Mở thiệp 3D, lật trang album và ảnh kết thiệp","3D opening, flip album and closing photo"):!wedding&&tier.signature?
     planText("Bốn khung cảnh, bộ ba ảnh và viền ép kim","Four venue scenes, triptych and foil borders"):tierBenefit(tier.level);
   const emblem = ["sprig","fan","lily","star","lotus","shell","knot"][tier.level];
   const symbol = Folio.insignia({stamp:emblem});
@@ -134,7 +135,7 @@ byId("heroPlans").onclick=byId("comparePlans").onclick=()=>{
             <span>${tierBenefit(tier.level)}</span><span aria-hidden="true">→</span>
           </button>
           ${sample?`<button type="button" class="priceTrial" data-example="${sample.id}" aria-label="${planText("Xem thử","Preview")} ${tier.name} · ${sampleCode(sample.id)}">
-            <span>${planText("Xem thử","Preview")}</span><small>${sampleCode(sample.id)}</small>
+            <span class="tierMini" aria-hidden="true">${invitation(sample,liveDetails)}</span><span>${planText("Xem thử","Preview")}</span>
           </button>`:""}
         </div>`).join("")}
     </div>
@@ -268,6 +269,7 @@ galleryRail.onclick=e=>{
   if(active)byId("grid").scrollIntoView({block:"start"});
 };
 let house=-1;
+const signatureIds=Folio.signatures.map(s=>s.id);
 let signatureIndex=0;
 function showSignature(index){
   const models=Folio.signatures;
@@ -292,7 +294,7 @@ function showSignature(index){
 }
 byId("signaturePrev").onclick=()=>showSignature(signatureIndex-1);
 byId("signatureNext").onclick=()=>showSignature(signatureIndex+1);
-byId("signatureTry").onclick=byId("signaturePainting").onclick=()=>preview(Folio.signatures[signatureIndex].id,0,false,Folio.signatures.map(s=>s.id));
+byId("signatureTry").onclick=byId("signaturePainting").onclick=()=>preview(signatureIds[signatureIndex],0,false,signatureIds);
 byId("signatureAll").onclick=()=>{
   document.querySelector('[data-season="signature"]').click();
   byId("grid").scrollIntoView({block:"start"});
@@ -751,7 +753,7 @@ function openCompare(idsToShow = compareIds, titleText = "") {
     </div>`);
   byId("shareCompareList").onclick = () => shareListIds(picked.map(t => t.id), `${picked.length} mẫu đã chọn`);
   byId("panel").querySelectorAll("[data-pick-compare]").forEach(btn => {
-    btn.onclick = () => preview(Number(btn.dataset.pickCompare));
+    btn.onclick = () => preview(Number(btn.dataset.pickCompare),0,false,picked.map(t=>t.id));
   });
 }
 
@@ -802,7 +804,7 @@ function expandSample(node,id){
     {duration:480,easing:"cubic-bezier(.21,.82,.23,1)"});
 }
 let albumDirty=false;
-function preview(id,step=0,discover=false,seriesIds=null) {
+function preview(id,step=0,discover=false,seriesIds=null,section="cover") {
   const immersive=discover||!!dialog.querySelector(".isDiscovering");
   rememberDesign(id);
   const target=templates[id-1];
@@ -833,6 +835,16 @@ function preview(id,step=0,discover=false,seriesIds=null) {
 
   const en=document.documentElement.lang==="en";
   const say=(vi,english)=>en?english:vi;
+  const sections={
+    cover:say("Bìa thiệp","Cover"),hero:say("Trang đầu","First page"),
+    letter:say("Lời mời","Invitation"),
+    ...(!isEvent?{events:say("Lịch lễ","Schedule"),story:say("Chuyện tình","Our story"),gallery:say("Album ảnh","Gallery")} : {}),
+    reply:say("Xác nhận","RSVP")
+  };
+  if(!Object.hasOwn(sections,section))section=section==="events"?"letter":"cover";
+  const sectionPicker=`<label class="tourPicker"><span>${say("Xem nhanh","Jump to")}</span>
+    <select id="samplePart" aria-label="${say("Xem nhanh từng phần của mẫu","Jump to a sample section")}">
+    ${Object.entries(sections).map(([key,label])=>`<option value="${key}" ${key===section?"selected":""}>${label}</option>`).join("")}</select></label>`;
   const ico=key=>`<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${{
     prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
     desktop:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/>',
@@ -877,9 +889,10 @@ function preview(id,step=0,discover=false,seriesIds=null) {
         <button type="button" id="specToggle" aria-label="${say("Thông tin mẫu","Design details")}" aria-expanded="false" aria-controls="specDrawer">${ico("info")}<span>Thông tin</span></button>
       </div>
     </div>
-    ${seriesIds===priceSamples?`<div class="priceTour">
-      <button type="button" id="backToPrices">← ${say("Bảng giá","Plans")}</button>
-      <span><b>${tier.name}</b> · ${tierBenefit(tier.level)}</span>
+    ${seriesIds?`<div class="priceTour">
+      <button type="button" id="backToPrices">← ${seriesIds===priceSamples?say("Bảng giá","Plans"):seriesIds===signatureIds?"Signature":say("So sánh","Compare")}</button>
+      <span><b>${tier.name}</b><span class="tourBenefit"> · ${tierBenefit(tier.level)}</span></span>
+      ${sectionPicker}
     </div>`:""}
     ${liveWedding?`<div class="signatureTimes" role="group" aria-label="${say("Xem thử theo thời gian","Preview lighting")}">
       ${[["auto","Giờ Việt Nam","Vietnam time"],["morning","Sáng","Morning"],["sunset","Hoàng hôn","Sunset"],["night","Tối","Night"],["wedding","Ngày cưới","Wedding day"]].map(([phase,vi,en])=>`<button type="button" data-phase="${phase}" aria-pressed="${phase==="auto"}">${say(vi,en)}</button>`).join("")}
@@ -887,6 +900,7 @@ function preview(id,step=0,discover=false,seriesIds=null) {
     <div class="frame-wrap ${previewMobile ? "is-mobile" : ""}" id="frameWrap">
       <aside class="spec-drawer" id="specDrawer" hidden>
         <h4>Thiết kế ${sampleCode(id)}</h4>
+        ${seriesIds?"":sectionPicker}
         ${planNote(tier,false,!isEvent)}
         <div class="spec-list">
           ${!isEvent?`<div><span>${say("Bộ sưu tập","Collection")}</span><strong>${styleName(Folio.journeyFor(chosen.id))}</strong></div>`:""}
@@ -905,14 +919,25 @@ function preview(id,step=0,discover=false,seriesIds=null) {
           <div><span>Hiệu ứng động</span><strong>${escapeText(chosen.effect)}</strong></div>
         </div>
       </aside>
-      ${weddingFrame(chosen, previewDetails)}
+      ${weddingFrame(chosen,previewDetails,"preview",section)}
     </div>
   </div>`);
 
   const iframe = byId("frameWrap").querySelector("iframe");
-  if(seriesIds===priceSamples)byId("backToPrices").onclick=()=>{
-    byId("comparePlans").click();
-    dialog.querySelector('[data-example="'+id+'"]')?.focus();
+  if(seriesIds)byId("backToPrices").onclick=()=>{
+    if(seriesIds===signatureIds){
+      showSignature(index);
+      dialog.close();
+      byId("signatureTry").focus();
+      return;
+    }
+    if(seriesIds===priceSamples)byId("comparePlans").click();
+    else openCompare(seriesIds);
+    dialog.querySelector('[data-example="'+id+'"],[data-pick-compare="'+id+'"]')?.focus();
+  };
+  byId("samplePart").onchange=e=>{
+    preview(id,0,immersive,seriesIds,e.target.value);
+    byId(seriesIds?"samplePart":"specToggle").focus({preventScroll:true});
   };
   if(liveWedding){
     const bar=dialog.querySelector(".signatureTimes");
@@ -971,6 +996,7 @@ function preview(id,step=0,discover=false,seriesIds=null) {
   byId("openingSwitch").onchange = e => {
     const val = e.target.value;
     details.openingOverride = val;
+    if(section!=="cover")return preview(id,0,immersive,seriesIds);
     sendToIframe({ type: "nep-set-opening", opening: val });
     const specOp = byId("specOpening");
     if (specOp) specOp.textContent = openingLabels[val] || val;
@@ -1030,16 +1056,16 @@ function preview(id,step=0,discover=false,seriesIds=null) {
   };
   for (const [button, direction] of [["prevSample",-1],["nextSample",1]]) {
     byId(button).hidden = browsing.length < 2;
-    byId(button).onclick = () => preview(browsing[(index+direction+browsing.length)%browsing.length],direction,false,seriesIds);
+    byId(button).onclick = () => preview(browsing[(index+direction+browsing.length)%browsing.length],direction,false,seriesIds,section);
   }
-  if(browsing.length>1)setupSampleSwipe(iframe,browsing,index,step,seriesIds);
+  if(browsing.length>1)setupSampleSwipe(iframe,browsing,index,step,seriesIds,section);
   if(/^#sample=\d+$/.test(location.hash))history.replaceState(null,"","#sample="+id);
   byId("customize").onclick = customize;
 }
 
 // The cover changes designs. Once opened, the invitation owns its scrolling,
 // horizontal album gestures and RSVP form. The title remains a swipe target.
-function setupSampleSwipe(frame,ids,index,direction,seriesIds){
+function setupSampleSwipe(frame,ids,index,direction,seriesIds,section){
   const wrap=frame.parentElement;
   const title=dialog.querySelector(".studioTitle");
   const reduced=()=>quiet||matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1051,7 +1077,7 @@ function setupSampleSwipe(frame,ids,index,direction,seriesIds){
   wrap.append(tip);
   const guide=document.createElement("span");
   guide.className="swipeGuide";
-  guide.hidden=!!direction;
+  guide.hidden=!!direction||section!=="cover";
   guide.textContent=planText("↕ Vuốt đổi mẫu · Chạm để mở","↕ Swipe designs · Tap to open");
   wrap.append(guide);
   if(direction&&!reduced()){
@@ -1103,7 +1129,7 @@ function setupSampleSwipe(frame,ids,index,direction,seriesIds){
       if(e.cancelable)e.preventDefault();
       turning=true;
       const step=dy<0?1:-1;
-      const finish=()=>{if(frame.isConnected&&dialog.open)preview(neighbor(step).id,step,false,seriesIds)};
+      const finish=()=>{if(frame.isConnected&&dialog.open)preview(neighbor(step).id,step,false,seriesIds,section)};
       if(reduced())return finish();
       const slide=frame.animate([{transform:frame.style.transform||"none"},{transform:"translateY("+(-step*42)+"%)",opacity:0}],{duration:155,easing:"ease-in",fill:"forwards"});
       slide.finished.then(finish,clear);
@@ -1387,6 +1413,10 @@ async function route() {
       }, {once:true});
     } else {
       if(data.shared)return openRental(match[2],data);
+      if(match[3]==="&edit=1"&&data.editable&&["draft","active"].includes(data.status)){
+        history.replaceState(null,"","#order="+match[2]);
+        return openRental(match[2],data);
+      }
       const url = new URL(data.slug?"/"+data.slug:"/shop/",data.origin||location.origin);
       if(!data.slug)url.hash = "invite=" + data.invite;
       if (data.paid) return guestDashboard(data,match[2],url,t);
