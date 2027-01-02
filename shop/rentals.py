@@ -8,7 +8,8 @@ from accounts import Problem
 DAY = 86400
 DEFAULT_DAYS = 30
 SLOTS = {"cover","groom","bride","groomQR","brideQR","music","film"} | {f"photo{i}" for i in range(1,25)}
-AUDIO = ("piano","box","acoustic","upload","off")
+# IDs 1–3 predate the numbered catalog. Keep existing orders playable.
+AUDIO = ("piano","box","acoustic",*(f"hn{n:02d}" for n in range(4,51)),"upload","off")
 
 
 # A null package price identifies orders sold before the limits existed.

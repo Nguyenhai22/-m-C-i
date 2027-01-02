@@ -58,7 +58,7 @@ function matchPrice(price) {
 function planText(vi,en){return document.documentElement.lang==="en"?en:vi}
 // Use the same description in the price guide, comparison and order review.
 const planBenefits=[
-  ["Hiệu ứng mở thiệp, nhạc có sẵn và xác nhận tham dự","Opening effects, built-in music and RSVPs"],
+  ["Hiệu ứng mở thiệp, 50 bản nhạc và xác nhận tham dự","Opening effects, 50 tracks and RSVPs"],
   ["Đổi bảng màu, tải nhạc riêng và mở thiệp trên nền chuyển động","Custom colors, music uploads and animated scenery"],
   ["Tải video MP4 đến 40 MB, đổi kiểu chữ và chuyển cảnh theo chủ đề","MP4 up to 40 MB, font options and themed transitions"],
   ["Phim mở đầu, lịch tháng tương tác và sắp xếp các phần","Opening film, interactive calendar and flexible section order"],
@@ -809,7 +809,7 @@ function preview(id,step=0,discover=false,seriesIds=null,section="cover") {
   rememberDesign(id);
   const target=templates[id-1];
   if (chosen && chosen.kind!==target.kind) {
-    details={names:details.names,date:details.date};
+    details={names:details.names,date:details.date,extra:{music:details.extra?.music}};
   }
   if (chosen?.id !== id) {
     const tier=Folio.packageFor(target.price);
@@ -1301,7 +1301,7 @@ function customize(rental = null) {
       form.elements[!raw.names.trim() ? "names" : "venue"].focus();
       return;
     }
-    const extraFields = {music: raw.music === "localPreview" ? "piano" : raw.music, occasion: raw.occasion,language:raw.language,mode:raw.mode,intro:raw.intro,effect:raw.effect,photoFx:raw.photoFx,tone:raw.tone};
+    const extraFields = {music: raw.music, occasion: raw.occasion,language:raw.language,mode:raw.mode,intro:raw.intro,effect:raw.effect,photoFx:raw.photoFx,tone:raw.tone};
     ["groomParents", "brideParents", "contactPhone", "groomBank", "groomAccount", "groomOwner", "brideBank", "brideAccount", "brideOwner", "customNote","story1","story2","story3","story4"].forEach(k => {
       if (raw[k]?.trim()) extraFields[k] = raw[k].trim();
     });
@@ -1328,6 +1328,7 @@ function confirmOrder() {
       <button type="button" id="edit">Sửa nội dung</button>
       <button type="button" class="primary" id="buy">Đặt mua</button>
     </div>
+    ${details.extra?.music==="localPreview"?"<small class=\"trackHint\">Tệp nhạc chỉ dùng để nghe thử. Sau khi mua, tải tệp lên trong Thiệp của tôi. Đơn sẽ dùng piano cho đến khi bạn cập nhật.</small>":""}
     <div class="couponLine"><input id="coupon" maxlength="24" placeholder="Mã giảm giá" aria-label="Mã giảm giá"><button type="button" id="applyCoupon">Áp dụng</button><strong id="couponTotal"></strong><span role="status" id="notice"></span></div>
     ${planNote(Folio.packageFor(chosen.price),false,chosen.kind==="wedding")}
     <div class="frame-wrap">${weddingFrame(chosen, details, "review")}</div>
@@ -1364,7 +1365,7 @@ function confirmOrder() {
         names: details.names,
         date: details.date,
         venue: details.venue,
-        extra: {...details.extra, opening: details.openingOverride || chosen.openingMode},
+        extra: {...details.extra, music:details.extra.music==="localPreview"?"piano":details.extra.music, opening: details.openingOverride || chosen.openingMode},
         cover: details.includeCover ? customPhotoDataUrl.split(",")[1] : undefined,
         coupon:applied?.code,total:applied?.price,requestKey,
         template: chosen.id,
@@ -1624,44 +1625,22 @@ window.addEventListener("resize",updateTopButton);
 new ResizeObserver(updateTopButton).observe(document.body);
 toTop.onclick=()=>window.scrollTo({top:0,behavior:quiet||matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 
-// The trigger stays in the header, outside the invitation and the catalogue.
-function storefrontMusic(track="off") {
-  const btn=byId("musicToggle"), menu=byId("musicMenu");
-  const playing=track!=="off";
-  if(playing) weddingPlayer.start(track);
-  else weddingPlayer.stop();
-  btn.classList.toggle("playing",playing);
-  btn.title=playing?"Đang phát "+songs[track]:"Chọn nhạc nền";
-  btn.setAttribute("aria-label",btn.title);
-  menu.querySelectorAll("[data-song]").forEach(option=>{
-    option.setAttribute("aria-pressed",option.dataset.song===track);
-  });
-  menu.hidden=true;
-  btn.setAttribute("aria-expanded","false");
-}
+// Keep a playing preview alive when the popover is dismissed.
 (() => {
   const widget=byId("musicWidget"),btn=byId("musicToggle"),menu=byId("musicMenu");
-  const toggle=open=>{
+  function toggle(open){
+    if(open&&!activeTrack)songPicker(details.extra?.music,null,true);
     menu.hidden=!open;
     btn.setAttribute("aria-expanded",String(open));
-  };
-  storefrontMusic();
+  }
   btn.onclick=()=>toggle(menu.hidden);
-  menu.onclick=e=>{
-    const option=e.target.closest("button");
-    if(!option) return;
-    storefrontMusic(option.getAttribute("aria-pressed")==="true"?"off":option.dataset.song);
-    btn.focus({preventScroll:true});
-  };
   widget.onkeydown=e=>{
-    if(e.key==="Escape"){toggle(false);btn.focus();}
+    if(e.key==="Escape"){toggle(false);btn.focus()}
   };
-  for(const type of ["pointerdown","focusin"]) document.addEventListener(type,e=>{
-    if(!widget.contains(e.target)) toggle(false);
+  for(const type of ["pointerdown","focusin"])document.addEventListener(type,e=>{
+    if(!menu.hidden&&!widget.contains(e.target))toggle(false);
   });
 })();
-
-
 
 const randomBtn = byId("randomBtn");
 if (randomBtn) {

@@ -163,7 +163,7 @@ async function memberHome(user,info,{orders,shared=[]}){
   byId("signOut").onclick=async()=>{
     try{
       await favoriteQueue;await request("auth/logout",{});
-      resetTryOn();details={};chosen=null;
+      clearMusicTrial();resetTryOn();details={};chosen=null;
       await syncMember(null);dialog.close();
     }catch(err){toast(err.message)}
   };
@@ -732,7 +732,7 @@ function editorToolbar(form,o,read,album,files,update,schedule){
       const d=read(),target=templates[Number(byId("copyDesign").value)-1];
       await save();
       chosen=target;setTryPhoto("");
-      if(localMusicUrl){URL.revokeObjectURL(localMusicUrl);localMusicUrl=""}
+      clearMusicTrial();
       const extra={};
       for(const k of ["occasion","language","mode","customNote","contactPhone","groomParents","brideParents","story1","story2","story3","story4"])if(d.extra[k])extra[k]=d.extra[k];
       details={names:d.names,date:d.date,venue:d.venue,extra};

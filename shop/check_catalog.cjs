@@ -313,3 +313,30 @@ for(const reduced of [false,true]){
   motionView(reduced,true);
 }
 console.log("Default motion and manual controls OK");
+// Keep every selectable music ID compatible with the order API.
+vm.runInContext(read("../js/playlist.js"),context);
+const tracks=context.weddingPlayer.library;
+assert.equal(tracks.length,50);
+assert.equal(new Set(tracks.map(s=>s.title)).size,50);
+assert.equal(new Set(tracks.map(s=>s.melody.join("/"))).size,50);
+for(const [index,song] of tracks.entries()){
+  const id=["piano","box","acoustic"][index]??"hn"+String(index+1).padStart(2,"0");
+  assert.equal(song.id,id);
+  assert.ok(context.weddingPlayer.styles[song.style]);
+  assert.match(song.chords,/^[1-7]{8}$/);
+  assert.equal(song.melody.length,8);
+  for(const bar of song.melody){
+    assert.equal(bar.length,song.beats);
+    assert.match(bar,/^[1-9][1-9.]+$/);
+  }
+}
+context.localMusicUrl="blob:http://localhost/music-test";
+const trialFile={extra:{music:"localPreview"}};
+const audioTrial=weddingFrame(templates[280],trialFile,"preview");
+assert.ok(audioTrial.includes("#embedded"));
+assert.ok(context.currentCardFields.includes("trialAudio="));
+assert.ok(!audioTrial.includes("music-test"));
+weddingFrame(templates[280],trialFile,"invite-test");
+assert.ok(!context.currentCardFields.includes("trialAudio="));
+assert.ok(!weddingFrame(templates[0],trialFile,"preview").includes("#embedded"));
+console.log("50 music scores and private file previews OK");

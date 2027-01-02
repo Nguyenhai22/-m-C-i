@@ -42,7 +42,7 @@ Giá tại thời điểm tạo đơn quyết định gói, trước khi áp d�
 
 | Giá từ | Gói | Ảnh album | Quyền lợi thêm |
 | --- | --- | ---: | --- |
-| 99.000đ | Tinh khôi | 4 | Hiệu ứng, nhạc có sẵn, xác nhận tham dự |
+| 99.000đ | Tinh khôi | 4 | Hiệu ứng, 50 bản hòa tấu, xác nhận tham dự |
 | 149.000đ | Thanh nhã | 8 | Bảng màu, nhạc riêng tối đa 12 MB |
 | 199.000đ | Ánh kim | 12 | Kiểu chữ, MP4 tối đa 40 MB |
 | 249.000đ | Điện ảnh | 16 | Bố trí các phần, tùy chọn phim mở đầu và lịch tháng tương tác |
@@ -115,7 +115,11 @@ Mở **Thiệp của tôi → Sửa thiệp** trên đơn đã kích hoạt.
 
 Để sửa riêng tư, vào **Chia sẻ**, bỏ chọn **Mở link thiệp cho khách mời** và lưu trước. Thêm hoặc xóa tệp có hiệu lực ngay. Bấm **Lưu thiệp** để lưu thứ tự album, bản nhạc đã chọn và thông tin lễ. Dùng **Xem trước** để kiểm tra. Chỉ gửi link mời cho khách dự lễ. Ai có link đều xem được nội dung đã chia sẻ, bao gồm thông tin mừng cưới và ảnh.
 
-Ảnh được xử lý trên trình duyệt thành JPEG. Mỗi đơn có tối đa 24 ảnh album, một MP3 tối đa 12 MB và một MP4 tối đa 40 MB. Khi thiệp hết hạn, máy chủ chặn link, ảnh, nhạc, phim, gửi phản hồi và chỉnh sửa. Các tệp đã tải về trước đó vẫn ở thiết bị khách.
+Mở biểu tượng nốt nhạc ở đầu cửa hàng hoặc vào **Thiệp của tôi → Chỉnh sửa → Nhạc**. Có 50 bản hòa tấu gốc được phát trên trình duyệt, hỗ trợ tìm tên không dấu và lọc theo phong cách. Bấm tên bài để nghe thử, bấm **Chọn** để dùng. Mỗi thiệp dùng một bản nhạc.
+
+Ở trang xem mẫu, **Chọn nhạc từ máy** chỉ dùng tệp trong phiên xem thử. Sau khi mua gói từ 149.000đ, dùng **Tải nhạc lên** trong trình sửa, chọn tệp mà bạn có quyền sử dụng rồi bấm **Lưu thiệp**. Khách chạm mở thiệp hoặc bấm biểu tượng nhạc để nghe.
+
+Ảnh được xử lý trên trình duyệt thành JPEG. Mỗi đơn có tối đa 24 ảnh album, một tệp nhạc MP3, M4A, WAV hoặc OGG tối đa 12 MB và một MP4 tối đa 40 MB. Khi thiệp hết hạn, máy chủ chặn link, ảnh, nhạc, phim, gửi phản hồi và chỉnh sửa. Các tệp đã tải về trước đó vẫn ở thiết bị khách.
 
 ## Lưu trữ và triển khai
 

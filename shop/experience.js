@@ -59,8 +59,12 @@ function weddingFrame(template, personal = {}, edition = "preview", section = ""
     if(section&&section!=="cover")fields.set("reviewSection",section);
     if(section==="story"&&personal.reviewPage)fields.set("reviewPage",String(personal.reviewPage));
   }
+  // Pass the browser-only object URL through same-origin memory, never the invitation URL.
+  const trial=tier.mp3&&!personal.token&&["preview","review"].includes(edition)&&
+    personal.extra?.music==="localPreview"&&typeof localMusicUrl!=="undefined"&&localMusicUrl;
+  if(trial)fields.set("trialAudio",trial);
   // Keep private order data and guest information out of frame URLs and history.
-  if (edition.startsWith("invite-") || personal.token || personal.extra?.groomAccount || personal.extra?.brideAccount) {
+  if (trial || edition.startsWith("invite-") || personal.token || personal.extra?.groomAccount || personal.extra?.brideAccount) {
     window.currentCardFields = fields.toString();
     url.hash = "embedded";
   } else url.hash = fields.toString();

@@ -206,7 +206,6 @@
 .studioEditor .asset :is(img,.assetEmpty){border-radius:6px}
 .studioEditor .assetBtn{min-height:35px}
 .studioEditor #songs{display:block}
-.studioEditor .songRow{align-items:center;margin-bottom:8px}
 .studioEditor .shortAddress small{font:13px/1.5 Arial,sans-serif;color:#715f50;display:block}
 .studioEditor .publish{font:600 14px/1.4 Arial,sans-serif;color:#49362e}
 .studioEditor #crop:not(:empty){padding:14px;border-radius:10px;background:#fbf5eb;margin-bottom:12px}
@@ -269,10 +268,6 @@
 @media(max-width:520px){.memberOrder{gap:5px}.memberOrder .quickEdit{font-size:12px;padding:10px}.memberOrder .memberPaper{width:40px;height:54px}}
 
 .studioEditor #edit-style .formPair:has([name=mode]){grid-template-columns:minmax(0,1fr)}
-.studioEditor .songRow{display:grid;grid-template-columns:minmax(0,1fr) auto}
-.studioEditor .songActions #listen{font-size:13px}
-.studioEditor .songActions #listen{border:1px solid #d4bdab;padding:10px 13px;border-radius:22px;text-decoration:none}
-.studioEditor .songRow .songActions{padding-top:4px}
 .studioEditor .editorNav button{white-space:nowrap}
 .studioEditor #portraitSlots:has(> :only-child){grid-template-columns:1fr}
 .studioEditor .assetPick{border:none;color:var(--wine);border-radius:7px;display:grid;align-content:center;justify-items:center;gap:7px;width:100%;background:#faf5ec;cursor:pointer;padding:0;font:600 13px Arial,sans-serif;overflow:hidden}

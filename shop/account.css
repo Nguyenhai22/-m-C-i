@@ -7,12 +7,7 @@
 #songs,.leaseFilters,.leaseRow,.leaseActions,.editActions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
 .leaseFilters input {flex:1}
 #songs {display:block;margin:12px 0}
-.songRow {display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;justify-content:space-between}
-.songRow .field {flex:1;min-width:190px;margin:0}
-.songActions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.quickMusicPick {display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
-.musicHint {display:block;font-size:12.5px;line-height:1.45;color:#6c5548;margin-top:6px}
-.musicHint.is-locked {color:#855131;background:#faf2e6;border:1px dashed #d7b992;border-radius:8px;padding:7px 10px}
+
 dialog:has(.rentalForm) {width:min(800px,96vw)}
 .rentalForm fieldset {min-width:0;border:1px solid var(--line);border-radius:14px;margin:24px 0 12px;padding:16px}
 .rentalForm legend {padding:0 10px;font:bold 23px Wedding,serif}
@@ -92,16 +87,103 @@ dialog:has(.rentalForm) {width:min(800px,96vw)}
 #musicToggle:is(.playing,:hover,[aria-expanded=true]) {background:#752538;color:white;border-color:#752538}
 #musicToggle.playing svg {animation:noteSway 1.8s ease-in-out infinite}
 @keyframes noteSway {25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-#musicMenu {
-  position:absolute;top:calc(100% + 10px);right:0;width:208px;padding:10px;
-  border-radius:16px;border:1px solid var(--line);background:#fffdf9;
-  box-shadow:0 12px 40px #5c2c2321;max-height:calc(100dvh - 88px);overflow:auto;
+#musicMenu{
+  position:absolute;top:calc(100% + 10px);right:0;width:min(396px,94vw);
+  max-height:calc(100dvh - 90px);overscroll-behavior:contain;overflow:auto;
+  border-radius:19px;background:#fffbf5;box-shadow:0 18px 65px #2e171a3b;
+  border:1px solid #dccaaf;z-index:20;white-space:normal;text-align:left;
 }
-#musicMenu strong {display:block;padding:4px 10px 9px;font:700 21px Wedding,serif;color:#6d2532}
-#musicMenu button {display:flex;align-items:center;justify-content:space-between;width:100%;min-height:41px;border-radius:9px;padding:8px 11px;font-size:14px}
-#musicMenu button:hover {background:#f7f2ed}
-#musicMenu button[aria-pressed=true] {background:#f6e9e6;color:#792635;font-weight:600}
-#musicMenu button[aria-pressed=true]::after {content:"✓"}
+@media(max-width: 530px){
+  #musicMenu{position:fixed;top:66px;right:3vw;max-height:calc(100dvh - 78px)}
+}
+.trackShelf{
+  --wine:#782939;--parchment:#fffaf3;--edge:#e8daca;
+  min-width:0;color:#4e3029;font:400 14px/1.4 system-ui,sans-serif;
+  background:var(--parchment);border:1px solid var(--edge);border-radius:15px;overflow:hidden;
+  padding:0 14px 12px;letter-spacing:normal;text-transform:none;text-shadow:none;
+}
+#musicMenu .trackShelf{border:none}
+.trackShelf [hidden]{display:none!important}
+.trackShelf button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  padding:0;margin:0;border:none;box-shadow:none;color:inherit;background:none;
+  font:inherit;cursor:pointer;text-decoration:none;text-transform:none;letter-spacing:normal;
+}
+.trackShelf :focus-visible{outline:2px solid #be793a;outline-offset:-2px}
+.trackShelf .trackHead{
+  display:flex;gap:12px;align-items:center;padding:15px 14px;margin:0 -14px 12px;
+  background:linear-gradient(115deg,#702035,#862e3e 65%,#66212d);color:#fff7e9;
+}
+.trackHead>div{flex:1;min-width:0}
+.trackShelf .trackHead small,.trackShelf .trackCaption{font:600 10px/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase}
+.trackShelf .trackHead small{display:block;color:#f1d0ab}
+.trackShelf .trackHead strong{
+  display:block;color:inherit;font:600 20px/1.35 Wedding,Georgia,serif;
+  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+}
+.trackShelf .trackDisc{
+  flex:0 0 49px;height:49px;position:relative;isolation:isolate;border-radius:50%;
+  background:#f3d5a2;color:#692139;
+}
+.trackDisc::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:repeating-radial-gradient(transparent 0 12px,#c58c62 13px,#55332c 14px,#391921 16px,#2d141c 17px),
+             conic-gradient(transparent 34%,#f1be82 37%,transparent 48%,transparent 85%,#f9deaa 89%,transparent);
+  box-shadow:0 2px 4px #38081380;
+}
+@media(prefers-reduced-motion:no-preference){
+  .trackDisc.spinning::before{animation:spinDisc 4s linear infinite}
+  @keyframes spinDisc{to{transform:rotate(1turn)}}
+}
+.trackShelf .trackMute{font-size:12px;color:#fff5de;min-height:40px;padding:0 3px}
+.trackShelf .trackMute:hover{text-decoration:underline}
+.trackShelf .trackFilters{display:grid;grid-template-columns:minmax(0,1fr) 39%;gap:8px}
+.trackShelf .trackFilters label{position:relative;display:block;margin:0;min-width:0}
+.trackFilters svg{position:absolute;left:9px;top:12px;color:#865f54;pointer-events:none}
+.trackShelf .trackFilters :is(input,select){
+  box-sizing:border-box;width:100%;height:42px;min-width:0;min-height:0;
+  font:400 14px/1.4 system-ui;margin:0;box-shadow:none;
+  border:1px solid #dac7b5;color:#432c26;background:#fffcfa;border-radius:9px;padding:0 6px;
+}
+.trackShelf .trackFilters input{padding-left:31px}
+.trackShelf .trackFilters select{appearance:auto}
+.trackShelf .trackCaption{display:flex;justify-content:space-between;color:#865b49;margin:13px 0 5px}
+.trackShelf .trackScroll{
+  max-height:clamp(165px,33dvh,314px);overflow:auto;scrollbar-width:thin;scrollbar-color:#d7bda9 transparent;
+  border-block:1px solid var(--edge);overscroll-behavior:contain;
+}
+.trackShelf .trackLine{display:flex;align-items:center;gap:6px;min-height:58px;padding-right:5px}
+.trackLine+.trackLine{border-top:1px solid #f1e7da}
+.trackShelf .trackLine.selected{background:#f7eade}
+.trackShelf .trackLine [data-audition]{
+  text-align:left;gap:10px;flex:1;justify-content:flex-start;min-height:57px;padding:6px;
+}
+.trackLine [data-audition]>span:last-child{min-width:0}
+.trackShelf .trackLine b,.trackShelf .trackLine small{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 14px/1.55 system-ui;color:#482824;
+}
+.trackShelf .trackLine small{font-size:11.5px;font-weight:400;color:#795b4d}
+.trackIcon{
+  display:grid;place-items:center;color:var(--wine);flex:0 0 32px;height:32px;
+  border:1px solid #dbc3ad;border-radius:50%;
+}
+.trackLine button:is([aria-pressed=true],:hover) .trackIcon{color:#fff5e7;background:var(--wine);border-color:var(--wine)}
+.trackShelf .trackLine [data-choose]{width:51px;min-height:44px;font:600 13px system-ui;color:var(--wine);border-radius:10px}
+.trackShelf .trackLine [data-choose]:hover,.trackShelf .trackFile:hover{background:#f5e4d6}
+.trackShelf .trackFile{margin-top:12px;width:100%;min-height:41px;border:1px solid #c19e80;border-radius:9px;font-weight:600;color:var(--wine)}
+.trackShelf .trackHint,.wedding-view>.trackHint{display:block;font-size:12px;line-height:1.5;margin:8px 0 0;color:#79594b}
+.trackShelf .trackForget{color:var(--wine);font-size:13px;min-height:36px;text-decoration:underline}
+.trackEmpty{padding:20px 4px;text-align:center}
+.trackEmpty button{text-decoration:underline;color:var(--wine)}
+@media(max-width:520px){
+  .trackShelf{padding-inline:10px}
+  .trackShelf .trackHead{margin-inline:-10px;padding:12px 10px;gap:8px}
+  .trackShelf .trackHead strong{font-size:18px}
+  .trackShelf .trackFilters input{font-size:16px}
+  .trackShelf .trackFilters input::placeholder{font-size:13px}
+  .trackShelf .trackLine [data-audition]{gap:7px;padding-left:3px}
+}
 footer .letterMark {width:1.05em;height:1.05em}
 body:not(.adminBody) footer .brand {font-size:28px}
 @media (max-width:1100px) {

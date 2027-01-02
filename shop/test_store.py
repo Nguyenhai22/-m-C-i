@@ -102,6 +102,23 @@ class StoreTest(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_music_catalog(self):
+        for track in ["piano", "box", "acoustic", *(f"hn{i:02d}" for i in range(4,51)), "off", "upload"]:
+            self.assertEqual(server.sanitize_extra({"music":track})["music"],track)
+        for invalid in ("localPreview", "hn03", "hn51", "https://test", "blob:mock"):
+            self.assertNotIn("music",server.sanitize_extra({"music":invalid}))
+        self.api("admin/settings",self.payment,self.admin)
+        owner=self.login("music")
+        token=self.api("orders",dict(self.order,extra={"music":"hn50"}),owner)["token"]
+        self.api("admin/paid",{"id":1,"days":2},self.admin)
+        order=self.api("order/"+token,headers=owner)
+        self.assertEqual(order["extra"]["music"],"hn50")
+        edit=dict(self.order,version=0,published=True)
+        self.api("edit/"+token,dict(edit,extra={"music":"upload"}),owner,403)
+        self.api("edit/"+token,dict(edit,extra={"music":"hn04"}),owner)
+        invite=self.api("invite/"+order["invite"])
+        self.assertEqual(invite["extra"]["music"],"hn04")
+
     def test_signature_catalog(self):
         user=self.login("signature")
         self.api("admin/settings",self.payment,self.admin)

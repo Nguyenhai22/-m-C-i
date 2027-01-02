@@ -1,74 +1,209 @@
 const stateLabels = {pending:"Chờ thanh toán",active:"Đang chia sẻ",draft:"Bản nháp",paused:"Tạm dừng",expired:"Hết hạn"};
 const until = seconds => seconds ? new Date(seconds*1000).toLocaleString("vi-VN",{dateStyle:"medium",timeStyle:"short"}) : "";
-const songs = {piano:"Piano",box:"Hộp nhạc",acoustic:"Acoustic dịu",off:"Không nhạc nền"};
-let sampleAudio, localMusicUrl = "";
+// One player shared by the header, order form and buyer editor.
+// Only a catalog ID or "upload"/"off" is ever saved with an order.
+let sampleAudio, localMusicUrl = "", localMusicName = "", activeTrack = "", refreshMusic;
 const AUDIO_ACCEPT = ".mp3,.m4a,.wav,.ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg";
-const isAudioFile = file => {
-  const name = (file?.name || "").toLowerCase();
-  const type = (file?.type || "").toLowerCase();
-  return /\.(mp3|m4a|wav|ogg)$/.test(name) || ["audio/mpeg","audio/mp3","audio/mp4","audio/x-m4a","audio/aac","audio/wav","audio/x-wav","audio/ogg"].includes(type);
-};
+const isAudioFile = file => /\.(mp3|m4a|wav|ogg)$/i.test(file.name) ||
+  /^(audio\/(mpeg|mp3|mp4|x-m4a|wav|x-wav|ogg))$/i.test(file.type);
 
-function stopSampleMusic() {
-  sampleAudio?.pause();
-  storefrontMusic();
+function stopSampleMusic(){
+  if(sampleAudio){
+    sampleAudio.onended=null;
+    sampleAudio.pause();
+    sampleAudio=null;
+  }
+  weddingPlayer.stop();
+  activeTrack="";
+  refreshMusic?.();
+  refreshMusic=null;
+  const btn=byId("musicToggle");
+  btn.classList.remove("playing");
+  btn.title=planText("Chọn nhạc nền","Choose music");
+  btn.setAttribute("aria-label",btn.title);
 }
-function songPicker(selected, rental) {
-  const tracks = {...songs};
-  const tier = Folio.packageFor(rental ? rental.package_price : chosen?.price);
-  const hasUploaded = Boolean(tier.mp3 && rental?.slots.includes("music"));
-  if (hasUploaded) tracks.upload = "Nhạc của tôi";
-  else if (tier.mp3 && !rental && localMusicUrl) tracks.localPreview = "Nhạc nghe thử";
-  const quickBtn = tier.mp3&&!rental
-    ? `<label class="assetBtn is-primary quickMusicPick">${localMusicUrl?"Đổi nhạc thử":"+ Tải nhạc thử"}<input type="file" id="tryMusicInput" accept="${AUDIO_ACCEPT}" hidden></label>`
-    : "";
-  const note = tier.mp3
-    ? (rental
-        ? `<small class="musicHint">Hỗ trợ MP3, M4A, WAV, OGG · tối đa 12 MB.${hasUploaded?" Đã có nhạc riêng trên thiệp.":""}</small>`
-        : `<small class="musicHint">Nghe thử trực tiếp trước khi đặt (MP3, M4A, WAV, OGG · tối đa 12 MB). Vào <b>Thiệp của tôi</b> sau khi mua để tải lên.</small>`)
-    : `<small class="musicHint is-locked">🔒 Tự tải nhạc riêng mở khóa từ gói <b>Thanh nhã (149.000đ)</b>. Gói Tinh khôi (99.000đ) dùng nhạc có sẵn.</small>`;
-  byId("songs").innerHTML = `<div class="songRow">
-    <label class="field">Nhạc khi mở thiệp<select name="music" id="song">
-      ${Object.entries(tracks).map(([id,name])=>`<option value="${id}">${name}</option>`).join("")}</select></label>
-    <div class="songActions"><button type="button" id="listen" class="textBtn">▷ Nghe thử</button>${quickBtn}</div>
-  </div>${note}`;
-  const select = byId("song"), play = byId("listen");
-  select.value = tracks[selected] ? selected : (tracks.localPreview ? "localPreview" : "piano");
-  let playing = false;
-  select.onchange = () => {
+
+function clearMusicTrial(){
+  stopSampleMusic();
+  if(localMusicUrl)URL.revokeObjectURL(localMusicUrl);
+  localMusicUrl=localMusicName="";
+  if(details.extra?.music==="localPreview")delete details.extra.music;
+  byId("musicMenu").replaceChildren();
+}
+
+function songPicker(selected,rental,header=false){
+  const root=byId(header?"musicMenu":"songs");
+  const canUpload=header||Folio.packageFor(rental?rental.package_price:chosen?.price).mp3;
+  const uploaded=canUpload&&rental?.slots.includes("music");
+  const t=planText;
+  const {library,styles}=weddingPlayer;
+  const names=new Map(library.map(s=>[s.id,s.title]));
+  names.set("off",t("Không nhạc nền","No music"));
+  if(uploaded)names.set("upload",t("Nhạc của tôi","My upload"));
+  if(canUpload&&!rental&&localMusicUrl)names.set("localPreview",localMusicName);
+  const styleLabel=key=>t(...styles[key]);
+  const glyph=path=>`<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  const playIcon=glyph("M7 4v16l12-8z"),stopIcon=glyph("M7 6v12M17 6v12");
+  const fileIcon=glyph("M12 16V3M7 8l5-5 5 5M4 14v6h16v-6");
+  const tick=glyph("M5 12l5 5L20 6");
+  const message=!canUpload?t("Tải nhạc riêng từ gói Thanh nhã 149.000đ.","Upload music from the ₫149,000 plan."):
+    rental?t("MP3, M4A, WAV hoặc OGG · tối đa 12 MB. Nhấn Lưu thiệp để áp dụng lựa chọn.","MP3, M4A, WAV or OGG · up to 12 MB. Save your invitation to apply."):
+    t("Thử tệp trên máy · tối đa 12 MB. Tải lên thiệp trong Thiệp của tôi từ gói 149.000đ.","Try a local file up to 12 MB. Upload in My invitations on plans from ₫149,000.");
+  const row=(id,sub)=>`<div class="trackLine" data-track="${id}">
+    <button type="button" data-audition="${id}"><span class="trackIcon"></span><span><b>${escapeText(names.get(id))}</b><small>${sub}</small></span></button>
+    <button type="button" data-choose="${id}"></button></div>`;
+  const custom=uploaded?"upload":names.has("localPreview")?"localPreview":"";
+  root.innerHTML=`<section class="trackShelf" aria-label="${t("Thư viện nhạc","Music library")}">
+    <div class="trackHead"><button type="button" class="trackDisc" ${header?"":'id="listen"'}></button>
+      <div aria-live="polite"><small></small><strong></strong></div>
+      <button type="button" class="trackMute">${t("Tắt nhạc","No music")}</button>
+    </div>
+    ${header?"":'<select hidden id="song" name="music" aria-label="'+t("Nhạc khi mở thiệp","Invitation music")+'"></select>'}
+    <div class="trackFilters">
+      <label>${glyph("M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6")}
+      <input type="search" autocomplete="off" aria-label="${t("Tìm bản nhạc","Search music")}" placeholder="${t("Tìm bản nhạc","Search music")}"></label>
+      <select aria-label="${t("Thể loại","Style")}"><option value="">${t("Tất cả","All styles")}</option>
+      ${Object.keys(styles).map(key=>`<option value="${key}">${styleLabel(key)}</option>`).join("")}</select>
+    </div>
+    <div class="trackCaption"><span role="status"></span><span>${t("Hòa tấu","Instrumental")}</span></div>
+    <div class="trackScroll" tabindex="0" role="group" aria-label="${t("Danh sách nhạc","Tracks")}">
+      ${library.map(s=>row(s.id,styleLabel(s.style)+" · "+s.bpm+" BPM")).join("")}
+      <div class="trackEmpty" hidden>${t("Chưa tìm thấy bài phù hợp.","No tracks found.")} <button type="button">${t("Xóa lọc","Clear filters")}</button></div>
+    </div>
+    ${custom?row(custom,uploaded?t("Đã tải lên","Uploaded"):t("Chỉ nghe thử trên máy","Local preview only")):""}
+    ${canUpload?`<button type="button" class="trackFile">${fileIcon}${rental?
+      (uploaded?t("Đổi tệp nhạc","Replace file"):t("Tải nhạc lên","Upload music")):t("Chọn nhạc từ máy","Try a local file")}</button>
+      ${rental?"":`<input type="file" hidden ${header?"":'id="tryMusicInput"'} accept="${AUDIO_ACCEPT}">`}`:""}
+    <small class="trackHint">${message}</small>
+    ${custom==="localPreview"?`<button type="button" class="trackForget">${t("Bỏ tệp nghe thử","Remove local file")}</button>`:""}
+  </section>`;
+  const find=s=>root.querySelector(s),list=find(".trackScroll");
+  const select=find("#song"),search=find("input[type=search]"),style=find(".trackFilters select");
+  const disc=find(".trackDisc"), mute=find(".trackMute");
+  let current=names.has(selected)?selected:"piano";
+  if(select){
+    for(const [id,label] of names)select.add(new Option(label,id));
+    select.value=current;
+    select.onchange=()=>{
+      stopSampleMusic();
+      current=select.value;
+      refresh();
+    };
+  }
+  function refresh(){
+    const audible=activeTrack||current;
+    const playing=!!activeTrack;
+    const label=playing?t("Đang nghe","Listening"):t("Đã chọn","Selected");
+    find(".trackHead small").textContent=label;
+    find(".trackHead strong").textContent=names.get(audible);
+    disc.disabled=audible==="off";
+    disc.setAttribute("aria-label",(playing?t("Dừng","Stop"):t("Nghe thử","Play"))+" "+names.get(audible));
+    disc.innerHTML=playing?stopIcon:playIcon;
+    disc.classList.toggle("spinning",playing);
+    mute.setAttribute("aria-pressed",String(current==="off"));
+    for(const item of root.querySelectorAll(".trackLine")){
+      const id=item.dataset.track, listening=id===activeTrack, picked=id===current;
+      const play=item.firstElementChild,use=item.lastElementChild,name=names.get(id);
+      item.classList.toggle("selected",picked);
+      play.setAttribute("aria-label",(listening?t("Dừng","Stop"):t("Nghe thử","Play"))+" "+name);
+      play.setAttribute("aria-pressed",String(listening));
+      play.firstElementChild.innerHTML=listening?stopIcon:playIcon;
+      use.setAttribute("aria-label",t("Chọn","Select")+" "+name);
+      use.setAttribute("aria-pressed",String(picked));
+      use.innerHTML=picked?tick:t("Chọn","Use");
+    }
+  }
+  function listen(id){
+    const same=id===activeTrack;
     stopSampleMusic();
-    playing = false;
-    play.disabled = select.value==="off";
-    play.textContent = "▷ Nghe thử";
+    if(same||id==="off")return;
+    root.closest("form")?.querySelectorAll("audio,video").forEach(el=>el.pause());
+    if(id==="upload"||id==="localPreview"){
+      const audio=new Audio(id==="upload"?`api/personal/${rental.token}/music?v=${rental.version||0}`:localMusicUrl);
+      sampleAudio=audio;
+      audio.onended=stopSampleMusic;
+      audio.play().catch(()=>{
+        if(sampleAudio!==audio)return;
+        stopSampleMusic();
+        toast(t("Trình duyệt chưa phát được tệp này.","Your browser could not play this file."));
+      });
+    }else if(!weddingPlayer.start(id))return toast(t("Trình duyệt chưa hỗ trợ phát nhạc.","Audio unavailable in this browser."));
+    activeTrack=id;
+    refreshMusic=refresh;
+    refresh();
+    if(header){
+      const btn=byId("musicToggle");
+      btn.classList.add("playing");
+      btn.title=t("Đang phát ","Playing ")+names.get(id);
+      btn.setAttribute("aria-label",btn.title);
+    }
+  }
+  function choose(id){
+    if(select){
+      select.value=id;
+      select.dispatchEvent(new Event("change",{bubbles:true}));
+    }else{
+      stopSampleMusic();
+      current=id;
+      details.extra={...details.extra,music:id};
+      refresh();
+      toast(id==="localPreview"?t("Chỉ nghe thử trên máy này.","Local preview only."):
+        t("Nhạc cho mẫu xem thử · ","Preview music · ")+names.get(id));
+    }
+  }
+  function filter(){
+    const text=normalize(search.value.trim());
+    let count=0;
+    for(const [i,song] of library.entries()){
+      const visible=(!style.value||style.value===song.style)&&normalize([song.title,...styles[song.style]].join(" ")).includes(text);
+      list.children[i].hidden=!visible;
+      if(visible)count++;
+    }
+    find(".trackEmpty").hidden=count!==0;
+    find(".trackCaption span").textContent=(count===library.length?count:count+" / "+library.length)+t(" bản nhạc"," tracks");
+    list.scrollTop=0;
+  }
+  search.oninput=style.onchange=e=>{e.stopPropagation();filter()};
+  search.onchange=e=>e.stopPropagation();
+  style.oninput=e=>e.stopPropagation();
+  search.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
+  find(".trackEmpty button").onclick=()=>{search.value=style.value="";filter();search.focus()};
+  disc.onclick=()=>listen(activeTrack||current);
+  mute.onclick=()=>choose("off");
+  find(".trackShelf").onclick=e=>{
+    const action=e.target.closest("button");
+    if(action?.dataset.audition)listen(action.dataset.audition);
+    if(action?.dataset.choose)choose(action.dataset.choose);
   };
-  select.onchange();
-  play.onclick = () => {
-    if (playing) return select.onchange();
-    if (select.value==="upload") {
-      sampleAudio = new Audio(`api/personal/${rental.token}/music?v=${rental.version||0}`);
-      sampleAudio.onended = select.onchange;
-      sampleAudio.play().catch(()=>{ select.onchange(); toast("Chưa phát được tệp nhạc này."); });
-    } else if (select.value==="localPreview" && localMusicUrl) {
-      sampleAudio = new Audio(localMusicUrl);
-      sampleAudio.onended = select.onchange;
-      sampleAudio.play().catch(()=>{ select.onchange(); toast("Chưa phát được tệp nhạc này."); });
-    } else weddingPlayer.start(select.value);
-    playing = true;
-    play.textContent = "Ⅱ Dừng";
+  const input=find('input[type=file]');
+  if(canUpload)find(".trackFile").onclick=()=>{
+    (input||byId("soundSlots")?.querySelector('[data-slot="music"]'))?.click();
   };
-  const tryInput = byId("tryMusicInput");
-  if (tryInput) tryInput.onchange = () => {
-    const file = tryInput.files?.[0];
-    tryInput.value = "";
-    if (!file) return;
-    if (file.size > 12*1024*1024) return toast("Tệp nhạc vượt quá 12 MB.");
-    if (!isAudioFile(file)) return toast("Chỉ hỗ trợ nhạc MP3, M4A, WAV hoặc OGG.");
-    if (localMusicUrl) URL.revokeObjectURL(localMusicUrl);
-    localMusicUrl = URL.createObjectURL(file);
-    songPicker("localPreview", null);
-    toast("Đã nạp nhạc nghe thử. Bấm ▷ Nghe thử để phát.");
+  const discard=find(".trackForget");
+  if(discard)discard.onclick=()=>{
+    clearMusicTrial();
+    songPicker(current==="localPreview"?"piano":current,rental,header);
+    root.querySelector(".trackFile").focus({preventScroll:true});
   };
+  if(input)input.onchange=e=>{
+    e.stopPropagation();
+    const file=input.files?.[0];
+    input.value="";
+    if(!file)return;
+    if(!file.size||file.size>12*1024*1024)return toast(t("Chọn tệp có dung lượng từ 1 byte đến 12 MB.","Choose a non-empty file up to 12 MB."));
+    if(!isAudioFile(file))return toast(t("Hãy chọn MP3, M4A, WAV hoặc OGG.","Choose an MP3, M4A, WAV or OGG."));
+    clearMusicTrial();
+    localMusicUrl=URL.createObjectURL(file);
+    localMusicName=file.name;
+    if(header)details.extra={...details.extra,music:"localPreview"};
+    songPicker("localPreview",null,header);
+    root.querySelector(".trackDisc").focus({preventScroll:true});
+    root.querySelector(".trackDisc").click();
+  };
+  refresh();
+  filter();
 }
+
 function accountLabel(email) {
   byId("accountBtn").textContent = email ? "Thiệp của tôi" : "Đăng nhập";
 }
@@ -449,7 +584,7 @@ function rentalEditor(form,o){
     catch(err){setStatus(err.message,"error");toast(err.message);}
     finally{busy=false;buttons.forEach(el=>el.disabled=false);assets.querySelectorAll("[data-drop] button,[data-drop] input").forEach(el=>el.disabled=false);}
   }
-  const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"Nhạc riêng (MP3/M4A/WAV) · 12 MB",film:"Video MP4 · tối đa 40 MB"};
+  const labels={cover:"Ảnh bìa",groom:"Chú rể",bride:"Cô dâu",groomQR:"QR chú rể",brideQR:"QR cô dâu",music:"Nhạc riêng (MP3/M4A/WAV/OGG) · 12 MB",film:"Video MP4 · tối đa 40 MB"};
   if(template.kind!=="wedding") for(const k of ["groom","bride","groomQR","brideQR"]) delete labels[k];
   const photoSlots=Object.keys(labels).filter(k=>!["music","film"].includes(k));
   if(o.shared&&photoSlots.includes("groomQR"))photoSlots.splice(photoSlots.indexOf("groomQR"));
@@ -540,6 +675,9 @@ function rentalEditor(form,o){
   const crop=byId("crop");
   // Media controls are grouped by task, so delegate their events to the stable form.
   const assets=form;
+  form.addEventListener("play",e=>{
+    if(e.target.matches("audio,video"))stopSampleMusic();
+  },true);
   function update(slot,removed){
     if (!form.isConnected) return;
     clearConfirm();
@@ -551,7 +689,11 @@ function rentalEditor(form,o){
       if(slot.startsWith("photo")) album.push(slot);
     }
     if(slot==="cover"){o.has_cover=!removed;form.dispatchEvent(new Event("photochange"));}
-    if(slot==="music") songPicker(removed?"off":"upload",o);
+    if(slot==="music"){
+      const prior=form.elements.music.value;
+      stopSampleMusic();
+      songPicker(removed?(prior==="upload"?"off":prior):"upload",o);
+    }
     crop.oninput=null;
     crop.replaceChildren();
     files();
@@ -571,6 +713,7 @@ function rentalEditor(form,o){
       return upload(file);
     }
     if(slot==="music"){
+      if(!file.size)return toast("Tệp nhạc trống. Vui lòng chọn tệp khác.");
       if(!isAudioFile(file)) return toast("Chỉ hỗ trợ nhạc định dạng MP3, M4A, WAV hoặc OGG.");
       return upload(file);
     }

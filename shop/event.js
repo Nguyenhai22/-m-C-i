@@ -27,7 +27,10 @@
   const has=slot=>prefix&&slots.includes(slot);
   const album=[...new Set([...String(extra.album||"").split(","),...slots])].filter(s=>/^photo\d+$/.test(s)&&has(s)).slice(0,tier.photos);
   const cover=has("cover")?prefix+"cover":"";
-  const music=extra.music||"piano";
+  const trial=fields.get("trialAudio");
+  const local=extra.music==="localPreview"&&tier.mp3&&!invite&&!owner&&trial?.startsWith("blob:"+location.origin+"/");
+  const unavailable=extra.music==="localPreview"&&!local||extra.music==="upload"&&!has("music");
+  const music=unavailable?"off":extra.music||"piano";
   const esc=escapeText;
   const style=document.documentElement.style;
   style.setProperty("--ink",finish(template));
@@ -239,7 +242,7 @@
   document.querySelector(".rsvpJump").onclick=e=>{
     e.preventDefault();get("eventReply").scrollIntoView({behavior:moving?"smooth":"instant"});
   };
-  const audio=music==="upload"&&has("music")?new Audio(prefix+"music"):null;
+  const audio=local?new Audio(trial):music==="upload"?new Audio(prefix+"music"):null;
   if(audio){audio.loop=true;InviteEditions.followAudio(audio);}
   let playing=false,opened=false;
   function toggle(){

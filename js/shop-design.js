@@ -333,6 +333,12 @@
   let extra={};
   try{extra=JSON.parse(fields.get("extra")||"{}")}catch{}
   if(!extra||typeof extra!=="object")extra={};
+  config.shop.music=config.shop.teaser?"off":extra.music||"piano";
+  if(config.shop.music==="localPreview"){
+    const trial=fields.get("trialAudio");
+    if(tier.mp3&&!personal&&!inviteKey&&trial?.startsWith("blob:"+location.origin+"/"))config.shop.mp3=trial;
+    else config.shop.music="off";
+  }
   photoSettings(extra);
   const defaultIntro=paper.signature==="film"?"movie":"paper";
   Object.assign(config.shop,{mode:extra.mode,intro:tier.intro?(extra.intro||defaultIntro):"paper",effect:extra.effect});
@@ -420,7 +426,7 @@
     config.events.items[0].badge=occasion==="Lễ vu quy"?"Nhà gái":occasion==="Lễ tân hôn"?"Nhà trai":"Hai gia đình";
   }
 
-  config.shop.music=extra.music||"piano";
+
   if (tier.mp3 && config.shop.music==="upload" && slots.includes("music")) config.shop.mp3=prefix+"music";
   if (tier.video && slots.includes("film")) {
     config.film.useHeroVideo=true;
